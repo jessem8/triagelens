@@ -1,3 +1,11 @@
 # scripts/download_guide.py uses only the Python standard library
 # (tested with Python 3.13.5). No third-party packages are needed for part 1.
 # Later parts add their own pinned packages below this line.
+
+# Part 3 preparation and notebook
+duckdb==1.4.4
+scikit-learn==1.8.0
+pandas==2.3.3
+matplotlib==3.10.8
+ipykernel==7.1.0
+nbclient==0.10.4
