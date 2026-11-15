@@ -349,17 +349,17 @@
       {
         "label": "Official split",
         "sub": "known organisations",
-        "value": 0.68
+        "value": 0.6769
       },
       {
         "label": "Unseen organisations",
         "sub": "never seen in training",
-        "value": 0.48
+        "value": 0.4324
       }
     ],
     "target": 0.6,
     "targetLabel": "Target ≥ 0.60",
-    "source": "triagelens.md"
+    "source": "notebooks/02_data_understanding.ipynb"
   },
   "stage": {
     "rows": [

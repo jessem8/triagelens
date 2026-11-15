@@ -28,7 +28,7 @@ A tier-1 analyst faces a queue that is too long to read in full. Most incidents 
 
 A new customer has no history in the training data, yet in GUIDE's official split 4,054 of the 4,400 test organisations also appear in training. Scores there mostly reflect known organisations.
 
-A per-detector lookup shows the gap: macro-F1 0.68 on the official split, but 0.48 on organisations it has never seen. Closing that gap is the problem TriageLens addresses.
+A per-detector lookup shows the gap: macro-F1 0.68 on the official split, but 0.43 on organisations it has never seen. Closing that gap is the problem TriageLens addresses. Both scores are reproduced in the [Part 2 notebook](https://github.com/jessem8/triagelens/blob/main/notebooks/02_data_understanding.ipynb) (0.6769 and 0.4324).
 
 ## Objectives
 
@@ -74,18 +74,18 @@ On the evaluation:
 
 ## Success criteria
 
-![Per-detector lookup: macro-F1 0.68 on the official split vs 0.48 on unseen organisations, target 0.60](figures/01_known_vs_unseen.svg)
+![Per-detector lookup: macro-F1 0.68 on the official split vs 0.43 on unseen organisations, target 0.60](figures/01_known_vs_unseen.svg)
 
 | Criterion | Target | Reference point |
 |---|---|---|
-| Grade quality on unseen organisations | Macro-F1 ≥ 0.60 on the 20% of organisations held out | Per-detector lookup: 0.48 unseen, 0.68 official split |
-| Queue ranking | Precision@10 > 0.38 against the expert top-K, macro-averaged across organisation queues | Detector-rarity baseline: 0.38 |
+| Grade quality on unseen organisations | Macro-F1 ≥ 0.60 on the 20% of organisations held out | Per-detector lookup: 0.43 unseen, 0.68 official split |
+| Queue ranking | Precision@10 > 0.38 against the expert top-K, macro-averaged across organisation queues | Detector-rarity reference: 0.32 on the 111 held-out queues. Picking 10 incidents at random scores 0.07 |
 | Safe auto-close | Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP | Everything above the threshold goes to the analyst |
 | Drift | Macro-F1 training before 10 June 2024, testing after | Same model on the organisation split |
 | Honest reporting | Unseen-organisation scores shown next to the official split | Official split as optimistic reference |
 
 How the splits are built:
-- **Final test:** 20% of organisations held out from training and tuning.
+- **Final test:** 20% of organisations held out from training and tuning (1,144 organisations with 188,378 graded incidents, seed 42).
 - **Tuning:** 5-fold GroupKFold on `OrgId`.
 - **Time split:** incidents run from 20 November 2023 to 17 June 2024 (UTC); 534,581 start before 10 June 2024 and 499,417 on or after (ungraded included).
 
@@ -141,7 +141,7 @@ python scripts/download_guide.py
 The script saves the files to `data/raw/`, skips ones already there, counts rows and prints PASS or FAIL. It uses only the standard library; our run passed in under a minute.
 
 Notes on the data:
-- The paper says "a two-week period", but timestamps span 20 November 2023 to 17 June 2024; Part 2 should check this.
+- The paper says "a two-week period", but timestamps span 20 November 2023 to 17 June 2024. Part 2 confirmed the span. The release perturbs timestamps, so the dates are only relative.
 - The paper counts 441 ATT&CK techniques overall; `GUIDE_Train.csv` alone has 432.
 - The paper and Kaggle card describe a `Rank` and a split column; the file has `QueueRank` and no split.
 - `GUIDE_Test.csv` has an extra `Usage` column (2,915,437 rows `Public`, 1,232,555 `Private`). What it marks is unverified (probably a leaderboard split); it is not a feature.
