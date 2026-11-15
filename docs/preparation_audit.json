@@ -1,0 +1,190 @@
+{
+  "raw_evidence_rows": 13664829,
+  "evidence_rows_by_source": {
+    "train": 9516837,
+    "test": 4147992
+  },
+  "exact_duplicate_rows_by_source": {
+    "train": 22559,
+    "test": 104
+  },
+  "additional_duplicates_without_workflow_fields": 479614,
+  "retained_evidence_rows": 13162552,
+  "nulls_in_retained_evidence_fields": {
+    "AlertId": 0,
+    "DetectorId": 0,
+    "event_at": 0,
+    "category": 0,
+    "entity_type": 0,
+    "evidence_role": 0,
+    "techniques": 7751734,
+    "grade": 47734
+  },
+  "incident_keys": 1033998,
+  "ungraded_incidents": 23670,
+  "retained_ungraded_evidence_rows": 47734,
+  "partially_graded_keys": 0,
+  "conflicting_grade_keys": 0,
+  "conflicting_source_keys": 0,
+  "seed": 42,
+  "org_holdout_fraction": 0.2,
+  "time_cutoff_utc": "2024-06-10 00:00:00",
+  "output_rows": {
+    "incidents": 1010328,
+    "org_detector": 40030,
+    "org": 5719,
+    "time": 1010328,
+    "official": 1010328
+  },
+  "org_splits": [
+    [
+      "development",
+      0,
+      915,
+      181211,
+      42464,
+      72655,
+      66092
+    ],
+    [
+      "development",
+      1,
+      915,
+      143568,
+      26391,
+      79825,
+      37352
+    ],
+    [
+      "development",
+      2,
+      915,
+      127128,
+      37904,
+      57659,
+      31565
+    ],
+    [
+      "development",
+      3,
+      915,
+      206810,
+      38706,
+      101198,
+      66906
+    ],
+    [
+      "development",
+      4,
+      915,
+      163233,
+      25568,
+      106255,
+      31410
+    ],
+    [
+      "test",
+      null,
+      1144,
+      188378,
+      37093,
+      77221,
+      74064
+    ]
+  ],
+  "time_splits": [
+    [
+      "crosses_cutoff",
+      588,
+      2289,
+      "2024-05-08 06:59:23",
+      "2024-06-17 13:37:33",
+      719,
+      1015,
+      555
+    ],
+    [
+      "org_holdout",
+      1144,
+      188378,
+      "2023-11-20 16:32:22",
+      "2024-06-17 14:45:38",
+      37093,
+      77221,
+      74064
+    ],
+    [
+      "test",
+      3632,
+      395085,
+      "2024-06-10 00:00:07",
+      "2024-06-17 14:34:51",
+      76734,
+      193121,
+      125230
+    ],
+    [
+      "train",
+      3641,
+      424576,
+      "2023-12-08 12:34:50",
+      "2024-06-09 23:59:59",
+      93580,
+      223456,
+      107540
+    ]
+  ],
+  "official_splits": [
+    [
+      "test",
+      "development",
+      3507,
+      246670,
+      51341,
+      125088,
+      70241
+    ],
+    [
+      "test",
+      "test",
+      893,
+      56550,
+      11199,
+      23127,
+      22224
+    ],
+    [
+      "train",
+      "development",
+      4277,
+      575280,
+      119692,
+      292504,
+      163084
+    ],
+    [
+      "train",
+      "test",
+      1063,
+      131828,
+      25894,
+      54094,
+      51840
+    ]
+  ],
+  "official_org_overlap": 4021,
+  "detector_pairs": [
+    [
+      "development",
+      31409,
+      10548,
+      866638
+    ],
+    [
+      "test",
+      8621,
+      3068,
+      202182
+    ]
+  ]
+}
