@@ -9,6 +9,8 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
+# docs/build/ holds the sources of the Part 1 pages, not build output.
+!docs/build/
 develop-eggs/
 dist/
 downloads/
@@ -219,7 +221,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Data (never commit)
+# Data and trained models (never commit)
 data/
 *.parquet
+*.csv
 *.csv.gz
+*.zip
+*.joblib
+*.pkl
+*.duckdb

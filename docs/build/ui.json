@@ -1,0 +1,419 @@
+{
+  "$comment": "UI labels, diagram labels and illustrative examples. Prose comes from the Part 1 doc; any field named 'quote' must appear word for word in the doc, and build.js checks it.",
+  "site": {
+    "name": "TriageLens",
+    "part": "Part 1 · Business understanding",
+    "pages": [
+      {
+        "id": "brief",
+        "href": "index.html",
+        "label": "Brief"
+      },
+      {
+        "id": "journey",
+        "href": "journey.html",
+        "label": "One incident's journey"
+      },
+      {
+        "id": "poster",
+        "href": "poster.html",
+        "label": "Poster"
+      }
+    ],
+    "posterPdf": "poster.pdf",
+    "themeToggle": "Theme",
+    "exampleBadge": "Example data — illustrative, not model results"
+  },
+  "sectionMap": [
+    {
+      "id": "context",
+      "match": "^(context|contexte)",
+      "eyebrow": "01 · Context",
+      "icon": "information"
+    },
+    {
+      "id": "problem",
+      "match": "(business problem|^problem$|probl[eé]matique)",
+      "eyebrow": "02 · Problem",
+      "icon": "warning--alt"
+    },
+    {
+      "id": "objectives",
+      "match": "^(objectives|objectifs)",
+      "eyebrow": "03 · Objectives",
+      "icon": "target"
+    },
+    {
+      "id": "problem-types",
+      "match": "(problem types|type de probl)",
+      "eyebrow": "04 · Problem types",
+      "icon": "model"
+    },
+    {
+      "id": "questions",
+      "match": "question",
+      "eyebrow": "05 · Questions",
+      "icon": "question-answering"
+    },
+    {
+      "id": "success",
+      "match": "(success|crit[eè]res)",
+      "eyebrow": "06 · Success criteria",
+      "icon": "chart--column-target"
+    },
+    {
+      "id": "error-costs",
+      "match": "(error|co[uû]t)",
+      "eyebrow": "07 · Error costs",
+      "icon": "scales--tipped"
+    },
+    {
+      "id": "flow",
+      "match": "(flow|flux|pipeline)",
+      "eyebrow": "08 · Flow",
+      "icon": "flow"
+    },
+    {
+      "id": "data",
+      "match": "(data source|donn[eé]es)",
+      "eyebrow": "09 · Data source",
+      "icon": "data-table"
+    },
+    {
+      "id": "ethics",
+      "match": "(ethic|[eé]thique)",
+      "eyebrow": "10 · Ethics",
+      "icon": "policy"
+    },
+    {
+      "id": "risks",
+      "match": "^(risks|risques)",
+      "eyebrow": "11 · Risks",
+      "icon": "warning--alt"
+    }
+  ],
+  "flow": {
+    "groups": {
+      "data": "Data",
+      "tool": "TriageLens · proposes",
+      "human": "Analyst · decides"
+    },
+    "nodes": [
+      {
+        "id": "download",
+        "step": 1,
+        "kind": "data",
+        "title": "GUIDE download",
+        "sub": "Evidence rows"
+      },
+      {
+        "id": "aggregate",
+        "step": 2,
+        "kind": "data",
+        "title": "Aggregate",
+        "sub": "One row per incident"
+      },
+      {
+        "id": "grade",
+        "step": 3,
+        "kind": "tool",
+        "title": "Grade model",
+        "sub": "TP / BP / FP + confidence"
+      },
+      {
+        "id": "rank",
+        "step": 4,
+        "kind": "tool",
+        "title": "Queue ranker",
+        "sub": "Read-first order"
+      },
+      {
+        "id": "gate",
+        "step": 5,
+        "kind": "tool",
+        "title": "Auto-close gate",
+        "sub": "TP ≤ 1% of auto-closed"
+      },
+      {
+        "id": "proposed",
+        "step": 6,
+        "kind": "safe",
+        "title": "Auto-close proposed",
+        "sub": "The analyst confirms"
+      },
+      {
+        "id": "queue",
+        "step": 6,
+        "kind": "human",
+        "title": "Analyst's ranked queue",
+        "sub": "Everything else"
+      },
+      {
+        "id": "analyst",
+        "step": 6,
+        "kind": "human",
+        "title": "Analyst decides",
+        "sub": "The tool only proposes"
+      }
+    ],
+    "edgeLabels": {
+      "pass": "TP ≤ 1%",
+      "rest": "everything else",
+      "review": "proposal · analyst confirms or reopens"
+    }
+  },
+  "journey": {
+    "title": "One incident's journey",
+    "intro": "Follow one incident from raw evidence to the analyst's decision. Each step links back to the matching part of the brief.",
+    "steps": [
+      {
+        "n": 1,
+        "title": "Evidence rows",
+        "brief": "data",
+        "briefLabel": "Data source",
+        "quotes": [
+          "Detection products (endpoint, email, identity, cloud) raise **alerts**. Related alerts are grouped into **incidents**, and each incident carries pieces of **evidence**: the devices, accounts, files, IP addresses and URLs involved.",
+          "One zip of 538,287,656 bytes that unzips to 3,513,509,243 bytes."
+        ],
+        "facts": [
+          {
+            "label": "GUIDE_Train.csv",
+            "quote": "9,516,837",
+            "icon": "document"
+          },
+          {
+            "label": "GUIDE_Test.csv",
+            "quote": "4,147,992",
+            "icon": "document"
+          }
+        ],
+        "icon": "data-table",
+        "picto": "data--set"
+      },
+      {
+        "n": 2,
+        "title": "One row per incident",
+        "brief": "context",
+        "briefLabel": "Context",
+        "quotes": [
+          "In the files we downloaded, 23,670 of the 1,033,998 incidents have no grade. The remaining 1,010,328 split into 49.0% benign positive, 30.4% false positive and 20.6% true positive."
+        ],
+        "icon": "collapse-categories",
+        "picto": "filter-and-group-data"
+      },
+      {
+        "n": 3,
+        "title": "Graded",
+        "brief": "problem-types",
+        "briefLabel": "Problem types",
+        "quotes": [
+          "**Grade** each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and the reasons behind it (detectors, categories, ATT&CK techniques, entity types)."
+        ],
+        "icon": "tag",
+        "picto": "machine--learning--model"
+      },
+      {
+        "n": 4,
+        "title": "Ranked in the queue",
+        "brief": "questions",
+        "briefLabel": "Questions the model answers",
+        "quotes": [
+          "**Rank** each organisation's queue so the incidents worth reading come first.",
+          "The ranks are about investigation priority, not about the grade: a top-ranked incident is not always a true positive."
+        ],
+        "icon": "list--numbered",
+        "picto": "rank"
+      },
+      {
+        "n": 5,
+        "title": "Auto-close gate",
+        "brief": "explorer",
+        "briefLabel": "Auto-close explorer",
+        "quotes": [
+          "**Propose auto-closes** only where the chance of closing a real attack is held below a fixed limit, and send everything else to the analyst.",
+          {
+            "cell": "Safe auto-close",
+            "col": "Target",
+            "text": "Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP"
+          }
+        ],
+        "icon": "filter",
+        "picto": "automation--decision"
+      },
+      {
+        "n": 6,
+        "title": "The analyst decides",
+        "brief": "ethics",
+        "briefLabel": "Ethics",
+        "quotes": [
+          "The analyst decides; the tool proposes.",
+          "TriageLens proposes grades, an order and auto-closes. It does not close or escalate anything by itself, and every auto-close proposal shows its confidence and reasons."
+        ],
+        "icon": "user--service-desk",
+        "picto": "person--working"
+      }
+    ],
+    "outro": "Read the full brief, or print the poster.",
+    "stageNote": "Illustration, not real data"
+  },
+  "problemGroups": [
+    {
+      "id": "grade",
+      "name": "Grade",
+      "rows": [
+        "Incident grade",
+        "Real attack or not",
+        "Grade from text (extra)"
+      ],
+      "icon": "classification"
+    },
+    {
+      "id": "rank",
+      "name": "Rank",
+      "rows": [
+        "Queue order"
+      ],
+      "icon": "list--numbered"
+    },
+    {
+      "id": "patterns",
+      "name": "Patterns",
+      "rows": [
+        "Incident groups",
+        "Unusual incidents",
+        "False-alarm rate"
+      ],
+      "icon": "chart--scatter"
+    }
+  ],
+  "matrix": {
+    "colOrder": "doc",
+    "severity": {
+      "Critical": {
+        "cls": "critical",
+        "icon": "!!"
+      },
+      "High": {
+        "cls": "high",
+        "icon": "!"
+      },
+      "Medium": {
+        "cls": "medium",
+        "icon": "~"
+      },
+      "Low": {
+        "cls": "low",
+        "icon": "·"
+      },
+      "Correct": {
+        "cls": "desired",
+        "icon": "✓"
+      }
+    },
+    "why": {
+      "True positive|Auto-closed (not read)": "The TP-or-not threshold is set from this table, not at 0.5.",
+      "True positive|Sent to analyst, low in queue": "A missed attack is worse than a false alarm.",
+      "True positive|Sent to analyst, top of queue": "**Rank** each organisation's queue so the incidents worth reading come first.",
+      "Benign positive|Auto-closed (not read)": "Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks.",
+      "Benign positive|Sent to analyst, low in queue": "Confusing BP with FP is the mildest error, because both lead to closing the incident.",
+      "Benign positive|Sent to analyst, top of queue": "Alahmadi et al. (USENIX Security 2022) argue the other side: false positives are equally critical, because they bury real alerts and wear analysts down.",
+      "False positive|Auto-closed (not read)": "Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks.",
+      "False positive|Sent to analyst, low in queue": "Confusing BP with FP is the mildest error, because both lead to closing the incident.",
+      "False positive|Sent to analyst, top of queue": "Alahmadi et al. (USENIX Security 2022) argue the other side: false positives are equally critical, because they bury real alerts and wear analysts down."
+    },
+    "hint": "Select a cell to see why."
+  },
+  "explorer": {
+    "title": "Auto-close explorer",
+    "intro": "Move the threshold. Incidents whose example score is at or above it are proposed for auto-close; the rest go to the analyst's queue. The rule: true positives must be at most 1% of the auto-closed incidents.",
+    "sliderLabel": "Auto-close threshold (example score)",
+    "seed": 20261115,
+    "n": 200,
+    "mix": {
+      "BP": 98,
+      "FP": 61,
+      "TP": 41
+    },
+    "mixNote": "The class mix of this example set (98 BP, 61 FP, 41 TP) roughly follows the graded GUIDE incidents. Every score is made up.",
+    "default": 0.85,
+    "min": 0.5,
+    "max": 0.99,
+    "step": 0.01,
+    "limit": 0.01,
+    "noJs": "Turn on JavaScript to move the threshold. The numbers below are for the default threshold."
+  },
+  "chart": {
+    "title": "Per-detector lookup baseline",
+    "metric": "Macro-F1",
+    "bars": [
+      {
+        "label": "Official split",
+        "sub": "known organisations",
+        "value": 0.68
+      },
+      {
+        "label": "Unseen organisations",
+        "sub": "never seen in training",
+        "value": 0.48
+      }
+    ],
+    "target": 0.6,
+    "targetLabel": "Target ≥ 0.60",
+    "source": "triagelens.md"
+  },
+  "stage": {
+    "rows": [
+      "User",
+      "Ip",
+      "MailMessage",
+      "Url",
+      "File",
+      "Process"
+    ],
+    "notes": {
+      "1": [
+        "Evidence rows",
+        "alerts · entities · evidence"
+      ],
+      "2": [
+        "One row per incident",
+        "OrgId · IncidentId"
+      ],
+      "3": [
+        "Graded",
+        "TP / BP / FP + confidence"
+      ],
+      "4": [
+        "Ranked in the queue",
+        "worth reading first"
+      ]
+    },
+    "queue": [
+      [
+        "01",
+        "TP"
+      ],
+      [
+        "02",
+        "TP"
+      ],
+      [
+        "03",
+        "BP"
+      ]
+    ],
+    "card": {
+      "label": "Incident",
+      "id": "OrgId · IncidentId",
+      "grade": "BP",
+      "rank": "04"
+    },
+    "gate": "Gate · TP ≤ 1% of auto-closed",
+    "lane": "Proposed for auto-close",
+    "desk": [
+      "Confirm",
+      "Reopen"
+    ],
+    "deskLabel": "The analyst decides"
+  }
+}
