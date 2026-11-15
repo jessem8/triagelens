@@ -230,3 +230,5 @@ data/
 *.joblib
 *.pkl
 *.duckdb
+# Split manifests are regenerated from the licensed raw input.
+/splits/
