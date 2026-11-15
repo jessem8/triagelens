@@ -40,32 +40,32 @@ const S = Object.fromEntries(sections.map((s) => [s.id, s]));
 for (const need of ['context', 'problem', 'objectives', 'problem-types', 'questions', 'success', 'error-costs', 'flow']) if (!S[need]) warnings.push(`Missing section for #${need}.`);
 
 // ---------- word-for-word guard ----------
-const norm = (s) => plain(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+const norm = (s) => plain(s).replace(/[""]/g, '"').replace(/['']/g, "'");
 const docPlain = norm(all.map((b) => b.text || (b.items || []).join(' ') || (b.rows ? [b.head, ...b.rows].flat().join(' | ') : '') || b.alt || '').join(' '));
 const quoted = [];
 // Table cells, kept separately: a cell is a fragment and needs no closing punctuation.
 const docCells = new Set(all.filter((b) => b.type === 'table').flatMap((b) => [...b.head, ...b.rows.flat()]).map(norm));
-const ENDS = /[.?!:]["”’)]*$/;
+const ENDS = /[.?!:][""')]*$/;
 // q(text): a sentence quoted from the doc. It must appear word for word and end in . ? ! or :
 // q(text, 'cell'): an exact table cell. It must equal a cell of a doc table.
 function q(s, kind) {
   const n = norm(s);
-  if (kind === 'cell') { if (!docCells.has(n)) warnings.push(`Not an exact table cell of the doc: "${s.slice(0, 80)}…"`); }
+  if (kind === 'cell') { if (!docCells.has(n)) warnings.push(`Not an exact table cell of the doc: "${s.slice(0, 80)}..."`); }
   else {
-    if (!docPlain.includes(n)) warnings.push(`Quote not found word for word in the doc: "${s.slice(0, 80)}…"`);
-    if (!ENDS.test(n)) warnings.push(`Quoted snippet does not end in . ? ! or : (cut off, or the doc lacks it): "…${n.slice(-70)}"`);
+    if (!docPlain.includes(n)) warnings.push(`Quote not found word for word in the doc: "${s.slice(0, 80)}..."`);
+    if (!ENDS.test(n)) warnings.push(`Quoted snippet does not end in . ? ! or : (cut off, or the doc lacks it): "...${n.slice(-70)}"`);
   }
   quoted.push(n); return s;
 }
 // UI copy that is not from the doc still has to end like a sentence.
-function sentenceUi(s, where) { if (!ENDS.test(plain(s))) warnings.push(`${where} does not end in . ? ! or :: "…${plain(s).slice(-60)}"`); return s; }
+function sentenceUi(s, where) { if (!ENDS.test(plain(s))) warnings.push(`${where} does not end in . ? ! or :: "...${plain(s).slice(-60)}"`); return s; }
 ui.journey.steps.forEach((st) => { st.quotes.forEach((x) => (typeof x === 'string' ? q(x) : q(x.text, 'cell'))); (st.facts || []).forEach((f) => q(f.quote, 'cell')); });
 Object.values(ui.matrix.why).forEach((x) => q(x));
 q('Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP', 'cell');
 sentenceUi(ui.journey.intro, 'journey.intro'); sentenceUi(ui.journey.outro, 'journey.outro');
 
 // First n sentences of a paragraph, word for word (a sentence ends at . ? ! followed by a space and a capital, or the end).
-const sentences = (s, n) => { const p = plain(s); const parts = p.match(/[^.?!]+(?:[.?!]+["”’)]*)(?=\s+[A-Z0-9"“(]|\s*$)|[^.?!]+$/g) || [p]; return parts.slice(0, n).join('').trim(); };
+const sentences = (s, n) => { const p = plain(s); const parts = p.match(/[^.?!]+(?:[.?!]+[""')]*)(?=\s+[A-Z0-9""(]|\s*$)|[^.?!]+$/g) || [p]; return parts.slice(0, n).join('').trim(); };
 const problemLead = S.problem ? sentences(S.problem.blocks.find((b) => b.type === 'p').text, 2) : '';
 const introLead = introBlocks.length ? sentences(introBlocks[0].text, 1) : '';
 if (problemLead) q(problemLead);
@@ -91,17 +91,17 @@ function renderBlocks(sec) {
       else out.push(table(b));
     } else if (b.type === 'img') {
       const base = path.basename(b.src);
-      if (/problem_types/.test(base)) out.push(`<figure class="figure">${C.problemCards(ui, ptTable)}<figcaption>${esc(b.alt)} · <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
-      else if (/known_vs_unseen/.test(base)) out.push(`<figure class="figure chart-fig">${C.chartSvg(ui, 'chart-brief', b.alt)}<figcaption>${esc(b.alt)} · <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
+      if (/problem_types/.test(base)) out.push(`<figure class="figure">${C.problemCards(ui, ptTable)}<figcaption>${esc(b.alt)} - <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
+      else if (/known_vs_unseen/.test(base)) out.push(`<figure class="figure chart-fig">${C.chartSvg(ui, 'chart-brief', b.alt)}<figcaption>${esc(b.alt)} - <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
       else if (/error_cost/.test(base)) { /* the interactive matrix replaces this figure */ }
-      else if (/flow/.test(base)) out.push(C.flowFigure(ui, 'flow-brief', b.alt, `${esc(b.alt)} · <a href="assets/figures/${esc(base)}">SVG</a>`) + journeyList());
+      else if (/flow/.test(base)) out.push(C.flowFigure(ui, 'flow-brief', b.alt, `${esc(b.alt)} - <a href="assets/figures/${esc(base)}">SVG</a>`) + journeyList());
       else out.push(`<figure class="figure"><img src="assets/figures/${esc(base)}" alt="${esc(b.alt)}"><figcaption>${esc(b.alt)}</figcaption></figure>`);
     }
   }
   return out.join('\n');
 }
 function journeyList() {
-  return `<ol class="step-list">${ui.journey.steps.map((s) => `<li>${s.icon ? C.icon(s.icon) : ''}<span class="mono-label">Step ${s.n}</span> <a href="journey.html#step-${s.n}">${esc(s.title)}</a></li>`).join('')}</ol><p><a class="btn" href="journey.html">Follow one incident's journey →</a></p>`;
+  return `<ol class="step-list">${ui.journey.steps.map((s) => `<li>${s.icon ? C.icon(s.icon) : ''}<span class="mono-label">Step ${s.n}</span> <a href="journey.html#step-${s.n}">${esc(s.title)}</a></li>`).join('')}</ol><p><a class="btn" href="journey.html">Follow one incident's journey -></a></p>`;
 }
 
 // ---------- page shell ----------
@@ -147,12 +147,12 @@ ${(o.js || []).map((j) => `<script src="${j}"></script>`).join('\n')}
 const footer = () => `<footer class="site-foot"><p>Text from <code>docs/${esc(path.basename(DOC))}</code>, built with <code>node build.js</code>. The tool proposes; the analyst decides.</p></footer>`;
 
 // ---------- index.html ----------
-const navItems = sections.map((s) => `<li><a href="#${s.id}">${s.icon ? C.icon(s.icon, 'nav-ico') : ''}<span class="mono">${esc(s.eyebrow.split(' · ')[0] || '')}</span> ${esc(s.title)}</a></li>`).join('');
+const navItems = sections.map((s) => `<li><a href="#${s.id}">${s.icon ? C.icon(s.icon, 'nav-ico') : ''}<span class="mono">${esc(s.eyebrow.split(' - ')[0] || '')}</span> ${esc(s.title)}</a></li>`).join('');
 const indexBody = `<div class="layout">
 <nav class="sidenav" aria-label="Sections"><p class="mono-label">On this page</p><ul role="list">${navItems}</ul></nav>
 <main id="main" tabindex="-1">
 <header class="hero hero-brief"><div class="hero-text">
-  <p class="eyebrow">${esc(ui.site.name)} · ${esc(docTitle)}</p>
+  <p class="eyebrow">${esc(ui.site.name)} - ${esc(docTitle)}</p>
   <h1>${esc(ui.site.name)}</h1>
   ${introBlocks.map((b) => `<p class="lead">${inline(b.text, ctx)}</p>`).join('')}
   <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
@@ -173,7 +173,7 @@ const stepDots = `<ol class="step-dots" aria-label="Steps">${ui.journey.steps.ma
 const journeyBody = `<div class="progress" aria-hidden="true"></div>
 <main id="main" tabindex="-1">
 <header class="hero hero-journey">
-  <p class="eyebrow">${esc(ui.site.name)} · ${esc(docTitle)}</p>
+  <p class="eyebrow">${esc(ui.site.name)} - ${esc(docTitle)}</p>
   <h1>${esc(ui.journey.title)}</h1>
   <p class="lead">${esc(ui.journey.intro)}</p>
   <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
@@ -191,7 +191,7 @@ ${ui.journey.steps.map((st) => `<article class="step" id="step-${st.n}" data-ste
   <figure class="step-fig" aria-hidden="true">${C.stageSvg(ui, st.n)}<figcaption class="mono-label">${esc(ui.journey.stageNote)}</figcaption></figure>
   <div class="step-head">${C.picto(st.picto, 'step-picto')}<p class="eyebrow">Step ${st.n} of ${nSteps}</p></div>
   <h2 id="step-${st.n}-h">${esc(st.title)}</h2>
-  ${st.quotes.map((x) => typeof x === 'string' ? `<p>${inline(x, ctx)}</p>` : `<dl class="cellq"><dt class="mono-label">${esc(x.cell)} · ${esc(x.col)}</dt><dd>${inline(x.text, ctx)}</dd></dl>`).join('')}
+  ${st.quotes.map((x) => typeof x === 'string' ? `<p>${inline(x, ctx)}</p>` : `<dl class="cellq"><dt class="mono-label">${esc(x.cell)} - ${esc(x.col)}</dt><dd>${inline(x.text, ctx)}</dd></dl>`).join('')}
   ${st.facts ? `<dl class="facts">${st.facts.map((f) => `<div>${C.icon(f.icon || 'document')}<dt><code>${esc(f.label)}</code></dt><dd>${inline(f.quote, ctx)} data rows</dd></div>`).join('')}</dl>` : ''}
   <p class="step-link"><a href="index.html#${st.brief}">See in the brief: ${esc(st.briefLabel)} ${C.icon('arrow--right')}</a></p>
 </div></article>`).join('\n')}
@@ -221,16 +221,16 @@ const posterBody = `<main id="main" class="poster" tabindex="-1">
   <section class="p-types" aria-labelledby="p-pt-h"><h2 id="p-pt-h" class="p-h">${C.icon(S['problem-types'].icon)}<span class="mono">04</span> ${esc(S['problem-types'].title)}</h2>${C.problemCards(ui, ptTable)}</section>
 <div class="p-row2">
   <section aria-labelledby="p-ec-h"><h2 id="p-ec-h" class="p-h">${C.icon(S['error-costs'].icon)}<span class="mono">07</span> ${esc(S['error-costs'].title)}</h2>${mx ? C.matrixHtml(ui, mx, ctx, { static: true }) : ''}<p class="p-note">${inline((S['error-costs'].blocks.find((b) => b.type === 'p' && /qualitative/i.test(b.text)) || {}).text || '', ctx)}</p></section>
-  <section class="p-success" aria-label="${esc(S.success.title)} (table)"><p class="mono-label p-sub">06 · ${esc(S.success.title)}</p>${successShort ? table(successShort, 'p-table') : ''}</section>
+  <section class="p-success" aria-label="${esc(S.success.title)} (table)"><p class="mono-label p-sub">06 - ${esc(S.success.title)}</p>${successShort ? table(successShort, 'p-table') : ''}</section>
 </div>
-<footer class="p-foot"><p class="muted">Brief: index.html · Journey: journey.html · Built from docs/${esc(path.basename(DOC))} with node build.js · Rebuild PDF: ./build-poster.sh</p></footer>
+<footer class="p-foot"><p class="muted">Brief: index.html - Journey: journey.html - Built from docs/${esc(path.basename(DOC))} with node build.js - Rebuild PDF: ./build-poster.sh</p></footer>
 </main>`;
 
 // ---------- write ----------
 const w = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
-w('index.html', page({ id: 'brief', title: `${ui.site.name} · ${docTitle}`, desc: problemLead, body: indexBody, js: ['assets/app.js', 'assets/explorer.js'] }));
-w('journey.html', page({ id: 'journey', title: `${ui.journey.title} · ${ui.site.name}`, desc: problemLead, body: journeyBody, js: ['assets/app.js', 'assets/journey.js'] }));
-w('poster.html', page({ id: 'poster', title: `${ui.site.name} · Poster`, desc: problemLead, body: posterBody, css: ['assets/poster.css'], js: ['assets/app.js'] }));
+w('index.html', page({ id: 'brief', title: `${ui.site.name} - ${docTitle}`, desc: problemLead, body: indexBody, js: ['assets/app.js', 'assets/explorer.js'] }));
+w('journey.html', page({ id: 'journey', title: `${ui.journey.title} - ${ui.site.name}`, desc: problemLead, body: journeyBody, js: ['assets/app.js', 'assets/journey.js'] }));
+w('poster.html', page({ id: 'poster', title: `${ui.site.name} - Poster`, desc: problemLead, body: posterBody, css: ['assets/poster.css'], js: ['assets/app.js'] }));
 
 const content = {
   generated: new Date().toISOString(), doc: path.basename(DOC),

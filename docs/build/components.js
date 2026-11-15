@@ -114,7 +114,7 @@ function problemCards(ui, table, opts = {}) {
   return `<ul class="ptype-grid" role="list">${groups.map((g, i) => `<li class="card ptype ptype-${g.id}">
   <p class="eyebrow">${g.icon ? icon(g.icon, 'ptype-ico') : ''}0${i + 1}</p>
   <h3>${esc(g.name)}</h3>
-  <p class="ptype-types">${g.types.map(esc).join(' · ')}</p>
+  <p class="ptype-types">${g.types.map(esc).join(' - ')}</p>
   <ul class="chips" role="list">${g.algos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
   <dl class="ptype-tasks">${g.tasks.map((t) => `<div><dt>${esc(t.task)}</dt><dd>${esc(t.predicted)}</dd></div>`).join('')}</dl>
 </li>`).join('')}</ul>`;
@@ -143,14 +143,14 @@ function matrixHtml(ui, mx, ctx, opts = {}) {
     const sv = M.severity[sev] || { cls: 'low', icon: '' };
     const key = `${r.name}|${c}`; const wid = `why-${ri}-${ci}`;
     const w = M.why[key];
-    why.push({ id: wid, label: `${r.name} · ${c}`, sev, sv, rest, why: w });
+    why.push({ id: wid, label: `${r.name} - ${c}`, sev, sv, rest, why: w });
     const inner = `<span class="mx-col mono-label">${esc(c)}</span><span class="sev"><span class="sev-icon" aria-hidden="true">${esc(sv.icon)}</span>${esc(sev)}</span>${rest ? `<span class="mx-text">${esc(rest)}</span>` : ''}`;
     return `<td class="mx-cell sev-${sv.cls}">${opts.static ? `<div class="mx-btn">${inner}</div>` : `<button type="button" class="mx-btn" data-why="${wid}" aria-pressed="false" aria-controls="mx-detail"><span class="visually-hidden">${esc(r.name)}, ${esc(c)}: </span>${inner}</button>`}</td>`;
   }).join('')}</tr>`).join('');
   let html = `<div class="mx-wrap"><table class="matrix"><caption class="visually-hidden">Error-cost table: actual grade against tool action</caption>${head}<tbody>${body}</tbody></table></div>`;
   if (!opts.static) {
     html += `<div id="mx-detail" class="mx-detail js-show" aria-live="polite"><p class="muted">${esc(M.hint)}</p></div>`;
-    html += `<ol class="mx-why js-hide">${why.map((w) => `<li id="${w.id}" class="sev-${w.sv.cls}"><p class="mx-why-h"><span class="sev"><span class="sev-icon" aria-hidden="true">${esc(w.sv.icon)}</span>${esc(w.sev)}</span> <span class="mono-label">${esc(w.label)}</span></p>${w.rest ? `<p>${esc(w.rest)}</p>` : ''}${w.why ? `<blockquote><p>“${inline(w.why, ctx)}”</p><footer class="muted">Quoted from the Part 1 doc.</footer></blockquote>` : ''}</li>`).join('')}</ol>`;
+    html += `<ol class="mx-why js-hide">${why.map((w) => `<li id="${w.id}" class="sev-${w.sv.cls}"><p class="mx-why-h"><span class="sev"><span class="sev-icon" aria-hidden="true">${esc(w.sv.icon)}</span>${esc(w.sev)}</span> <span class="mono-label">${esc(w.label)}</span></p>${w.rest ? `<p>${esc(w.rest)}</p>` : ''}${w.why ? `<blockquote><p>"${inline(w.why, ctx)}"</p><footer class="muted">Quoted from the Part 1 doc.</footer></blockquote>` : ''}</li>`).join('')}</ol>`;
   }
   return html;
 }
@@ -185,7 +185,7 @@ function summaryHtml(st, E) {
   return `<p class="ex-line"><span class="mono-label">Threshold</span> <strong class="mono">${st.t.toFixed(2)}</strong></p>
 <p class="ex-line"><span class="ex-num mono">${st.closed}</span> proposed for auto-close, of which <span class="ex-num mono">${st.tpC}</span> TP <span class="mono">(${pct}%)</span></p>
 <p class="ex-line"><span class="ex-num mono">${st.queue}</span> sent to the analyst's queue, of which <span class="ex-num mono">${st.tpQ}</span> TP</p>
-<p class="ex-verdict ${st.pass ? 'pass' : 'fail'}"><span aria-hidden="true">${st.pass ? '✓' : '✕'}</span> ${st.pass ? 'Meets' : 'Breaks'} the rule: TP share ${pct}% ${st.pass ? '≤' : '>'} ${(E.limit * 100).toFixed(0)}%</p>`;
+<p class="ex-verdict ${st.pass ? 'pass' : 'fail'}"><span aria-hidden="true">${st.pass ? '✓' : '✕'}</span> ${st.pass ? 'Meets' : 'Breaks'} the rule: TP share ${pct}% ${st.pass ? '<=' : '>'} ${(E.limit * 100).toFixed(0)}%</p>`;
 }
 function dotPlot(set, E, t) {
   const W = 660, H = 250, l = 20, r = 20, base = 196, pitch = 12, bins = 50, pw = W - l - r;
@@ -206,8 +206,8 @@ function dotPlot(set, E, t) {
   for (let v = 0; v <= 1.0001; v += 0.1) ticks += `<line class="ex-tick" x1="${x(v)}" x2="${x(v)}" y1="${base}" y2="${base + 6}"/><text class="ex-ticklab" x="${x(v)}" y="${base + 22}" text-anchor="middle">${v.toFixed(1)}</text>`;
   return `<svg class="ex-plot" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ex-plot-t"><title id="ex-plot-t">Example incidents by score. Triangles are TP, filled circles BP, hollow circles FP. Incidents at or above the threshold are proposed for auto-close.</title>
 <rect class="ex-zone" x="${x(t)}" y="26" width="${x(1) - x(t)}" height="${base - 26}" data-x0="${l}" data-pw="${pw}"/>
-<text class="ex-zonelab" x="${x(1) - 6}" y="16" text-anchor="end">Proposed for auto-close →</text>
-<text class="ex-qlab" x="${l + 4}" y="16">← Analyst's queue</text>
+<text class="ex-zonelab" x="${x(1) - 6}" y="16" text-anchor="end">Proposed for auto-close -></text>
+<text class="ex-qlab" x="${l + 4}" y="16"><- Analyst's queue</text>
 <line class="ex-base" x1="${l}" x2="${W - r}" y1="${base}" y2="${base}"/>${ticks}
 <text class="ex-axis" x="${W / 2}" y="${H - 4}" text-anchor="middle">Example score: how safe the model thinks closing is</text>
 ${dots}
@@ -233,7 +233,7 @@ function explorerHtml(ui, ctx) {
     </div>
     <div id="ex-out" class="ex-out" aria-live="polite" aria-atomic="true">${summaryHtml(st, E)}</div>
   </div>
-  <p class="ex-foot muted">${esc(E.mixNote)}${lp != null ? ` On this example set, the lowest threshold that meets the rule is <span class="mono">${lp.toFixed(2)}</span>.` : ''} In the project the threshold is not picked by eye: “${inline('Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP', ctx)}”.</p>
+  <p class="ex-foot muted">${esc(E.mixNote)}${lp != null ? ` On this example set, the lowest threshold that meets the rule is <span class="mono">${lp.toFixed(2)}</span>.` : ''} In the project the threshold is not picked by eye: "${inline('Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP', ctx)}".</p>
 </section>`,
   };
 }
@@ -242,10 +242,10 @@ function explorerHtml(ui, ctx) {
 function exampleCard(step) {
   const e = step.example; let body = '';
   if (e.kind === 'rows') body = `<table class="ex-rows"><thead><tr>${e.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${e.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  if (e.kind === 'incident') body = `<div class="ex-incident"><div class="stack" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="arrow" aria-hidden="true">→</span><div class="one"><span class="mono-label">${esc(e.label)}</span><strong>OrgId · IncidentId</strong><span class="muted">${esc(e.detail)}</span></div></div>`;
+  if (e.kind === 'incident') body = `<div class="ex-incident"><div class="stack" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="arrow" aria-hidden="true">-></span><div class="one"><span class="mono-label">${esc(e.label)}</span><strong>OrgId - IncidentId</strong><span class="muted">${esc(e.detail)}</span></div></div>`;
   if (e.kind === 'grade') body = `<dl class="ex-bars">${e.bars.map(([g, v]) => `<div class="${g === e.verdict ? 'top' : ''}"><dt class="mono">${g}</dt><dd><span class="bar g-${g}" style="--v:${v}"></span></dd></div>`).join('')}</dl><p class="ex-verdict-line"><span class="mono-label">Grade</span> <strong>${esc(e.verdict)}</strong> <span class="muted">with a confidence</span></p>`;
   if (e.kind === 'queue') body = `<ol class="ex-queue">${e.rows.map(([n, g, me]) => `<li class="${me ? 'me' : ''}"><span class="mono">${n}</span><span class="bar"></span><span class="mono">${g}</span>${me ? `<span class="mono-label me-lab">${esc(me)}</span>` : ''}</li>`).join('')}</ol>`;
-  if (e.kind === 'gate') body = `<div class="ex-gate"><div class="lane pass"><span aria-hidden="true">✓</span> ${esc(e.pass)}</div><div class="lane fail"><span aria-hidden="true">→</span> ${esc(e.fail)}</div></div>`;
+  if (e.kind === 'gate') body = `<div class="ex-gate"><div class="lane pass"><span aria-hidden="true">✓</span> ${esc(e.pass)}</div><div class="lane fail"><span aria-hidden="true">-></span> ${esc(e.fail)}</div></div>`;
   if (e.kind === 'analyst') body = `<div class="ex-analyst"><span class="who mono-label">Analyst</span><div class="acts">${e.actions.map((a) => `<span class="act">${esc(a)}</span>`).join('')}</div></div>`;
   return `<div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> ${esc(e.caption)}</p>${body}</div>`;
 }
@@ -293,7 +293,7 @@ function stageSvg(ui, state, extraCls = '') {
     if (k === '3') { ty = 64; extra = [['TP', 0.12], ['BP', 0.78], ['FP', 0.18]].map(([g, v], i) => `<text class="sv-mono b" x="12" y="${163 + i * 58}">${g}</text><rect class="sv-track" x="52" y="${142 + i * 58}" width="280" height="30" rx="6"/><rect class="sv-bar${g === 'BP' ? ' strong' : ''}" x="52" y="${142 + i * 58}" width="${Math.round(280 * v)}" height="30" rx="6"/>`).join('') + `<path class="sv-arrow" d="M336 70 H350"/>`; }
     if (k === '4') { ty = 236; extra = `<path class="sv-arrow" d="M${NX - 4} 284 V204 M${NX - 12} 212 L${NX - 4} 204 L${NX + 4} 212"/>`; }
     const tx = k === '4' ? NX + 12 : NX;
-    const subs = b.length > 24 ? b.split(' · ') : [b];   // long notes wrap one item per line
+    const subs = b.length > 24 ? b.split(' - ') : [b];   // long notes wrap one item per line
     s += `<g class="sg note note-${k}"><text class="sv-h" x="${tx}" y="${ty}">${esc(a)}</text><text class="sv-mono sm" x="${tx}" y="${ty + 21}">${subs.map((x, j) => `<tspan x="${tx}" dy="${j ? 17 : 0}">${esc(x)}</tspan>`).join('')}</text>${extra}</g>`;
   });
   s += `<g class="sg desk"><text class="sv-mono an-t" x="446" y="24" text-anchor="middle">${esc(G.deskLabel)}</text>

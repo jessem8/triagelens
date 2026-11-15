@@ -2,7 +2,7 @@
   "$comment": "UI labels, diagram labels and illustrative examples. Prose comes from the Part 1 doc; any field named 'quote' must appear word for word in the doc, and build.js checks it.",
   "site": {
     "name": "TriageLens",
-    "part": "Part 1 · Business understanding",
+    "part": "Part 1 - Business understanding",
     "pages": [
       {
         "id": "brief",
@@ -22,81 +22,81 @@
     ],
     "posterPdf": "poster.pdf",
     "themeToggle": "Theme",
-    "exampleBadge": "Example data — illustrative, not model results"
+    "exampleBadge": "Example data - illustrative, not model results"
   },
   "sectionMap": [
     {
       "id": "context",
       "match": "^(context|contexte)",
-      "eyebrow": "01 · Context",
+      "eyebrow": "01 - Context",
       "icon": "information"
     },
     {
       "id": "problem",
       "match": "(business problem|^problem$|probl[eé]matique)",
-      "eyebrow": "02 · Problem",
+      "eyebrow": "02 - Problem",
       "icon": "warning--alt"
     },
     {
       "id": "objectives",
       "match": "^(objectives|objectifs)",
-      "eyebrow": "03 · Objectives",
+      "eyebrow": "03 - Objectives",
       "icon": "target"
     },
     {
       "id": "problem-types",
       "match": "(problem types|type de probl)",
-      "eyebrow": "04 · Problem types",
+      "eyebrow": "04 - Problem types",
       "icon": "model"
     },
     {
       "id": "questions",
       "match": "question",
-      "eyebrow": "05 · Questions",
+      "eyebrow": "05 - Questions",
       "icon": "question-answering"
     },
     {
       "id": "success",
       "match": "(success|crit[eè]res)",
-      "eyebrow": "06 · Success criteria",
+      "eyebrow": "06 - Success criteria",
       "icon": "chart--column-target"
     },
     {
       "id": "error-costs",
       "match": "(error|co[uû]t)",
-      "eyebrow": "07 · Error costs",
+      "eyebrow": "07 - Error costs",
       "icon": "scales--tipped"
     },
     {
       "id": "flow",
       "match": "(flow|flux|pipeline)",
-      "eyebrow": "08 · Flow",
+      "eyebrow": "08 - Flow",
       "icon": "flow"
     },
     {
       "id": "data",
       "match": "(data source|donn[eé]es)",
-      "eyebrow": "09 · Data source",
+      "eyebrow": "09 - Data source",
       "icon": "data-table"
     },
     {
       "id": "ethics",
       "match": "(ethic|[eé]thique)",
-      "eyebrow": "10 · Ethics",
+      "eyebrow": "10 - Ethics",
       "icon": "policy"
     },
     {
       "id": "risks",
       "match": "^(risks|risques)",
-      "eyebrow": "11 · Risks",
+      "eyebrow": "11 - Risks",
       "icon": "warning--alt"
     }
   ],
   "flow": {
     "groups": {
       "data": "Data",
-      "tool": "TriageLens · proposes",
-      "human": "Analyst · decides"
+      "tool": "TriageLens - proposes",
+      "human": "Analyst - decides"
     },
     "nodes": [
       {
@@ -132,7 +132,7 @@
         "step": 5,
         "kind": "tool",
         "title": "Auto-close gate",
-        "sub": "TP ≤ 1% of auto-closed"
+        "sub": "TP <= 1% of auto-closed"
       },
       {
         "id": "proposed",
@@ -157,9 +157,9 @@
       }
     ],
     "edgeLabels": {
-      "pass": "TP ≤ 1%",
+      "pass": "TP <= 1%",
       "rest": "everything else",
-      "review": "proposal · analyst confirms or reopens"
+      "review": "proposal - analyst confirms or reopens"
     }
   },
   "journey": {
@@ -303,7 +303,7 @@
       },
       "Low": {
         "cls": "low",
-        "icon": "·"
+        "icon": "-"
       },
       "Correct": {
         "cls": "desired",
@@ -358,7 +358,7 @@
       }
     ],
     "target": 0.6,
-    "targetLabel": "Target ≥ 0.60",
+    "targetLabel": "Target >= 0.60",
     "source": "notebooks/02_data_understanding.ipynb"
   },
   "stage": {
@@ -373,11 +373,11 @@
     "notes": {
       "1": [
         "Evidence rows",
-        "alerts · entities · evidence"
+        "alerts - entities - evidence"
       ],
       "2": [
         "One row per incident",
-        "OrgId · IncidentId"
+        "OrgId - IncidentId"
       ],
       "3": [
         "Graded",
@@ -404,11 +404,11 @@
     ],
     "card": {
       "label": "Incident",
-      "id": "OrgId · IncidentId",
+      "id": "OrgId - IncidentId",
       "grade": "BP",
       "rank": "04"
     },
-    "gate": "Gate · TP ≤ 1% of auto-closed",
+    "gate": "Gate - TP <= 1% of auto-closed",
     "lane": "Proposed for auto-close",
     "desk": [
       "Confirm",

@@ -53,7 +53,7 @@ The grade-then-gate design is inspired by decision models, new in 2026, which re
 | False-alarm rate | FP share per organisation-detector pair | Regression | Ridge regression |
 | Incident groups | Groups of similar incidents | Clustering | K-Means, CAH (at most 20,000 sampled incidents), DBSCAN on PCA features |
 | Unusual incidents | Are BP/FP outliers more often TP? | Anomaly detection | DBSCAN noise vs TP labels |
-| Queue order | Which incidents to read first | Recommender system | Content-based; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation × detector false-alarm matrix; hybrid |
+| Queue order | Which incidents to read first | Recommender system | Content-based; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation x detector false-alarm matrix; hybrid |
 | Grade from text (extra) | The grade, from incident text | Fine-tuned language model | Not a course algorithm: LoRA fine-tune of Qwen3-8B on Tinker vs zero-shot and the best scikit-learn model |
 
 ## Questions the model answers
@@ -78,7 +78,7 @@ On the evaluation:
 
 | Criterion | Target | Reference point |
 |---|---|---|
-| Grade quality on unseen organisations | Macro-F1 ≥ 0.60 on the 20% of organisations held out | Per-detector lookup: 0.43 unseen, 0.68 official split |
+| Grade quality on unseen organisations | Macro-F1 >= 0.60 on the 20% of organisations held out | Per-detector lookup: 0.43 unseen, 0.68 official split |
 | Queue ranking | Precision@10 > 0.38 against the expert top-K, macro-averaged across organisation queues | Detector-rarity reference: 0.32 on the 111 held-out queues. Picking 10 incidents at random scores 0.07 |
 | Safe auto-close | Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP | Everything above the threshold goes to the analyst |
 | Drift | Macro-F1 training before 10 June 2024, testing after | Same model on the organisation split |
@@ -101,7 +101,7 @@ Alahmadi et al. (USENIX Security 2022) argue the other side: false positives are
 
 Severity is qualitative: we have no measured cost per incident, so we invent none.
 
-| Actual grade ↓ / Action → | Auto-closed (not read) | Sent to analyst, low in queue | Sent to analyst, top of queue |
+| Actual grade down / Action -> | Auto-closed (not read) | Sent to analyst, low in queue | Sent to analyst, top of queue |
 |---|---|---|---|
 | **True positive** (real attack) | **Critical.** The attack goes unseen and keeps running. This is the error the 1% limit controls. | **High.** The attack is seen late, after other work. | Correct. |
 | **Benign positive** (real but harmless activity) | Correct. | Low. Some analyst time spent. | Medium. Analyst time spent before real attacks lower in the queue. |
@@ -160,7 +160,7 @@ Notes on the data:
 | Risk | What we do if it happens |
 |---|---|
 | Scores on unseen organisations stay below the target. | Present the gap between known and unseen organisations as the main finding and show both numbers in the demo. |
-| The organisation × detector matrix is too sparse for collaborative filtering to beat a simple baseline. | Report the negative result. The content-based ranker carries the ranking part. |
+| The organisation x detector matrix is too sparse for collaborative filtering to beat a simple baseline. | Report the negative result. The content-based ranker carries the ranking part. |
 | KNN, RBF SVM and CAH do not scale to one million incidents. | Train them on stratified subsamples and report the sample sizes. |
 | No auto-close threshold meets the 1% limit. | Propose no auto-closes and send every incident to the analyst. |
 | Features describe the whole incident as released, not its first alert. | Say so next to every score. First-alert performance stays unverified until it is measured. |

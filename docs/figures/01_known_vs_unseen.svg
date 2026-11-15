@@ -2,7 +2,7 @@
 <title>Macro-F1, known vs unseen organisations</title>
 <defs><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#525252" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#007d79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-safe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#198038" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-analyst" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#684e00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="1920" height="1080" fill="#ffffff"/>
-<text x="96" y="118" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="3">TRIAGELENS · PART 1</text>
+<text x="96" y="118" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="3">TRIAGELENS - PART 1</text>
 <text x="96" y="178" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="600" fill="#161616" text-anchor="start">Known organisations flatter the baseline</text>
 <text x="96" y="224" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" fill="#525252" text-anchor="start">Per-detector lookup baseline, macro-F1 on the official split vs organisations never seen in training.</text>
 <line x1="240" y1="880" x2="1290" y2="880" stroke="#525252" stroke-width="1.5"/>
@@ -28,10 +28,10 @@
 <text x="935.0" y="950" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#525252" text-anchor="middle">(never seen in training)</text>
 <line x1="240" y1="532.0" x2="1290" y2="532.0" stroke="#161616" stroke-width="1.5" stroke-dasharray="8 7"/>
 <rect x="1094" y="486.0" width="196" height="34" rx="6" fill="#ffffff"/>
-<text x="1290" y="512.0" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#161616" text-anchor="end">Target ≥ 0.60</text>
+<text x="1290" y="512.0" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="18" font-weight="600" fill="#161616" text-anchor="end">Target >= 0.60</text>
 <path d="M628 487.4 H1086" fill="none" stroke="#525252" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 5"/>
 <path d="M1076 487.4 H1086 V629.2 H1076" fill="none" stroke="#ff832b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="1102" y="623.2" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="28" font-weight="600" fill="#8a3800" text-anchor="start">−0.24</text>
+<text x="1102" y="623.2" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="28" font-weight="600" fill="#8a3800" text-anchor="start">-0.24</text>
 <rect x="1400" y="300" width="424" height="580" rx="12" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
 <text x="1436" y="356" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="2">READING THE CHART</text>
 <text x="1436" y="420" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#525252" text-anchor="start">Official split</text>
@@ -41,10 +41,10 @@
 <text x="1436" y="596" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="40" font-weight="600" fill="#8a3800" text-anchor="start">0.43</text>
 <text x="1436" y="630" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#161616" text-anchor="start">falls below the target.</text>
 <text x="1436" y="676" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="400" fill="#525252" text-anchor="start">Gap</text>
-<text x="1436" y="724" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="40" font-weight="600" fill="#8a3800" text-anchor="start">−0.24</text>
+<text x="1436" y="724" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="40" font-weight="600" fill="#8a3800" text-anchor="start">-0.24</text>
 <text x="1436" y="758" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#161616" text-anchor="start">when organisations are new.</text>
 <line x1="1436" y1="782" x2="1788" y2="782" stroke="#e0e0e0" stroke-width="1.5"/>
 <text x="1436" y="816" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#161616" text-anchor="start">TriageLens is tested on</text>
 <text x="1436" y="844" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#161616" text-anchor="start">unseen organisations.</text>
-<line x1="96" y1="1000" x2="1824" y2="1000" stroke="#e0e0e0" stroke-width="1.5"/><text x="96" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#525252" text-anchor="start">Baseline: per-detector lookup · metric: macro-F1 · Source: Microsoft GUIDE dataset</text><text x="1824" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#525252" text-anchor="end" letter-spacing="2">BUSINESS UNDERSTANDING</text>
+<line x1="96" y1="1000" x2="1824" y2="1000" stroke="#e0e0e0" stroke-width="1.5"/><text x="96" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#525252" text-anchor="start">Baseline: per-detector lookup - metric: macro-F1 - Source: Microsoft GUIDE dataset</text><text x="1824" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#525252" text-anchor="end" letter-spacing="2">BUSINESS UNDERSTANDING</text>
 </svg>

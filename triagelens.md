@@ -2,7 +2,7 @@
 
 **A SOC queue assistant tested on organisations it has never seen, built on Microsoft GUIDE.**
 
-Advanced Machine Learning course project · CRISP-DM · Cloud computing and cybersecurity track.
+Advanced Machine Learning course project - CRISP-DM - Cloud computing and cybersecurity track.
 This file is the single source of truth for what the project is. Every part and every agent works from it. Figures were computed from the downloaded files on 15 November 2026 unless marked "unverified".
 
 ---
@@ -36,7 +36,7 @@ A security operations centre (SOC) receives more incidents than its analysts can
 | Evidence rows | 13,664,829 (9,516,837 train, 4,147,992 test) |
 | Incidents | 1,033,998; the 23,670 ungraded ones are dropped |
 | Class balance | benign positive 49.0%, false positive 30.4%, true positive 20.6% |
-| Expert ranking file | 9,980 rows (499 organisations × 20 ranks), all matching test incidents |
+| Expert ranking file | 9,980 rows (499 organisations x 20 ranks), all matching test incidents |
 | Technical backup | CISA KEV + FIRST EPSS (catalogue project C4): 1,781 KEV rows, 406,543 EPSS rows (no code in this repository, so unverified); licence unverified |
 
 The professor has confirmed that students may bring their own idea and dataset.
@@ -54,13 +54,13 @@ The professor has confirmed that students may bring their own idea and dataset.
 - For the anomaly check, fit PCA and DBSCAN on benign and false-positive training incidents. Score evaluation incidents by their distance to the nearest training core point. Flag distances greater than `eps` and report true-positive recall and the false-alarm rate.
 
 **Deeper component (Volet C): which incidents to read first**
-- Content-based ranking; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation × detector false-alarm matrix; a hybrid.
+- Content-based ranking; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation x detector false-alarm matrix; a hybrid.
 - Score against expert `QueueRank` with Precision@K, Recall@K and coverage. Use a content or global fallback for the zero-history holdout. Measure personalised collaborative filtering in a separate development experiment with candidate interactions withheld from fitting.
 - The reproduced detector-rarity reference is Precision@10 of 0.3189 on 111 held-out queues. Keep the project target above 0.38 on those same queues.
 - The remediation-action recommender is dropped: 96% of training action labels are one class.
 
 **Evaluation**
-- **Main metric:** macro-F1 on unseen organisations. Target ≥ 0.60. The reproduced detector lookup scores 0.4324.
+- **Main metric:** macro-F1 on unseen organisations. Target >= 0.60. The reproduced detector lookup scores 0.4324.
 - **Final test:** 20% of organisations held out.
 - **Tuning:** 5-fold GroupKFold on `OrgId`.
 - **Drift test:** time-based, train before 10 June 2024, test after.
@@ -109,5 +109,5 @@ Each part can swap its tools without breaking the others, as long as its handoff
 ## 9. Top 3 risks
 
 1. **Scores on unseen organisations stay low.** Fallback: present the gap as the main finding and show both numbers in the demo.
-2. **The organisation × detector matrix is too sparse for collaborative filtering to beat popularity** (11,621 pairs with at least 5 incidents in train). Fallback: report the negative result; the content-based ranker carries the component.
+2. **The organisation x detector matrix is too sparse for collaborative filtering to beat popularity** (11,621 pairs with at least 5 incidents in train). Fallback: report the negative result; the content-based ranker carries the component.
 3. **KNN, RBF SVM and CAH do not scale to one million incidents.** Fallback: stratified subsamples with sizes reported.
