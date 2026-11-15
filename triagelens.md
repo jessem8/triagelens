@@ -23,8 +23,8 @@ A security operations centre (SOC) receives more incidents than its analysts can
 
 - One dataset has real labels for all three graded angles: 1,010,328 analyst-graded incidents, an ATT&CK column and 9,980 expert queue ranks.
 - The [reproduced detector lookup](notebooks/02_data_understanding.ipynb) scores 0.6769 macro-F1 on the official split and 0.4324 on the pooled organisation holdout. The two splits use different training and evaluation populations. The primary goal is to improve on the unseen-organisation reference.
-- It fits the hardware: a 538 MB download without login, aggregated to incidents on a laptop in under a minute.
-- The runner-up, exploit prediction on CISA KEV + EPSS, lost because only 0.44% of scored CVEs are positives and the EPSS baseline is built from the same exploitation evidence, so the supervised part cannot show an honest gain. It is kept only as a technical backup (section 3).
+- It fits the hardware: a 538 MB download without login. The incident table builds on a laptop in a few minutes with two threads and a 700 MB memory limit.
+- The runner-up, exploit prediction on CISA KEV + EPSS, lost because only 0.44% of scored CVEs are positives (counted during project selection, no code in this repository, so unverified) and the EPSS baseline is built from the same exploitation evidence, so the supervised part cannot show an honest gain. It is kept only as a technical backup (section 3).
 
 ## 3. Data
 
@@ -37,7 +37,7 @@ A security operations centre (SOC) receives more incidents than its analysts can
 | Incidents | 1,033,998; the 23,670 ungraded ones are dropped |
 | Class balance | benign positive 49.0%, false positive 30.4%, true positive 20.6% |
 | Expert ranking file | 9,980 rows (499 organisations × 20 ranks), all matching test incidents |
-| Technical backup | CISA KEV + FIRST EPSS (catalogue project C4): 1,781 KEV rows, 406,543 EPSS rows; licence unverified |
+| Technical backup | CISA KEV + FIRST EPSS (catalogue project C4): 1,781 KEV rows, 406,543 EPSS rows (no code in this repository, so unverified); licence unverified |
 
 The professor has confirmed that students may bring their own idea and dataset.
 
