@@ -1,5 +1,17 @@
 # Part 3 data contract
 
+[Repository](../README.md) · [Project description](../triagelens.md) · [Documentation](README.md)
+
+| Find… | Go to |
+|---|---|
+| Build commands and checks | [Start below](#part-3-data-contract) · [Build audit](#build-audit) |
+| Columns, feature timing and labels | [Incident table](#incident-table) · [When each feature is known](#when-each-feature-is-known) · [Labels](#labels) |
+| Allowed training and evaluation rows | [Split manifests](#split-manifests) · [Downstream evaluation](#downstream-evaluation) |
+| Ridge targets and ranking inputs | [Organisation and detector pairs](#organisation-and-detector-pairs) · [Ridge baseline](#ridge-predictors-and-baseline) · [Part 6 ranking inputs](#part-6-ranking-inputs) |
+| Model pipeline | [Unfitted preprocessing](#unfitted-preprocessing) |
+
+> The preparation table describes the full evidence snapshot supplied by GUIDE. First-alert performance and analyst grade availability at a historical cutoff are unverified.
+
 Run from the repository root with Python 3.13.
 
 ```sh
@@ -93,6 +105,9 @@ Keep organisation and detector IDs as keys. Keep `incident_count` for support an
 
 ### Part 6 ranking inputs
 
+<details>
+<summary>Expand the Part 6 ranking input example</summary>
+
 ```python
 import duckdb
 from scripts.evaluation_data import pair_evidence, ranking_data
@@ -105,12 +120,17 @@ cold_candidates = ranking.candidates.filter("evaluation_split = 'cold'")
 # Join ranking.evaluation to scored candidates on (OrgId, IncidentId) for metrics.
 ```
 
+</details>
+
 - Cold queues contain all graded official-test incidents of final-holdout organisations in the expert ranking file. Open their evaluation labels only after freezing model and ranking choices. These organisations contribute no fit rows, so a personalised collaborative ranking requires a declared cold-start fallback.
 - Warm queues contain all graded official-test incidents of ranked development organisations with graded official-train history. The separate `development_no_history` cohort has no organisation history in the ranking fit set. Report it separately from warm evaluation. This split uses release provenance. For prospective ranking, restrict interaction evidence and label availability to before the queue's decision time.
 - The common fit set contains graded development incidents after removing the full candidate queues by composite key. Train any content-based classifier, detector baseline, factor model or hybrid features used for ranking on this fit set, and tune using splits within it. The candidate relation omits grades and ranks. The evaluation relation supplies them for metrics. Unranked candidates remain in the queue with a null rank.
 - Recompute rates after applying fit filters. An observed rate of zero represents a pair with observations and no false positives. An absent pair is missing. Preserve an observation mask when representing sparse interactions and report coverage, the support filter and any fallback.
 
 ## Unfitted preprocessing
+
+<details>
+<summary>Expand the scikit-learn pipeline example</summary>
 
 ```python
 from sklearn.linear_model import LogisticRegression
@@ -124,6 +144,8 @@ model = Pipeline([
 model.fit(train[FEATURE_COLUMNS], train["IncidentGrade"])
 predictions = model.predict(validation[FEATURE_COLUMNS])
 ```
+
+</details>
 
 The factory returns an unfitted `ColumnTransformer`. Its numeric branch imputes with training medians, applies `log1p`, then standardises with training means and variances. The detector encoder learns up to 64 buckets including its pooled rare category. Unknown detectors use the rare bucket when it exists. One-hot category encoding ignores unseen values. Keep the transformer inside the estimator pipeline passed to cross-validation.
 
@@ -140,3 +162,5 @@ For Part 5's DBSCAN anomaly check, fit shared preprocessing and PCA on allowed t
 ## Build audit
 
 `data/processed/preparation_audit.json` records raw and graded counts, missing fields, duplicate evidence, output row counts, split sizes, grade counts per split and detector-pair support. A copy from our own run is kept in Git as `docs/preparation_audit.json`, and every build is compared with it. The notebook rebuilds the files, reads the audit, and checks uniqueness, partition coverage, organisation isolation, evidence timestamps, excluded columns and pair counts against the outputs.
+
+[Back to top](#part-3-data-contract)

@@ -2,73 +2,57 @@
 
 A queue assistant for a security operations centre (SOC), built on Microsoft's GUIDE dataset and tested on organisations it has never seen. University project for Advanced Machine Learning (4CC2), following CRISP-DM.
 
+[Project brief](triagelens.md) · [Documentation](docs/README.md) · [Setup](#setup-and-rerun) · [Results](#current-results) · [Limitations](#known-limitations)
+
+> Parts 1–3 are done. Parts 4–8 have not started. The current scores are reference points and development diagnostics.
+
+| Read to… | Start here |
+|---|---|
+| Understand the project | [The problem](#the-problem) → [The 8 parts](#the-8-parts) → [Project description](triagelens.md) |
+| Reproduce the work | [Setup and rerun](#setup-and-rerun) → [The data](#the-data) → [Data contract](docs/data_contract.md) |
+| Assess the evidence | [Current results](#current-results) → [The splits](#the-splits) → [Leakage decisions](#leakage-decisions) → [Known limitations](#known-limitations) |
+
 ## The problem
 
 A SOC receives more security incidents than its analysts can read, and most of them are false alarms. TriageLens grades each incident (true positive, benign positive or false positive), orders the queue so the incidents worth reading come first, and proposes closing an incident unread only where the risk of closing a real attack is controlled.
 
 The full project description is in [triagelens.md](triagelens.md). It is the source of truth.
 
+```mermaid
+flowchart LR
+    A["GUIDE evidence"] --> B["Incident snapshot"]
+    B --> C["Grade the incident"]
+    B --> D["Rank the queue"]
+    C --> E["Propose safe auto-closes"]
+    D --> F["Analyst review"]
+    E --> F
+```
+
 ## The 8 parts
+
+<details open>
+<summary>Parts 1–3 · done</summary>
 
 | # | Part | What it does | Status | Where |
 |---|---|---|---|---|
 | 1 | Problem and data | States the problem, the objectives, the success criteria and the cost of each error. Provides the download script. | Done | [docs/01_business_understanding.md](docs/01_business_understanding.md), [scripts/download_guide.py](scripts/download_guide.py) |
 | 2 | Data understanding | Audits the raw files: grade balance, missing values, duplicates, outliers, concentration, dates, and what relates to the grade. Reproduces two reference scores. | Done | [notebooks/02_data_understanding.ipynb](notebooks/02_data_understanding.ipynb) |
 | 3 | Preparation | Builds one row per incident, the three splits and the preprocessing step. Checks the splits for leakage in code. | Done | [scripts/prepare_guide.py](scripts/prepare_guide.py), [notebooks/03_preparation.ipynb](notebooks/03_preparation.ipynb), [docs/data_contract.md](docs/data_contract.md) |
+
+</details>
+
+<details>
+<summary>Parts 4–8 · not started</summary>
+
+| # | Part | What it does | Status | Where |
+|---|---|---|---|---|
 | 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a cost-based threshold. | Not started | |
 | 5 | Unsupervised models | K-Means, CAH and DBSCAN on PCA features, cluster profiles and an anomaly check. | Not started | |
 | 6 | Deeper component | Three recommenders that order the queue (content-based, collaborative, hybrid), scored against expert ranks. | Not started | |
 | 7 | Deployment and demo | A Streamlit app, a model card, a monitoring plan and a user guide. | Not started | |
 | 8 | Report and defence | The CRISP-DM report and the slides. | Not started | |
 
-## The data
-
-| Item | Value |
-|---|---|
-| Source | [Microsoft GUIDE, version 2, on Kaggle](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction) |
-| Licence | CDLA-Permissive-2.0, as stated on the Kaggle page |
-| Files | `GUIDE_Train.csv` (9,516,837 rows), `GUIDE_Test.csv` (4,147,992 rows), `GUIDE_Test_Queue_Rankings.csv` (9,980 rows) |
-| Size | One zip of about 538 MB, about 3.5 GB unzipped |
-| Content | Real security telemetry, anonymised by Microsoft. One row is one piece of evidence. Analysts graded the incidents. |
-
-Download it with:
-
-```sh
-python scripts/download_guide.py
-```
-
-The script needs no Kaggle account. It saves the files to `data/raw/`, skips files that are already there, counts the rows and prints PASS or FAIL. The data is never committed to this repository.
-
-## The splits
-
-```text
-1,010,328 graded incidents from 5,719 organisations
-(official train and test files pooled, 23,670 ungraded incidents dropped)
-|
-|-- Final holdout: 1,144 organisations (20%), 188,378 incidents
-|       never used to fit, tune or pick a threshold
-|
-`-- Development: 4,575 organisations, 821,950 incidents
-        |
-        |-- 5 folds by organisation (GroupKFold on OrgId), 915 organisations each
-        |       one fold validates, the other four train
-        |
-        `-- Time split at 10 June 2024, 00:00 UTC
-                train     all evidence before the cutoff        424,576 incidents
-                test      all evidence on or after the cutoff   395,085 incidents
-                left out  evidence on both sides                  2,289 incidents
-
-Official split (reference only): 707,108 train and 303,220 test incidents
-```
-
-| Split | Why it exists |
-|---|---|
-| Final holdout by organisation | The main test. A new customer has no history, so the model is scored on organisations it never saw. |
-| 5 folds by organisation | Tuning. Each fold validates on organisations that the other four folds did not train on, so tuning faces the same difficulty as the final test. |
-| Time split | Drift test. Train on the past, test on what came later, to see whether the model ages. |
-| Official split | Reference only. 4,021 graded organisations appear on both sides, so its scores mostly describe known organisations. |
-
-The split uses seed 42. The build stops with an error if an organisation sits on both sides of the holdout or of a fold, or if a time-split incident has evidence on the wrong side of the cutoff.
+</details>
 
 ## Setup and rerun
 
@@ -91,7 +75,119 @@ python -m pip install -r requirements.txt
 
 If the raw files are somewhere else, pass `--raw-dir PATH` to the script and set the `GUIDE_RAW_DIR` environment variable for the Part 3 notebooks.
 
+## The data
+
+| Item | Value |
+|---|---|
+| Source | [Microsoft GUIDE, version 2, on Kaggle](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction) |
+| Licence | CDLA-Permissive-2.0, as stated on the Kaggle page |
+| Files | `GUIDE_Train.csv` (9,516,837 rows), `GUIDE_Test.csv` (4,147,992 rows), `GUIDE_Test_Queue_Rankings.csv` (9,980 rows) |
+| Size | One zip of about 538 MB, about 3.5 GB unzipped |
+| Content | Real security telemetry, anonymised by Microsoft. One row is one piece of evidence. Analysts graded the incidents. |
+
+Download it with:
+
+```sh
+python scripts/download_guide.py
+```
+
+The script needs no Kaggle account. It saves the files to `data/raw/`, skips files that are already there, counts the rows and prints PASS or FAIL. The data is never committed to this repository.
+
+## Current results
+
+Parts 4 to 8 have not started, so there is no trained model yet. The numbers below are the dataset facts and the reference points the models will have to beat.
+
+| Result | Value | Source |
+|---|---|---|
+| Evidence rows | 13,664,829 | Parts 2 and 3 |
+| Incidents, graded incidents | 1,033,998 and 1,010,328 | Parts 2 and 3 |
+| Grade balance | 49.0% benign positive, 30.4% false positive, 20.6% true positive | Part 2 |
+| Exact duplicate rows, and rows differing only in excluded columns | 22,663 and 479,614 | Parts 2 and 3 |
+| Detector lookup, macro-F1 on the official split | 0.6769 | Part 2, section 9 |
+| Detector lookup, macro-F1 on the organisation holdout | 0.4324 | Part 2, section 9 |
+| Holdout incidents whose detector was never seen in development | 54,656 of 188,378 | Part 2, section 9 |
+| Detector rarity, Precision@10 on the 111 held-out expert queues | 0.3189 (picking at random: 0.0688) | Part 2, section 9 |
+| Logistic regression probe, mean macro-F1 over the 5 development folds | 0.5037 with the detector feature (0.4656 to 0.6152 per fold), 0.4098 without it | Part 3 diagnostics |
+| Mean-rate baseline for the Ridge target, development fold 0 | MAE 0.3739, RMSE 0.4168, R² -0.0003 | Part 3 diagnostics |
+| Auto-close threshold meeting the 1% rule with the probe | None | Part 3 diagnostics |
+
+Targets from the project description: macro-F1 of at least 0.60 on the organisation holdout, and Precision@10 above 0.38 on the held-out queues.
+
+## The splits
+
+```mermaid
+flowchart TD
+    P["1,010,328 graded incidents · 5,719 organisations"] --> H["Final holdout · 1,144 organisations<br/>188,378 incidents"]
+    P --> D["Development · 4,575 organisations<br/>821,950 incidents"]
+    D --> G["Tuning · 5 folds by organisation"]
+    D --> T["Drift · time split at 10 June 2024, 00:00 UTC"]
+```
+
+<details>
+<summary>Inspect every split count and boundary</summary>
+
+```text
+1,010,328 graded incidents from 5,719 organisations
+(official train and test files pooled, 23,670 ungraded incidents dropped)
+|
+|-- Final holdout: 1,144 organisations (20%), 188,378 incidents
+|       never used to fit, tune or pick a threshold
+|
+`-- Development: 4,575 organisations, 821,950 incidents
+        |
+        |-- 5 folds by organisation (GroupKFold on OrgId), 915 organisations each
+        |       one fold validates, the other four train
+        |
+        `-- Time split at 10 June 2024, 00:00 UTC
+                train     all evidence before the cutoff        424,576 incidents
+                test      all evidence on or after the cutoff   395,085 incidents
+                left out  evidence on both sides                  2,289 incidents
+
+Official split (reference only): 707,108 train and 303,220 test incidents
+```
+
+</details>
+
+| Split | Why it exists |
+|---|---|
+| Final holdout by organisation | The main test. A new customer has no history, so the model is scored on organisations it never saw. |
+| 5 folds by organisation | Tuning. Each fold validates on organisations that the other four folds did not train on, so tuning faces the same difficulty as the final test. |
+| Time split | Drift test. Train on the past, test on what came later, to see whether the model ages. |
+| Official split | Reference only. 4,021 graded organisations appear on both sides, so its scores mostly describe known organisations. |
+
+The split uses seed 42. The build stops with an error if an organisation sits on both sides of the holdout or of a fold, or if a time-split incident has evidence on the wrong side of the cutoff.
+
+## Leakage decisions
+
+- **Never features:** `ActionGrouped`, `ActionGranular` and `Usage`. Actions record what the analyst did after triage, and `Usage` exists only in the official test file.
+- **Audited, then excluded:** `LastVerdict` and `SuspicionLevel`. They shift the grade mix without giving the grade away (Part 2 notebook, section 5.1). When they are written is unverified, so they stay out.
+- **Also excluded:** expert ranks, the official train/test membership, `OrgId`, raw timestamps and raw entity identifiers. ATT&CK techniques are kept for display only.
+- **Duplicates:** rows that differ only in the excluded columns count once, so an analyst's annotation cannot inflate a count.
+- **Fitted on training folds only:** medians, scaling and category lists live in an unfitted transformer that goes inside each model pipeline. Detector rates are rebuilt from the training rows of each fold.
+- **Organisations:** no organisation is on both sides of the holdout or of a fold. The build checks it on every run.
+- **Time:** a time-split training incident has all its evidence before the cutoff. Incidents with evidence on both sides are left out.
+- **Holdout:** used so far for dataset counts, its own grade mix and the two frozen reference scores below. Charts that relate a variable to the grade use development organisations only.
+- **Labels:** incidents without a grade are dropped, never imputed. The build stops if an incident has two different grades.
+
+One limit remains: the features describe each incident as released, with all its evidence. See the known limitations.
+
+## Known limitations
+
+- **Snapshot, not first alert.** Features describe each incident with all its evidence. 87.95% of graded incidents have a single alert, where this equals the first alert. For the rest, performance at the first alert is unverified.
+- **Label timing.** When analysts assigned the grades is unverified, so the time split measures drift across evidence dates, not a live deployment.
+- **Timestamps.** Microsoft perturbed them. Dates are relative, not real.
+- **`impacted_evidence_count`.** When `EvidenceRole` is set is unverified. Part 4 has to test the model without this feature.
+- **The probe is below the target.** A plain logistic regression on the prepared features stays under 0.60 on development folds, and no auto-close threshold met the 1% rule. The incident table has eight features, and Part 4 may need more.
+- **New detectors.** 29% of holdout incidents come from a detector that never appears in development.
+- **Expert ranks.** How the 20 ranked incidents were chosen in each queue is unverified.
+- **Backup dataset.** The KEV and EPSS counts in the project description have no code in this repository and are unverified.
+- **Part 1 figures.** The four static SVG figures were produced by a script that is not in this repository. The figure with the reference scores was updated by hand.
+- **Reruns.** Rebuilding gives the same rows and the same counts. The Parquet files are not byte-identical across DuckDB versions.
+
 ## Repo map
+
+<details>
+<summary>Browse the repository structure</summary>
 
 ```text
 triagelens.md                 project description, the source of truth
@@ -117,49 +213,6 @@ scripts/
 data/, splits/                generated locally, never committed
 ```
 
-## Leakage decisions
+</details>
 
-- **Never features:** `ActionGrouped`, `ActionGranular` and `Usage`. Actions record what the analyst did after triage, and `Usage` exists only in the official test file.
-- **Audited, then excluded:** `LastVerdict` and `SuspicionLevel`. They shift the grade mix without giving the grade away (Part 2 notebook, section 5.1). When they are written is unverified, so they stay out.
-- **Also excluded:** expert ranks, the official train/test membership, `OrgId`, raw timestamps and raw entity identifiers. ATT&CK techniques are kept for display only.
-- **Duplicates:** rows that differ only in the excluded columns count once, so an analyst's annotation cannot inflate a count.
-- **Fitted on training folds only:** medians, scaling and category lists live in an unfitted transformer that goes inside each model pipeline. Detector rates are rebuilt from the training rows of each fold.
-- **Organisations:** no organisation is on both sides of the holdout or of a fold. The build checks it on every run.
-- **Time:** a time-split training incident has all its evidence before the cutoff. Incidents with evidence on both sides are left out.
-- **Holdout:** used so far for dataset counts, its own grade mix and the two frozen reference scores below. Charts that relate a variable to the grade use development organisations only.
-- **Labels:** incidents without a grade are dropped, never imputed. The build stops if an incident has two different grades.
-
-One limit remains: the features describe each incident as released, with all its evidence. See the known limitations.
-
-## Current results
-
-Parts 4 to 8 have not started, so there is no trained model yet. The numbers below are the dataset facts and the reference points the models will have to beat.
-
-| Result | Value | Source |
-|---|---|---|
-| Evidence rows | 13,664,829 | Parts 2 and 3 |
-| Incidents, graded incidents | 1,033,998 and 1,010,328 | Parts 2 and 3 |
-| Grade balance | 49.0% benign positive, 30.4% false positive, 20.6% true positive | Part 2 |
-| Exact duplicate rows, and rows differing only in excluded columns | 22,663 and 479,614 | Parts 2 and 3 |
-| Detector lookup, macro-F1 on the official split | 0.6769 | Part 2, section 9 |
-| Detector lookup, macro-F1 on the organisation holdout | 0.4324 | Part 2, section 9 |
-| Holdout incidents whose detector was never seen in development | 54,656 of 188,378 | Part 2, section 9 |
-| Detector rarity, Precision@10 on the 111 held-out expert queues | 0.3189 (picking at random: 0.0688) | Part 2, section 9 |
-| Logistic regression probe, mean macro-F1 over the 5 development folds | 0.5037 with the detector feature (0.4656 to 0.6152 per fold), 0.4098 without it | Part 3 diagnostics |
-| Mean-rate baseline for the Ridge target, development fold 0 | MAE 0.3739, RMSE 0.4168, R² -0.0003 | Part 3 diagnostics |
-| Auto-close threshold meeting the 1% rule with the probe | None | Part 3 diagnostics |
-
-Targets from the project description: macro-F1 of at least 0.60 on the organisation holdout, and Precision@10 above 0.38 on the held-out queues.
-
-## Known limitations
-
-- **Snapshot, not first alert.** Features describe each incident with all its evidence. 87.95% of graded incidents have a single alert, where this equals the first alert. For the rest, performance at the first alert is unverified.
-- **Label timing.** When analysts assigned the grades is unverified, so the time split measures drift across evidence dates, not a live deployment.
-- **Timestamps.** Microsoft perturbed them. Dates are relative, not real.
-- **`impacted_evidence_count`.** When `EvidenceRole` is set is unverified. Part 4 has to test the model without this feature.
-- **The probe is below the target.** A plain logistic regression on the prepared features stays under 0.60 on development folds, and no auto-close threshold met the 1% rule. The incident table has eight features, and Part 4 may need more.
-- **New detectors.** 29% of holdout incidents come from a detector that never appears in development.
-- **Expert ranks.** How the 20 ranked incidents were chosen in each queue is unverified.
-- **Backup dataset.** The KEV and EPSS counts in the project description have no code in this repository and are unverified.
-- **Part 1 figures.** The four static SVG figures were produced by a script that is not in this repository. The figure with the reference scores was updated by hand.
-- **Reruns.** Rebuilding gives the same rows and the same counts. The Parquet files are not byte-identical across DuckDB versions.
+[Back to top](#triagelens)

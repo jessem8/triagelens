@@ -1,5 +1,7 @@
 # TriageLens · Part 1 site
 
+[Repository](../README.md) · [Project description](../triagelens.md) · [Data contract](data_contract.md)
+
 Three static pages built from one source. They work offline, with no CDN or external requests, from `file://` or GitHub Pages.
 
 | Page | File | What it is |
@@ -8,12 +10,19 @@ Three static pages built from one source. They work offline, with no CDN or exte
 | Journey | `journey.html` | "One incident's journey": scrollytelling from evidence rows to the analyst's decision |
 | Poster | `poster.html`, `poster.pdf` | One A2 portrait page |
 
+[Open the brief source](01_business_understanding.md) · [Browse the brief HTML](index.html) · [Browse the journey HTML](journey.html) · [View the poster PDF](poster.pdf)
+
+[Rebuild](#rebuild) · [Source and section mapping](#single-source-of-truth) · [Example data](#example-data) · [Design](#design-palette-icons-illustrations) · [Pages setup](#github-pages) · [QA](#qa)
+
 ## Rebuild
 
 ```sh
 node build.js        # regenerates index.html, journey.html, poster.html, assets/content.js
 ./build-poster.sh    # runs build.js, then prints poster.pdf and checks it is 1 page
 ```
+
+<details>
+<summary>Poster-only command, page size and print settings</summary>
 
 Poster only, one line (run in this folder):
 
@@ -22,6 +31,8 @@ google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --pri
 ```
 
 Check: `pdfinfo poster.pdf` shows `Pages: 1` and `Page size: 1191.12 x 1684.08 pts (A2)`. CSS has no `A2` keyword, so `poster.css` sets `@page { size: 420mm 594mm }`.
+
+</details>
 
 ## Single source of truth
 
@@ -39,6 +50,9 @@ All text comes from the Part 1 doc. Nothing is typed into the HTML by hand.
 The doc's `figures/` folder is copied to `assets/figures/`.
 
 It writes the text into the HTML itself, so the pages read without JavaScript and can be crawled. It also writes the same content to `assets/content.js` (a script rather than JSON, because `fetch` of JSON fails on `file://`).
+
+<details>
+<summary>Explore the heading map and rendering rules</summary>
 
 ### How the doc's headings map to sections
 
@@ -68,15 +82,22 @@ Inline marks:
 - The word "unverified" is always shown with a visible label.
 - `[TODO: …]` is shown as a dashed marker. There are none at the moment.
 
+</details>
+
 ## Example data
 
 The explorer uses 200 made-up incidents, with a fixed seed set in `build/ui.json`. They are labelled "Example data — illustrative, not model results". Their class mix (98 BP, 61 FP, 41 TP) roughly follows the graded GUIDE incidents, and every score is invented. The journey's example cards are also labelled "Example".
 
 ## Design: palette, icons, illustrations
 
+<details>
+<summary>Inspect the palette, assets and journey behaviour</summary>
+
 - **Palette "Carbon Ops"** (IBM Carbon colours, `@carbon/colors` 11.62.0). Light (Carbon White) is the default and is always used for print and the poster; dark (Carbon Gray 100) is the alternate web theme (system preference or the toggle). Tool = teal-60 `#007d79` (text teal-70 `#005d5d`); analyst = yellow-30 `#f1c21b` fill, yellow-70 `#684e00` text/lines; grades TP red-60 `#da1e28`, BP orange-40 `#ff832b` (dark text; BP as text orange-70 `#8a3800`), FP gray-70 `#525252`; severity Critical red, High dashed red outline, Medium orange, Low gray, Correct green-60 `#198038` (green only for Correct and the safe auto-close proposal). Tokens: `assets/tokens.css`, generated with `assets/visuals/palette.json` and `palette.md` by `src/palette.py`; every text pair passes 4.5:1 (table in `palette.md`).
 - **Icons:** IBM Carbon icons, Apache-2.0, only the ones used, in `assets/icons/` with `LICENSE`. **Illustrations:** IBM Carbon pictograms, Apache-2.0, in `assets/pictograms/` with `LICENSE`. `build.js` inlines both as one hidden SVG sprite (`<use href="#i-…">` / `#p-…`), coloured with `currentColor`; it warns if a referenced file is missing.
 - **Journey graphic:** one SVG (`stageSvg` in `build/components.js`) with six full states (`st-1` … `st-6`) written to `assets/stage.css` by `build.js`. `assets/journey.js` only picks the step on the trigger line and calls `render(n)`, which sets the whole state; layout is CSS (`position: sticky`, `svh` units, `isolation: isolate`, no overflow on ancestors). Mobile keeps the graphic stuck in a compact band at the top. JavaScript off or reduced motion: every step is a static card with its own picture. The reading progress bar uses `animation-timeline: scroll()` inside `@supports`, with a tiny JS fallback.
+
+</details>
 
 ## GitHub Pages
 
@@ -84,9 +105,17 @@ Copy the contents of this folder into the repo's `docs/`. Then go to Settings �
 
 ## Fonts
 
+<details>
+<summary>Font files and licence</summary>
+
 IBM Plex Sans (variable) and IBM Plex Mono (Regular, Medium, SemiBold) ship unmodified in `assets/fonts/`, under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). They aren't subset, because "Plex" is a Reserved Font Name.
 
+</details>
+
 ## QA
+
+<details>
+<summary>Inspect the existing QA scripts and checks</summary>
 
 Scripts in `/workspace/part1/stage-qa/` (outside the site folder):
 - `shots.js <out> [light|dark]`: brief, poster and every half-viewport of the journey at 1440×900 and 390×844, plus the PDF page; logs every non-`file://` request.
@@ -94,3 +123,7 @@ Scripts in `/workspace/part1/stage-qa/` (outside the site folder):
 - `variants.js <out>`: JavaScript-off and reduced-motion renders.
 - `qa.js`: text contrast against the real background (light and dark, both sizes), horizontal overflow, headings, alt text, JS errors, keyboard focus.
 - `compare.py`: before/after JPGs in `compare/`.
+
+</details>
+
+[Back to top](#triagelens--part-1-site)
