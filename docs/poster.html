@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriageLens · Poster</title>
+<meta name="description" content="A tier-1 analyst faces a queue that is too long to read in full, where most incidents are false alarms or harmless activity and about one in five is a real attack.">
+<meta name="color-scheme" content="dark light">
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tl-theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/poster.css">
+</head>
+<body class="page-poster">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topnav"><div class="topnav-in">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>TriageLens<span class="brand-part">Part 1 · Business understanding</span></a>
+  <nav aria-label="Pages"><ul role="list"><li><a href="index.html">Brief</a></li><li><a href="journey.html">One incident's journey</a></li><li><a href="poster.html" aria-current="page">Poster</a></li><li><a href="poster.pdf">PDF</a></li></ul></nav>
+  <button type="button" class="theme-btn" id="theme-btn" hidden aria-label="Switch colour theme"><span class="theme-ico" aria-hidden="true"></span><span class="theme-txt">Theme</span></button>
+</div></header>
+<main id="main" class="poster" tabindex="-1">
+<header class="p-head">
+  <div class="p-title"><p class="eyebrow">Part 1: Business understanding</p><h1>TriageLens</h1><p class="p-intro">TriageLens is a queue assistant for a security operations centre (SOC), built and tested on Microsoft's GUIDE dataset.</p></div>
+  <div class="p-problem"><p class="mono-label">The problem in one sentence</p><p class="problem-sentence">A tier-1 analyst faces a queue that is too long to read in full, where most incidents are false alarms or harmless activity and about one in five is a real attack.</p></div>
+</header>
+<section class="p-flow" aria-labelledby="p-flow-h"><h2 id="p-flow-h" class="p-h"><span class="mono">08</span> TriageLens flow</h2><svg class="flow flow-h" id="flow-poster" viewBox="-2 0 1208 424" role="img" aria-labelledby="flow-poster-t"><title id="flow-poster-t">TriageLens flow</title><defs>
+  <marker id="flow-poster-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" class="fl-head"/></marker>
+  <marker id="flow-poster-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" class="fl-head an"/></marker>
+  <marker id="flow-poster-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" class="fl-head sf"/></marker>
+</defs><g class="fl-group"><path d="M0 34 V28 H466 V34"/><text x="0" y="18">Data</text></g><g class="fl-group tool"><path d="M492 34 V28 H1204 V34"/><text x="492" y="18">TriageLens · proposes</text></g><g class="fl-node k-data" data-step="1" data-node="download">
+  <rect x="0" y="60" width="220" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="18" y="86">01</text>
+  <text class="fl-title" x="18" y="114">GUIDE download</text>
+  <text class="fl-sub" x="18" y="138">Evidence rows</text>
+</g><path class="fl-edge" d="M226 108 H240" marker-end="url(#flow-poster-m)"/><g class="fl-node k-data" data-step="2" data-node="aggregate">
+  <rect x="246" y="60" width="220" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="264" y="86">02</text>
+  <text class="fl-title" x="264" y="114">Aggregate</text>
+  <text class="fl-sub" x="264" y="138">One row per incident</text>
+</g><path class="fl-edge" d="M472 108 H486" marker-end="url(#flow-poster-m)"/><g class="fl-node k-tool" data-step="3" data-node="grade">
+  <rect x="492" y="60" width="220" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="510" y="86">03</text>
+  <text class="fl-title" x="510" y="114">Grade model</text>
+  <text class="fl-sub" x="510" y="138">TP / BP / FP + confidence</text>
+</g><path class="fl-edge" d="M718 108 H732" marker-end="url(#flow-poster-m)"/><g class="fl-node k-tool" data-step="4" data-node="rank">
+  <rect x="738" y="60" width="220" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="756" y="86">04</text>
+  <text class="fl-title" x="756" y="114">Queue ranker</text>
+  <text class="fl-sub" x="756" y="138">Read-first order</text>
+</g><path class="fl-edge" d="M964 108 H978" marker-end="url(#flow-poster-m)"/><g class="fl-node k-tool" data-step="5" data-node="gate">
+  <rect x="984" y="60" width="220" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="1002" y="86">05</text>
+  <text class="fl-title" x="1002" y="114">Auto-close gate</text>
+  <text class="fl-sub" x="1002" y="138">TP ≤ 1% of auto-closed</text>
+</g><path class="fl-edge sf" d="M1094 162 V248" marker-end="url(#flow-poster-s)"/><circle class="fl-dot" cx="1094" cy="200" r="4"/><path class="fl-edge an" d="M1094 200 H600 V248" marker-end="url(#flow-poster-a)"/><text class="fl-label sf" x="1104" y="230">TP ≤ 1%</text><text class="fl-label an" x="612" y="190">everything else</text><g class="fl-node k-safe" data-step="6" data-node="proposed">
+  <rect x="964" y="254" width="240" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="982" y="280">Proposal</text>
+  <text class="fl-title" x="982" y="308">Auto-close proposed</text>
+  <text class="fl-sub" x="982" y="332">The analyst confirms</text>
+</g><g class="fl-node k-human" data-step="6" data-node="queue">
+  <rect x="440" y="254" width="320" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="458" y="280">To the analyst</text>
+  <text class="fl-title" x="458" y="308">Analyst's ranked queue</text>
+  <text class="fl-sub" x="458" y="332">Everything else</text>
+</g><g class="fl-node k-human" data-step="6" data-node="analyst">
+  <rect x="0" y="254" width="360" height="96" rx="12"/>
+  <text class="fl-eyebrow" x="18" y="280">Human in the loop</text>
+  <text class="fl-title" x="18" y="308">Analyst decides</text>
+  <text class="fl-sub" x="18" y="332">The tool only proposes</text>
+</g><path class="fl-edge an" d="M434 302 H366" marker-end="url(#flow-poster-a)"/><path class="fl-edge sf dash" d="M1084 356 V396 H180 V358" marker-end="url(#flow-poster-s)"/><text class="fl-label sf" text-anchor="middle" x="782" y="416">proposal · analyst confirms or reopens</text></svg></section>
+<div class="p-row3">
+  <section aria-labelledby="p-obj-h"><h2 id="p-obj-h" class="p-h"><span class="mono">03</span> Objectives</h2><ol class="p-obj"><li><strong>Grade</strong> each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and the reasons behind it (detectors, categories, ATT&amp;CK techniques, entity types).</li><li><strong>Rank</strong> each organisation's queue so the incidents worth reading come first.</li><li><strong>Propose auto-closes</strong> only where the chance of closing a real attack is held below a fixed limit, and send everything else to the analyst.</li><li><strong>Measure honestly</strong>: report every score on organisations held out from training, next to the optimistic official-split score, and test whether a model trained on older data still works on newer data.</li><li><strong>Explain what the groups look like</strong>: find natural clusters of incidents and check whether unusual incidents are more often real attacks.</li></ol></section>
+  <section aria-labelledby="p-pt-h"><h2 id="p-pt-h" class="p-h"><span class="mono">04</span> Problem types</h2><ul class="ptype-grid" role="list"><li class="card ptype ptype-grade">
+  <p class="eyebrow">01 · 3-class classification</p>
+  <h3>Grade</h3>
+  <ul class="chips" role="list"><li>KNN</li><li>SVM</li><li>Logistic regression</li></ul>
+  <p class="ptype-rows"><span class="mono-label">Tasks in the table:</span> Incident grade, Real attack or not</p>
+</li><li class="card ptype ptype-rank">
+  <p class="eyebrow">02 · Recommendation &amp; ranking</p>
+  <h3>Rank</h3>
+  <ul class="chips" role="list"><li>Content-based</li><li>Collaborative</li><li>Hybrid</li></ul>
+  <p class="ptype-rows"><span class="mono-label">Tasks in the table:</span> Queue order</p>
+</li><li class="card ptype ptype-patterns">
+  <p class="eyebrow">03 · Clustering + regression</p>
+  <h3>Patterns</h3>
+  <ul class="chips" role="list"><li>K-Means</li><li>CAH</li><li>DBSCAN</li><li>Ridge on false-alarm rate</li></ul>
+  <p class="ptype-rows"><span class="mono-label">Tasks in the table:</span> Incident groups, Unusual incidents, False-alarm rate</p>
+</li></ul></section>
+  <section aria-labelledby="p-q-h"><h2 id="p-q-h" class="p-h"><span class="mono">05</span> Questions the model answers</h2><div class="p-q"><p class="mono-label">For the analyst, on a single incident:</p><ul><li>Is this incident a true positive, a benign positive or a false positive, and how confident is the model?</li><li>Which features pushed it towards that grade?</li><li>Which ATT&amp;CK techniques does it involve?</li><li>Can it be closed without review, or must a person look at it?</li></ul><p class="mono-label">For the analyst, on the whole queue:</p><ul><li>Which incidents in my organisation's queue should I read first?</li><li>How many of the model's top 10 match the experts' top 10?</li></ul><p class="mono-label">For the team evaluating the tool:</p><ul><li>How well does the model grade incidents from organisations it has never seen, compared with organisations it has seen?</li><li>Does a model trained before 10 June 2024 still work on incidents after that date?</li><li>Which organisation-detector pairs produce the most false alarms?</li><li>Do incidents fall into clear groups, and are the outliers more often real attacks?</li></ul></div></section>
+</div>
+<div class="p-row2">
+  <section aria-labelledby="p-ec-h"><h2 id="p-ec-h" class="p-h"><span class="mono">07</span> Error-cost table</h2><div class="mx-wrap"><table class="matrix"><caption class="visually-hidden">Error-cost table: actual grade against tool action</caption><thead><tr><th scope="col" class="mx-corner"><span class="mono-label">Actual grade ↓ / Action →</span></th><th scope="col"><span class="mx-short">Auto-closed (not read)</span></th><th scope="col"><span class="mx-short">Sent to analyst, low in queue</span></th><th scope="col"><span class="mx-short">Sent to analyst, top of queue</span></th></tr></thead><tbody><tr><th scope="row"><span class="mx-grade">True positive</span><span class="mx-note">(real attack)</span></th><td class="mx-cell sev-critical"><div class="mx-btn"><span class="mx-col mono-label">Auto-closed (not read)</span><span class="sev"><span class="sev-icon" aria-hidden="true">!!</span>Critical</span><span class="mx-text">The attack goes unseen and keeps running. This is the error the 1% limit controls.</span></div></td><td class="mx-cell sev-high"><div class="mx-btn"><span class="mx-col mono-label">Sent to analyst, low in queue</span><span class="sev"><span class="sev-icon" aria-hidden="true">!</span>High</span><span class="mx-text">The attack is seen late, after other work.</span></div></td><td class="mx-cell sev-desired"><div class="mx-btn"><span class="mx-col mono-label">Sent to analyst, top of queue</span><span class="sev"><span class="sev-icon" aria-hidden="true">✓</span>Correct</span></div></td></tr><tr><th scope="row"><span class="mx-grade">Benign positive</span><span class="mx-note">(real but harmless activity)</span></th><td class="mx-cell sev-desired"><div class="mx-btn"><span class="mx-col mono-label">Auto-closed (not read)</span><span class="sev"><span class="sev-icon" aria-hidden="true">✓</span>Correct</span></div></td><td class="mx-cell sev-low"><div class="mx-btn"><span class="mx-col mono-label">Sent to analyst, low in queue</span><span class="sev"><span class="sev-icon" aria-hidden="true">·</span>Low</span><span class="mx-text">Some analyst time spent.</span></div></td><td class="mx-cell sev-medium"><div class="mx-btn"><span class="mx-col mono-label">Sent to analyst, top of queue</span><span class="sev"><span class="sev-icon" aria-hidden="true">~</span>Medium</span><span class="mx-text">Analyst time spent before real attacks lower in the queue.</span></div></td></tr><tr><th scope="row"><span class="mx-grade">False positive</span><span class="mx-note">(detector misfired)</span></th><td class="mx-cell sev-desired"><div class="mx-btn"><span class="mx-col mono-label">Auto-closed (not read)</span><span class="sev"><span class="sev-icon" aria-hidden="true">✓</span>Correct</span></div></td><td class="mx-cell sev-low"><div class="mx-btn"><span class="mx-col mono-label">Sent to analyst, low in queue</span><span class="sev"><span class="sev-icon" aria-hidden="true">·</span>Low</span><span class="mx-text">Some analyst time spent.</span></div></td><td class="mx-cell sev-medium"><div class="mx-btn"><span class="mx-col mono-label">Sent to analyst, top of queue</span><span class="sev"><span class="sev-icon" aria-hidden="true">~</span>Medium</span><span class="mx-text">Analyst time spent and trust in the tool drops.</span></div></td></tr></tbody></table></div><p class="p-note">The table uses qualitative severity only. We have no measured cost per incident, so we do not invent one.</p></section>
+  <section aria-labelledby="p-sc-h"><h2 id="p-sc-h" class="p-h"><span class="mono">06</span> Success criteria</h2><div class="p-sc"><svg class="chart" id="chart-poster" viewBox="0 0 640 380" role="img" aria-labelledby="chart-poster-t chart-poster-d"><title id="chart-poster-t">Per-detector lookup: macro-F1 0.68 on the official split vs 0.48 on unseen organisations, target 0.60</title><desc id="chart-poster-d">Official split: Macro-F1 0.68; Unseen organisations: Macro-F1 0.48; Target ≥ 0.60</desc><line class="ch-grid" x1="64" x2="620" y1="310" y2="310"/><text class="ch-tick" x="52" y="315" text-anchor="end">0.0</text><line class="ch-grid" x1="64" x2="620" y1="254" y2="254"/><text class="ch-tick" x="52" y="259" text-anchor="end">0.2</text><line class="ch-grid" x1="64" x2="620" y1="198" y2="198"/><text class="ch-tick" x="52" y="203" text-anchor="end">0.4</text><line class="ch-grid" x1="64" x2="620" y1="141.99999999999997" y2="141.99999999999997"/><text class="ch-tick" x="52" y="146.99999999999997" text-anchor="end">0.6</text><line class="ch-grid" x1="64" x2="620" y1="85.99999999999999" y2="85.99999999999999"/><text class="ch-tick" x="52" y="90.99999999999999" text-anchor="end">0.8</text><line class="ch-grid" x1="64" x2="620" y1="30" y2="30"/><text class="ch-tick" x="52" y="35" text-anchor="end">1.0</text><text class="ch-axis" transform="translate(16 170) rotate(-90)" text-anchor="middle">Macro-F1</text><rect class="ch-bar b0" x="144.68" y="119.59999999999998" width="150" height="190.40000000000003" rx="4"/><text class="ch-val" x="219.68" y="107.59999999999998" text-anchor="middle">0.68</text><text class="ch-lab" x="219.68" y="338" text-anchor="middle">Official split</text><text class="ch-sub" x="219.68" y="358" text-anchor="middle">(known organisations)</text><rect class="ch-bar b1" x="367.08000000000004" y="175.6" width="150" height="134.4" rx="4"/><text class="ch-val" x="442.08000000000004" y="163.6" text-anchor="middle">0.48</text><text class="ch-lab" x="442.08000000000004" y="338" text-anchor="middle">Unseen organisations</text><text class="ch-sub" x="442.08000000000004" y="358" text-anchor="middle">(never seen in training)</text><line class="ch-target" x1="64" x2="620" y1="142" y2="142"/><text class="ch-tlab" x="620" y="134" text-anchor="end">Target ≥ 0.60</text><line class="ch-base" x1="64" x2="620" y1="310" y2="310"/></svg></div></section>
+</div>
+<section class="p-success" aria-label="Success criteria"><div class="table-wrap p-table" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th scope="col">Criterion</th><th scope="col">Target</th><th scope="col">Reference point</th></tr></thead><tbody><tr><th scope="row">Grade quality on unseen organisations</th><td>Macro-F1 ≥ 0.60 on the 20% of organisations held out</td><td>Per-detector lookup: 0.48 on unseen organisations, 0.68 on the official split</td></tr><tr><th scope="row">Queue ranking</th><td>Precision@10 &gt; 0.38 against the expert top-K, macro-averaged across organisation queues</td><td>Detector-rarity baseline: Precision@10 of 0.38</td></tr><tr><th scope="row">Safe auto-close</th><td>Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP</td><td>Everything above the threshold goes to the analyst</td></tr><tr><th scope="row">Drift</th><td>Report macro-F1 when training on incidents before 10 June 2024 and testing on incidents after</td><td>Same model on the random organisation split</td></tr><tr><th scope="row">Honest reporting</th><td>Every score shown on unseen organisations next to the official split</td><td>Official split is the optimistic reference only</td></tr></tbody></table></div></section>
+<footer class="p-foot"><p><span class="mono-label">Sources</span> <span class="p-src"><b>S1</b> Scott Freitas, Jovan Kalajdjieski, Amir Gharib, Robert McCann. &quot;AI-Driven…</span> <span class="p-src"><b>S2</b> Microsoft. &quot;Microsoft Security Incident Prediction&quot; (GUIDE), Kaggle…</span> <span class="p-src"><b>S3</b> Scott Freitas, Amir Gharib, Maayan Magenheim. &quot;Adaptive Incident…</span> <span class="p-src"><b>S4</b> Kaggle public API, </span> <span class="p-src"><b>S5</b> Vectra AI. 2024 State of Threat Detection and Response: The Defenders'…</span> <span class="p-src"><b>S6</b> Vectra AI press release, 3 October 2024</span> <span class="p-src"><b>S7</b> Vectra AI / Sapio Research. 2023 State of Threat Detection, July…</span> <span class="p-src"><b>S8</b> Splunk (Cisco). State of Security 2025 press release, 20 May 2025</span> <span class="p-src"><b>S9</b> IBM / Ponemon Institute. Cost of a Data Breach Report 2026, 29 July…</span> <span class="p-src"><b>S10</b> Bushra A. Alahmadi, Louise Axon, Ivan Martinovic. &quot;99% False Positives:…</span></p><p class="muted">Brief: index.html · Journey: journey.html · Built from docs/01_business_understanding.md with node build.js · Rebuild PDF: ./build-poster.sh</p></footer>
+</main>
+<script src="assets/content.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

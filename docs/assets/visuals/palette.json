@@ -1,0 +1,187 @@
+{
+  "$description": "TriageLens Part 1 design tokens (DTCG format)",
+  "color": {
+    "primitive": {
+      "ink-950": {
+        "$type": "color",
+        "$value": "#0E1116"
+      },
+      "ink-900": {
+        "$type": "color",
+        "$value": "#161B22"
+      },
+      "ink-850": {
+        "$type": "color",
+        "$value": "#1F2630"
+      },
+      "ink-800": {
+        "$type": "color",
+        "$value": "#2D3642"
+      },
+      "ink-100": {
+        "$type": "color",
+        "$value": "#E6EAF0"
+      },
+      "ink-400": {
+        "$type": "color",
+        "$value": "#9AA4B2"
+      },
+      "teal-500": {
+        "$type": "color",
+        "$value": "#3BB2C4"
+      },
+      "amber-400": {
+        "$type": "color",
+        "$value": "#E8B04B"
+      },
+      "red-500": {
+        "$type": "color",
+        "$value": "#E5484D"
+      },
+      "slate-500": {
+        "$type": "color",
+        "$value": "#6B7A8F"
+      },
+      "green-500": {
+        "$type": "color",
+        "$value": "#3FB68B"
+      },
+      "orange-500": {
+        "$type": "color",
+        "$value": "#D98E3A"
+      }
+    },
+    "semantic": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-950}",
+        "$description": "Page background"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-900}",
+        "$description": "Cards, nodes, panels"
+      },
+      "surface-2": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-850}",
+        "$description": "Chips, raised elements"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-800}",
+        "$description": "Borders, gridlines, dividers"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-100}",
+        "$description": "Primary text"
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "{color.primitive.ink-400}",
+        "$description": "Secondary text, axis labels, eyebrows"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.primitive.teal-500}",
+        "$description": "TriageLens / the tool (one accent per visual)"
+      },
+      "analyst": {
+        "$type": "color",
+        "$value": "{color.primitive.amber-400}",
+        "$description": "Analyst / human-in-the-loop"
+      },
+      "critical": {
+        "$type": "color",
+        "$value": "{color.primitive.red-500}",
+        "$description": "Critical risk: missed or buried true positive"
+      },
+      "low": {
+        "$type": "color",
+        "$value": "{color.primitive.slate-500}",
+        "$description": "Low cost: fills and strokes only, never body text"
+      },
+      "safe": {
+        "$type": "color",
+        "$value": "{color.primitive.green-500}",
+        "$description": "Desired / safe outcome, auto-close proposal"
+      },
+      "neutral-warn": {
+        "$type": "color",
+        "$value": "{color.primitive.orange-500}",
+        "$description": "Neutral warning, e.g. unseen-organisation gap"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": [
+          "IBM Plex Sans",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif"
+        ]
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "IBM Plex Mono",
+          "JetBrains Mono",
+          "Consolas",
+          "monospace"
+        ]
+      }
+    },
+    "weight": {
+      "heading": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "body": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "label": {
+        "$type": "fontWeight",
+        "$value": 500
+      }
+    }
+  },
+  "size": {
+    "artboard": {
+      "$type": "dimension",
+      "$value": "1920x1080px (16:9), exported at 2x = 3840x2160"
+    },
+    "stroke": {
+      "$type": "dimension",
+      "$value": "1.5px"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "margin": {
+      "$type": "dimension",
+      "$value": "96px"
+    },
+    "title": {
+      "$type": "dimension",
+      "$value": "50px"
+    },
+    "subtitle": {
+      "$type": "dimension",
+      "$value": "23px"
+    },
+    "eyebrow": {
+      "$type": "dimension",
+      "$value": "17px mono, letter-spacing 3px"
+    },
+    "footer": {
+      "$type": "dimension",
+      "$value": "16px mono"
+    }
+  }
+}

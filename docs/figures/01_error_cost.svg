@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="TriageLens error-cost table">
+<title>TriageLens error-cost table</title>
+<defs><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#9AA4B2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#3BB2C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-safe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#3FB68B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-analyst" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#E8B04B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1920" height="1080" fill="#0E1116"/>
+<text x="96" y="118" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="500" fill="#9AA4B2" text-anchor="start" letter-spacing="3">TRIAGELENS · PART 1</text>
+<text x="96" y="178" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="600" fill="#E6EAF0" text-anchor="start">What a wrong call costs</text>
+<text x="96" y="224" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" fill="#9AA4B2" text-anchor="start">The table uses qualitative severity only. We have no measured cost per incident, so we do not invent one.</text>
+<text x="96" y="326" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#9AA4B2" text-anchor="start" letter-spacing="2">ACTUAL GRADE ↓ / ACTION →</text>
+<text x="450.0" y="326" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#E6EAF0" text-anchor="start">Auto-closed (not read)</text>
+<text x="916.0" y="326" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#E6EAF0" text-anchor="start">Sent to analyst, low in queue</text>
+<text x="1382.0" y="326" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#E6EAF0" text-anchor="start">Sent to analyst, top of queue</text>
+<line x1="96" y1="352" x2="1824" y2="352" stroke="#2D3642" stroke-width="1.5"/>
+<text x="96" y="448.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="600" fill="#E6EAF0" text-anchor="start">True positive</text>
+<text x="96" y="480.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#9AA4B2" text-anchor="start">(real attack)</text>
+<rect x="434.0" y="366" width="450.0" height="172" rx="12" fill="#E5484D12" stroke="#E5484D" stroke-width="1.5"/>
+<text x="460.0" y="412" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#E5484D" text-anchor="start" letter-spacing="2">CRITICAL</text>
+<text x="460.0" y="454" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">The attack goes unseen and keeps</text>
+<text x="460.0" y="485" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">running. This is the error the 1%</text>
+<text x="460.0" y="516" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">limit controls.</text>
+<rect x="900.0" y="366" width="450.0" height="172" rx="12" fill="none" stroke="#E5484D" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="926.0" y="412" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#E5484D" text-anchor="start" letter-spacing="2">HIGH</text>
+<text x="926.0" y="454" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">The attack is seen late, after other</text>
+<text x="926.0" y="485" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">work.</text>
+<rect x="1366.0" y="366" width="450.0" height="172" rx="12" fill="#3FB68B1F" stroke="#3FB68B" stroke-width="1.5"/>
+<text x="1392.0" y="412" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#3FB68B" text-anchor="start" letter-spacing="2">CORRECT</text>
+<text x="96" y="632.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="600" fill="#E6EAF0" text-anchor="start">Benign positive</text>
+<text x="96" y="664.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#9AA4B2" text-anchor="start">(real but harmless activity)</text>
+<rect x="434.0" y="550" width="450.0" height="172" rx="12" fill="#3FB68B1F" stroke="#3FB68B" stroke-width="1.5"/>
+<text x="460.0" y="596" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#3FB68B" text-anchor="start" letter-spacing="2">CORRECT</text>
+<rect x="900.0" y="550" width="450.0" height="172" rx="12" fill="#6B7A8F26" stroke="#6B7A8F" stroke-width="1.5"/>
+<text x="926.0" y="596" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#9AA4B2" text-anchor="start" letter-spacing="2">LOW</text>
+<text x="926.0" y="638" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">Some analyst time spent.</text>
+<rect x="1366.0" y="550" width="450.0" height="172" rx="12" fill="#D98E3A12" stroke="#D98E3A" stroke-width="1.5"/>
+<text x="1392.0" y="596" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#D98E3A" text-anchor="start" letter-spacing="2">MEDIUM</text>
+<text x="1392.0" y="638" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">Analyst time spent before real attacks</text>
+<text x="1392.0" y="669" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">lower in the queue.</text>
+<text x="96" y="816.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="600" fill="#E6EAF0" text-anchor="start">False positive</text>
+<text x="96" y="848.0" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="400" fill="#9AA4B2" text-anchor="start">(detector misfired)</text>
+<rect x="434.0" y="734" width="450.0" height="172" rx="12" fill="#3FB68B1F" stroke="#3FB68B" stroke-width="1.5"/>
+<text x="460.0" y="780" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#3FB68B" text-anchor="start" letter-spacing="2">CORRECT</text>
+<rect x="900.0" y="734" width="450.0" height="172" rx="12" fill="#6B7A8F26" stroke="#6B7A8F" stroke-width="1.5"/>
+<text x="926.0" y="780" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#9AA4B2" text-anchor="start" letter-spacing="2">LOW</text>
+<text x="926.0" y="822" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">Some analyst time spent.</text>
+<rect x="1366.0" y="734" width="450.0" height="172" rx="12" fill="#D98E3A12" stroke="#D98E3A" stroke-width="1.5"/>
+<text x="1392.0" y="780" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#D98E3A" text-anchor="start" letter-spacing="2">MEDIUM</text>
+<text x="1392.0" y="822" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">Analyst time spent and trust in the</text>
+<text x="1392.0" y="853" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#E6EAF0" text-anchor="start">tool drops.</text>
+<rect x="96" y="931" width="26" height="22" rx="5" fill="#E5484D12" stroke="#E5484D" stroke-width="1.5"/>
+<text x="134" y="948" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#E6EAF0" text-anchor="start">Critical</text>
+<rect x="262" y="931" width="26" height="22" rx="5" fill="none" stroke="#E5484D" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="300" y="948" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#E6EAF0" text-anchor="start">High</text>
+<rect x="388" y="931" width="26" height="22" rx="5" fill="#D98E3A12" stroke="#D98E3A" stroke-width="1.5"/>
+<text x="426" y="948" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#E6EAF0" text-anchor="start">Medium</text>
+<rect x="534" y="931" width="26" height="22" rx="5" fill="#6B7A8F26" stroke="#6B7A8F" stroke-width="1.5"/>
+<text x="572" y="948" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#E6EAF0" text-anchor="start">Low</text>
+<rect x="650" y="931" width="26" height="22" rx="5" fill="#3FB68B1F" stroke="#3FB68B" stroke-width="1.5"/>
+<text x="688" y="948" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#E6EAF0" text-anchor="start">Correct</text>
+<text x="1824" y="948" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#9AA4B2" text-anchor="end">Severity is qualitative · the tool only proposes</text>
+<line x1="96" y1="1000" x2="1824" y2="1000" stroke="#2D3642" stroke-width="1.5"/><text x="96" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#9AA4B2" text-anchor="start">Source: docs/01_business_understanding.md, error-cost table · grades TP / BP / FP as assigned by analysts</text><text x="1824" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#9AA4B2" text-anchor="end" letter-spacing="2">BUSINESS UNDERSTANDING</text>
+</svg>

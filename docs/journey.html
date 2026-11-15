@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One incident's journey · TriageLens</title>
+<meta name="description" content="A tier-1 analyst faces a queue that is too long to read in full, where most incidents are false alarms or harmless activity and about one in five is a real attack.">
+<meta name="color-scheme" content="dark light">
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tl-theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/base.css">
+</head>
+<body class="page-journey">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topnav"><div class="topnav-in">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>TriageLens<span class="brand-part">Part 1 · Business understanding</span></a>
+  <nav aria-label="Pages"><ul role="list"><li><a href="index.html">Brief</a></li><li><a href="journey.html" aria-current="page">One incident's journey</a></li><li><a href="poster.html">Poster</a></li><li><a href="poster.pdf">PDF</a></li></ul></nav>
+  <button type="button" class="theme-btn" id="theme-btn" hidden aria-label="Switch colour theme"><span class="theme-ico" aria-hidden="true"></span><span class="theme-txt">Theme</span></button>
+</div></header>
+<main id="main" tabindex="-1">
+<header class="hero hero-journey">
+  <p class="eyebrow">TriageLens · Part 1: Business understanding</p>
+  <h1>One incident's journey</h1>
+  <p class="lead">Follow one incident from raw evidence to the analyst's decision. Each step links back to the matching part of the brief.</p>
+  <p class="hero-problem"><span class="mono-label">The problem in one sentence</span> <span class="problem-sentence">A tier-1 analyst faces a queue that is too long to read in full, where most incidents are false alarms or harmless activity and about one in five is a real attack.</span></p>
+</header>
+<div class="scrolly">
+  <div class="scrolly-fig" aria-hidden="true">
+    <div class="scrolly-fig-in"><ol class="rail"><li class="rail-i k-data" data-step="1"><span class="rail-n mono">01</span><span class="rail-t">Evidence rows</span><span class="rail-s">GUIDE download</span></li><li class="rail-i k-data" data-step="2"><span class="rail-n mono">02</span><span class="rail-t">One row per incident</span><span class="rail-s">Aggregate</span></li><li class="rail-i k-tool" data-step="3"><span class="rail-n mono">03</span><span class="rail-t">Graded</span><span class="rail-s">Grade model</span></li><li class="rail-i k-tool" data-step="4"><span class="rail-n mono">04</span><span class="rail-t">Ranked in the queue</span><span class="rail-s">Queue ranker</span></li><li class="rail-i k-tool" data-step="5"><span class="rail-n mono">05</span><span class="rail-t">Auto-close gate</span><span class="rail-s">TP ≤ 1% of auto-closed</span></li><li class="rail-i k-human" data-step="6"><span class="rail-n mono">06</span><span class="rail-t">The analyst decides</span><span class="rail-s">The tool only proposes</span></li></ol><div class="scrolly-card"></div></div>
+  </div>
+  <div class="scrolly-steps">
+<article class="step" id="step-1" data-step="1" aria-labelledby="step-1-h">
+  <p class="eyebrow">Step 1 of 6</p>
+  <h2 id="step-1-h">Evidence rows</h2>
+  <p>Detection products (endpoint, email, identity, cloud) raise <strong>alerts</strong>. Related alerts are grouped into <strong>incidents</strong>, and each incident carries pieces of <strong>evidence</strong>: the devices, accounts, files, IP addresses and URLs involved.</p><p>One zip of 538,287,656 bytes that unzips to 3,513,509,243 bytes.</p>
+  <dl class="facts"><div><dt><code>GUIDE_Train.csv</code></dt><dd>9,516,837 (counted from Kaggle v2) data rows</dd></div><div><dt><code>GUIDE_Test.csv</code></dt><dd>4,147,992 (counted from Kaggle v2) data rows</dd></div></dl>
+  <div class="step-fig"><ol class="pills" aria-label="Stages"><li aria-current="step"><span class="mono">1</span> Evidence rows</li><li><span class="mono">2</span> One row per incident</li><li><span class="mono">3</span> Graded</li><li><span class="mono">4</span> Ranked in the queue</li><li><span class="mono">5</span> Auto-close gate</li><li><span class="mono">6</span> The analyst decides</li></ol><div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> Four evidence rows from one incident</p><table class="ex-rows"><thead><tr><th scope="col">Category</th><th scope="col">EntityType</th><th scope="col">EvidenceRole</th></tr></thead><tbody><tr><td>InitialAccess</td><td>User</td><td>Impacted</td></tr><tr><td>InitialAccess</td><td>Ip</td><td>Related</td></tr><tr><td>InitialAccess</td><td>MailMessage</td><td>Related</td></tr><tr><td>InitialAccess</td><td>Url</td><td>Related</td></tr></tbody></table></div></div>
+  <p class="step-link"><a href="index.html#data">See in the brief: Data source →</a></p>
+</article>
+<article class="step" id="step-2" data-step="2" aria-labelledby="step-2-h">
+  <p class="eyebrow">Step 2 of 6</p>
+  <h2 id="step-2-h">One row per incident</h2>
+  <p>In the files we downloaded, 23,670 of the 1,033,998 incidents have no grade; the remaining 1,010,328 split into 49.0% benign positive, 30.4% false positive and 20.6% true positive (counted from Kaggle v2).</p>
+  
+  <div class="step-fig"><ol class="pills" aria-label="Stages"><li><span class="mono">1</span> Evidence rows</li><li aria-current="step"><span class="mono">2</span> One row per incident</li><li><span class="mono">3</span> Graded</li><li><span class="mono">4</span> Ranked in the queue</li><li><span class="mono">5</span> Auto-close gate</li><li><span class="mono">6</span> The analyst decides</li></ol><div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> The four rows become one incident</p><div class="ex-incident"><div class="stack" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="arrow" aria-hidden="true">→</span><div class="one"><span class="mono-label">Incident</span><strong>OrgId · IncidentId</strong><span class="muted">4 evidence rows → 1 row</span></div></div></div></div>
+  <p class="step-link"><a href="index.html#context">See in the brief: Context →</a></p>
+</article>
+<article class="step" id="step-3" data-step="3" aria-labelledby="step-3-h">
+  <p class="eyebrow">Step 3 of 6</p>
+  <h2 id="step-3-h">Graded</h2>
+  <p><strong>Grade</strong> each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and the reasons behind it (detectors, categories, ATT&amp;CK techniques, entity types).</p>
+  
+  <div class="step-fig"><ol class="pills" aria-label="Stages"><li><span class="mono">1</span> Evidence rows</li><li><span class="mono">2</span> One row per incident</li><li aria-current="step"><span class="mono">3</span> Graded</li><li><span class="mono">4</span> Ranked in the queue</li><li><span class="mono">5</span> Auto-close gate</li><li><span class="mono">6</span> The analyst decides</li></ol><div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> Grade and confidence</p><dl class="ex-bars"><div class=""><dt class="mono">TP</dt><dd><span class="bar g-TP" style="--v:0.06"></span></dd></div><div class="top"><dt class="mono">BP</dt><dd><span class="bar g-BP" style="--v:0.86"></span></dd></div><div class=""><dt class="mono">FP</dt><dd><span class="bar g-FP" style="--v:0.08"></span></dd></div></dl><p class="ex-verdict-line"><span class="mono-label">Grade</span> <strong>BP</strong> <span class="muted">with a confidence</span></p></div></div>
+  <p class="step-link"><a href="index.html#problem-types">See in the brief: Problem types →</a></p>
+</article>
+<article class="step" id="step-4" data-step="4" aria-labelledby="step-4-h">
+  <p class="eyebrow">Step 4 of 6</p>
+  <h2 id="step-4-h">Ranked in the queue</h2>
+  <p><strong>Rank</strong> each organisation's queue so the incidents worth reading come first.</p><p>The ranks are about investigation priority, not about the grade: a top-ranked incident is not always a true positive</p>
+  
+  <div class="step-fig"><ol class="pills" aria-label="Stages"><li><span class="mono">1</span> Evidence rows</li><li><span class="mono">2</span> One row per incident</li><li><span class="mono">3</span> Graded</li><li aria-current="step"><span class="mono">4</span> Ranked in the queue</li><li><span class="mono">5</span> Auto-close gate</li><li><span class="mono">6</span> The analyst decides</li></ol><div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> This incident sits low in the queue</p><ol class="ex-queue"><li class=""><span class="mono">01</span><span class="bar"></span><span class="mono">TP</span></li><li class=""><span class="mono">02</span><span class="bar"></span><span class="mono">TP</span></li><li class=""><span class="mono">03</span><span class="bar"></span><span class="mono">BP</span></li><li class=""><span class="mono">04</span><span class="bar"></span><span class="mono">FP</span></li><li class="me"><span class="mono">05</span><span class="bar"></span><span class="mono">BP</span><span class="mono-label me-lab">this incident</span></li></ol></div></div>
+  <p class="step-link"><a href="index.html#questions">See in the brief: Questions the model answers →</a></p>
+</article>
+<article class="step" id="step-5" data-step="5" aria-labelledby="step-5-h">
+  <p class="eyebrow">Step 5 of 6</p>
+  <h2 id="step-5-h">Auto-close gate</h2>
+  <p><strong>Propose auto-closes</strong> only where the chance of closing a real attack is held below a fixed limit, and send everything else to the analyst.</p><p>Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP</p>
+  
+  <div class="step-fig"><ol class="pills" aria-label="Stages"><li><span class="mono">1</span> Evidence rows</li><li><span class="mono">2</span> One row per incident</li><li><span class="mono">3</span> Graded</li><li><span class="mono">4</span> Ranked in the queue</li><li aria-current="step"><span class="mono">5</span> Auto-close gate</li><li><span class="mono">6</span> The analyst decides</li></ol><div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> This incident clears the threshold</p><div class="ex-gate"><div class="lane pass"><span aria-hidden="true">✓</span> Proposed for auto-close</div><div class="lane fail"><span aria-hidden="true">→</span> Sent to the analyst</div></div></div></div>
+  <p class="step-link"><a href="index.html#explorer">See in the brief: Auto-close explorer →</a></p>
+</article>
+<article class="step" id="step-6" data-step="6" aria-labelledby="step-6-h">
+  <p class="eyebrow">Step 6 of 6</p>
+  <h2 id="step-6-h">The analyst decides</h2>
+  <p>The analyst decides; the tool proposes.</p><p>TriageLens proposes grades, an order and auto-closes. It does not close or escalate anything by itself, and every auto-close proposal shows its confidence and reasons.</p>
+  
+  <div class="step-fig"><ol class="pills" aria-label="Stages"><li><span class="mono">1</span> Evidence rows</li><li><span class="mono">2</span> One row per incident</li><li><span class="mono">3</span> Graded</li><li><span class="mono">4</span> Ranked in the queue</li><li><span class="mono">5</span> Auto-close gate</li><li aria-current="step"><span class="mono">6</span> The analyst decides</li></ol><div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> A proposal, not an action</p><div class="ex-analyst"><span class="who mono-label">Analyst</span><div class="acts"><span class="act">Confirm close</span><span class="act">Reopen</span></div></div></div></div>
+  <p class="step-link"><a href="index.html#ethics">See in the brief: Ethics →</a></p>
+</article>
+  </div>
+</div>
+<section class="outro"><p>Read the full brief, or print the poster.</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">Poster PDF</a></p></section>
+<footer class="site-foot"><p>Text from <code>docs/01_business_understanding.md</code> and <code>docs/01_sources.md</code>, built with <code>node build.js</code>. The tool proposes; the analyst decides.</p></footer>
+</main>
+<script src="assets/content.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/journey.js"></script>
+</body>
+</html>
