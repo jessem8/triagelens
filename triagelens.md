@@ -1,0 +1,113 @@
+# TriageLens
+
+**A SOC queue assistant tested on organisations it has never seen, built on Microsoft GUIDE.**
+
+Advanced Machine Learning course project · CRISP-DM · Cloud computing and cybersecurity track.
+This file is the single source of truth for what the project is. Every part and every agent works from it. Figures were computed from the downloaded files on 15 November 2026 unless marked "unverified".
+
+---
+
+## 1. The project
+
+A security operations centre (SOC) receives more incidents than its analysts can read, and most of them are false alarms. TriageLens:
+
+1. **grades** each incident as true positive, benign positive or false positive;
+2. **ranks** the queue so the incidents worth reading come first;
+3. **proposes safe auto-closes**, and only where the risk of closing a real attack is controlled.
+
+**User:** a tier-1 SOC analyst.
+
+**Demo:** a held-out organisation's ranked queue, showing for each incident its grade, confidence, reasons and ATT&CK techniques, next to the expert top 20.
+
+## 2. Why this project
+
+- One dataset has real labels for all three graded angles: 1,010,328 analyst-graded incidents, an ATT&CK column and 9,980 expert queue ranks.
+- The main finding is already measurable: a per-detector lookup scores macro-F1 0.68 on the official split but 0.48 on unseen organisations. Closing that gap is the project's contribution.
+- It fits the hardware: a 538 MB download without login, aggregated to incidents on a laptop in under a minute.
+- The runner-up, exploit prediction on CISA KEV + EPSS, lost because only 0.44% of scored CVEs are positives and the EPSS baseline is built from the same exploitation evidence, so the supervised part cannot show an honest gain. It is kept only as a technical backup (section 3).
+
+## 3. Data
+
+| Item | Value |
+|---|---|
+| Main dataset | Microsoft GUIDE, version 2: https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction |
+| Licence | CDLA-Permissive-2.0 (read on the official page) |
+| Label | `IncidentGrade`, one per incident, keyed on (`OrgId`, `IncidentId`) |
+| Evidence rows | 13,664,829 (9,516,837 train, 4,147,992 test) |
+| Incidents | 1,033,998; the 23,670 ungraded ones are dropped |
+| Class balance | benign positive 49.0%, false positive 30.4%, true positive 20.6% |
+| Expert ranking file | 9,980 rows (499 organisations × 20 ranks), all matching test incidents |
+| Technical backup | CISA KEV + FIRST EPSS (catalogue project C4): 1,781 KEV rows, 406,543 EPSS rows; licence unverified |
+
+The professor has confirmed that students may bring their own idea and dataset.
+
+## 4. Machine learning plan
+
+**Supervised (Volet A)**
+- KNN, linear SVM, RBF SVM (on a subsample) and logistic regression on incident-level features.
+- Targets: the 3-class grade, and true-positive-or-not.
+- Class weights compared against undersampling.
+- Regression: Ridge on each organisation-detector false-alarm rate.
+
+**Unsupervised (Volet B)**
+- K-Means, CAH (at most 20,000 sampled incidents) and DBSCAN on PCA features.
+- DBSCAN is fitted on benign and false-positive incidents; its noise points are checked against true positives (anomaly check).
+
+**Deeper component (Volet C): which incidents to read first**
+- Content-based ranking; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation × detector false-alarm matrix; a hybrid.
+- Scored with Precision@K, Recall@K, coverage and cold start against expert `QueueRank`.
+- Must beat the detector-rarity baseline: Precision@10 of 0.38.
+- The remediation-action recommender is dropped: 96% of training action labels are one class.
+
+**Evaluation**
+- **Main metric:** macro-F1 on unseen organisations. Target ≥ 0.60 (lookup floor 0.48).
+- **Final test:** 20% of organisations held out.
+- **Tuning:** 5-fold GroupKFold on `OrgId`.
+- **Drift test:** time-based, train before 10 June 2024, test after.
+- The official split is only the optimistic reference: 4,054 of its 4,400 test organisations also appear in training.
+
+## 5. Security angle
+
+- **Error costs:** a missed attack is worse than a false alarm. Auto-close is allowed only at a validation-fixed threshold where at most 1% of auto-closed incidents are true positives; everything else goes to the analyst.
+- **Mapping:** MITRE ATT&CK through the native `MitreTechniques` column (432 technique IDs in train). CWE does not apply.
+- **Ethics:** this is real customer telemetry anonymised by Microsoft. The repository ships a download script, never raw rows. The tool proposes; the analyst decides.
+
+## 6. Stack and resources
+
+| Need | Choice | Fallback |
+|---|---|---|
+| Training | Colab Pro, High-RAM CPU runtime (remaining units: unverified) | the laptop |
+| Optional LLM experiment | Tinker: one capped LoRA fine-tune of Qwen3-8B on serialised incidents, compared with the same model zero-shot and the best scikit-learn model. GUIDE has no free text, so it stays out of the demo. | GPT-OSS-20B |
+| Hosting | Streamlit Community Cloud, pipelines on a free Hugging Face model repository (no Space: the free account only allows ZeroGPU Gradio Spaces) | Render free web service |
+| Interface | Streamlit with three tabs: queue, incident, evaluation | a demo notebook calling the same pipeline |
+
+**Budget**
+- **Colab:** cross-validation sweeps for KNN and SVM, CAH and DBSCAN on samples, matrix factorisation. CPU only.
+- **Tinker:** a 2,000-incident pilot, then one main fine-tune only if the pilot beats zero-shot, stopping at 60% of the balance. Price read on 15 November 2026: $0.44 per million training tokens. Balance and tokens per incident: unverified.
+- All outputs are saved as files before the credits expire.
+
+## 7. The 8 parts
+
+Each part can swap its tools without breaking the others, as long as its handoff files keep their format (see `AGENTS.md`).
+
+| # | Part | Deliverables | Hands off |
+|---|---|---|---|
+| 1 | Problem and data | problem statement, success criteria, error costs, download script | `docs/`, `scripts/download_guide.py` |
+| 2 | Data understanding | EDA notebook: grade balance, organisation and detector concentration, timestamps, missing values, cleaning findings | cleaning findings table |
+| 3 | Preparation | incident-level table, split index files, leakage checklist, pipelines fitted on training folds only | `incidents.parquet`, `splits/`, data contract |
+| 4 | Supervised models | the four classifiers and Ridge, confusion matrices, ROC curves, cost-based threshold, saved pipeline | saved pipeline (joblib) |
+| 5 | Unsupervised models | the three clusterings with elbow, silhouette and dendrogram plots, cluster profiles, anomaly check | saved pipeline (joblib) |
+| 6 | Deeper component | the three recommenders with ranking metrics and cold-start results | saved ranker |
+| 7 | Deployment and demo | hosted Streamlit app, model card, monitoring plan, user guide | API with a fixed input/output format |
+| 8 | Report and defence | CRISP-DM report and slides, opening on the known-versus-unseen table, with commented errors | final report and deck |
+
+## 8. Must-have vs nice-to-have
+
+- **Must-have:** the six required algorithms, the unseen-organisation and time-based tests, the content-based ranker plus one collaborative model, the deployed demo and the report.
+- **Cut first, in this order:** the Tinker experiment, the hybrid recommender, RBF SVM.
+
+## 9. Top 3 risks
+
+1. **Scores on unseen organisations stay low.** Fallback: present the gap as the main finding and show both numbers in the demo.
+2. **The organisation × detector matrix is too sparse for collaborative filtering to beat popularity** (11,621 pairs with at least 5 incidents in train). Fallback: report the negative result; the content-based ranker carries the component.
+3. **KNN, RBF SVM and CAH do not scale to one million incidents.** Fallback: stratified subsamples with sizes reported.
