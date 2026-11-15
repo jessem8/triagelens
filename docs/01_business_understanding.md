@@ -40,6 +40,8 @@ TriageLens supports a tier-1 SOC analyst. The analyst decides; the tool proposes
 4. **Measure honestly** on unseen organisations and on newer data, next to the official split.
 5. **Describe the groups**: cluster incidents and check whether outliers are more often attacks.
 
+The grade-then-gate design is inspired by decision models, new in 2026, which return one choice from a fixed list with a calibrated confidence instead of free text. We build our own with course methods, with no paid API.
+
 ## Problem types
 
 ![The three problem types: grade, rank, patterns](figures/01_problem_types.svg)
