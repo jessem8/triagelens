@@ -1,3 +1,10 @@
+"""Shared inputs for the ranking experiments (Part 6) and the Ridge regression (Part 4).
+
+Both functions work on incidents the caller has already filtered, so the caller
+decides which organisations may be used for fitting. Rates are rebuilt from
+those incidents and never read from a saved file.
+"""
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,15 +58,15 @@ def ranking_data(con, raw_dir, output_root=ROOT):
         LEFT JOIN observed_history h USING (OrgId)
         WHERE s.official_partition = 'test'
     """)
-    invalid_ranks = con.sql("""
+    invalid_ranks = con.execute("""
         SELECT count(*)
         FROM ranking_expert_ranks r LEFT JOIN ranking_candidate_keys k USING (OrgId, IncidentId)
         WHERE k.IncidentId IS NULL OR r.QueueRank IS NULL OR r.QueueRank <= 0
-    """).fetchone()[0]
-    duplicate_ranks = con.sql("""
+    """).fetchall()[0][0]
+    duplicate_ranks = con.execute("""
         SELECT count(*) - least(count(DISTINCT (OrgId, IncidentId)), count(DISTINCT (OrgId, QueueRank)))
         FROM ranking_expert_ranks
-    """).fetchone()[0]
+    """).fetchall()[0][0]
     if invalid_ranks or duplicate_ranks:
         raise ValueError("Expert ranks must be positive and unique within each queue on official-test incidents.")
 

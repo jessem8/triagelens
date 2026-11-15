@@ -1,3 +1,11 @@
+"""Quick checks on development organisations before the real models are trained.
+
+A plain logistic regression (the "probe") is fitted on training folds only. It is
+not the final model. It shows whether the prepared features carry signal, how
+much results change between organisations, and whether an auto-close threshold
+can meet the 1% rule. The final holdout is never used here.
+"""
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -20,6 +28,7 @@ MIN_ERROR_ORGS = 5
 
 
 def fit_probe(fit, detector_width):
+    """Fit preprocessing and logistic regression together on the given training rows."""
     probe = Pipeline([
         ("prepare", make_preprocessor(max_detector_categories=detector_width)),
         ("classify", LogisticRegression(C=1.0, solver="lbfgs", max_iter=400, tol=1e-4)),
@@ -28,6 +37,7 @@ def fit_probe(fit, detector_width):
 
 
 def score_probe(probe, cohort):
+    """Return the predicted grade and the true-positive probability of each incident."""
     probabilities = probe.predict_proba(cohort[FEATURE_COLUMNS])
     grades = probe.classes_[probabilities.argmax(axis=1)]
     true_positive = probabilities[:, list(probe.classes_).index("TruePositive")]
@@ -35,6 +45,7 @@ def score_probe(probe, cohort):
 
 
 def detector_support(probe, valid):
+    """Count validation incidents whose detector is in the rare bucket, and those never seen in training."""
     detector = probe["prepare"].named_transformers_["detector"]
     known = valid["dominant_detector"].isin(detector.categories_[0])
     infrequent = detector.infrequent_categories_[0]
@@ -43,6 +54,10 @@ def detector_support(probe, valid):
 
 
 def detector_ablation(development):
+    """Score the probe on each fold with no detector feature, 64 buckets and 128 buckets.
+
+    Each fold is fitted on the other four folds, so no organisation is scored by a model that saw it.
+    """
     rows = []
     out_of_fold = []
     for fold in sorted(development.validation_fold.unique()):
@@ -69,12 +84,14 @@ def detector_ablation(development):
 
 
 def macro_f1_from_confusion(confusion):
+    """Macro-F1 from a 3x3 confusion matrix (rows are true grades, columns are predictions)."""
     tp = np.diagonal(confusion, axis1=-2, axis2=-1)
     support = confusion.sum(axis=-1) + confusion.sum(axis=-2)
     return np.mean(np.divide(2 * tp, support, where=support > 0, out=np.zeros_like(tp, dtype=float)), axis=-1)
 
 
 def organisation_reliability(oof):
+    """Score each organisation, then resample whole organisations to get 95% intervals."""
     group, orgs = pd.factorize(oof.OrgId, sort=True)
     actual = pd.Categorical(oof.IncidentGrade, categories=GRADES).codes
     predicted = pd.Categorical(oof.grade, categories=GRADES).codes

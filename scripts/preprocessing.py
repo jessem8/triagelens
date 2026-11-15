@@ -1,3 +1,10 @@
+"""The feature list and the preprocessing step shared by every model.
+
+make_preprocessor() returns an UNFITTED transformer. Put it inside the model
+pipeline, so that medians, scaling and category lists are learned from the
+training fold only and never from validation or test organisations.
+"""
+
 import numpy as np
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -18,6 +25,7 @@ FEATURE_COLUMNS = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
 def make_preprocessor(*, max_detector_categories=64):
     """Return a fresh transformer to put inside each model pipeline."""
+    # Numbers: fill gaps with the training median, log1p to tame the long tail, then standardise.
     numeric = Pipeline([
         ("impute", SimpleImputer(strategy="median", keep_empty_features=True)),
         ("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),
@@ -25,6 +33,8 @@ def make_preprocessor(*, max_detector_categories=64):
     ])
     transformers = [("numeric", numeric, NUMERIC_FEATURES)]
     if max_detector_categories is not None:
+        # Detectors: one-hot the most frequent training detectors. Rare ones share one
+        # bucket, and a detector never seen in training also falls into that bucket.
         detector = OneHotEncoder(
             handle_unknown="infrequent_if_exist", max_categories=max_detector_categories
         )
@@ -35,3 +45,13 @@ def make_preprocessor(*, max_detector_categories=64):
         remainder="drop",
         sparse_threshold=1.0,
     )
+
+
+def undersample(training_rows, target="IncidentGrade", seed=42):
+    """Cut every grade down to the size of the rarest grade.
+
+    Use it on training rows only. Validation and test rows keep their real grade mix.
+    The other option for imbalance is class_weight="balanced" on the model.
+    """
+    smallest = training_rows[target].value_counts().min()
+    return training_rows.groupby(target, group_keys=False).sample(n=smallest, random_state=seed)
