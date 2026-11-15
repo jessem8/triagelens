@@ -28,7 +28,6 @@ Check: `pdfinfo poster.pdf` shows `Pages: 1` and `Page size: 1191.12 x 1684.08 p
 All text comes from the Part 1 doc. Nothing is typed into the HTML by hand.
 
 - **Text:** `docs/01_business_understanding.md`
-- **Citations:** `docs/01_sources.md` (the `S1`–`S10` table)
 - **Labels and examples:** `build/ui.json` holds the diagram labels, journey step titles, example cards and explorer settings. Any field it quotes from the doc must match the doc word for word. `build.js` checks this and prints a warning if a quote is missing.
 
 `build.js` looks for the doc in this order:
@@ -37,7 +36,7 @@ All text comes from the Part 1 doc. Nothing is typed into the HTML by hand.
 3. `./01_business_understanding.md` (when this folder's contents are copied into the repo's `docs/`)
 4. `../01_business_understanding.md`
 
-The sources file is `TL_SOURCES`, or else `01_sources.md` next to the doc. The doc's `figures/` folder is copied to `assets/figures/`.
+The doc's `figures/` folder is copied to `assets/figures/`.
 
 It writes the text into the HTML itself, so the pages read without JavaScript and can be crawled. It also writes the same content to `assets/content.js` (a script rather than JSON, because `fetch` of JSON fails on `file://`).
 
@@ -65,13 +64,19 @@ How the parts of the doc are used:
 - A heading that doesn't match the map is still rendered, and the build warns about it.
 
 Inline marks:
-- `[[S5]](url)` and `[S2]` become citation chips.
+- `[text](url)` becomes a normal link.
 - The word "unverified" is always shown with a visible label.
 - `[TODO: …]` is shown as a dashed marker. There are none at the moment.
 
 ## Example data
 
 The explorer uses 200 made-up incidents, with a fixed seed set in `build/ui.json`. They are labelled "Example data — illustrative, not model results". Their class mix (98 BP, 61 FP, 41 TP) roughly follows the graded GUIDE incidents, and every score is invented. The journey's example cards are also labelled "Example".
+
+## Design: palette, icons, illustrations
+
+- **Palette "Carbon Ops"** (IBM Carbon colours, `@carbon/colors` 11.62.0). Light (Carbon White) is the default and is always used for print and the poster; dark (Carbon Gray 100) is the alternate web theme (system preference or the toggle). Tool = teal-60 `#007d79` (text teal-70 `#005d5d`); analyst = yellow-30 `#f1c21b` fill, yellow-70 `#684e00` text/lines; grades TP red-60 `#da1e28`, BP orange-40 `#ff832b` (dark text; BP as text orange-70 `#8a3800`), FP gray-70 `#525252`; severity Critical red, High dashed red outline, Medium orange, Low gray, Correct green-60 `#198038` (green only for Correct and the safe auto-close proposal). Tokens: `assets/tokens.css`, generated with `assets/visuals/palette.json` and `palette.md` by `src/palette.py`; every text pair passes 4.5:1 (table in `palette.md`).
+- **Icons:** IBM Carbon icons, Apache-2.0, only the ones used, in `assets/icons/` with `LICENSE`. **Illustrations:** IBM Carbon pictograms, Apache-2.0, in `assets/pictograms/` with `LICENSE`. `build.js` inlines both as one hidden SVG sprite (`<use href="#i-…">` / `#p-…`), coloured with `currentColor`; it warns if a referenced file is missing.
+- **Journey graphic:** one SVG (`stageSvg` in `build/components.js`) with six full states (`st-1` … `st-6`) written to `assets/stage.css` by `build.js`. `assets/journey.js` only picks the step on the trigger line and calls `render(n)`, which sets the whole state; layout is CSS (`position: sticky`, `svh` units, `isolation: isolate`, no overflow on ancestors). Mobile keeps the graphic stuck in a compact band at the top. JavaScript off or reduced motion: every step is a static card with its own picture. The reading progress bar uses `animation-timeline: scroll()` inside `@supports`, with a tiny JS fallback.
 
 ## GitHub Pages
 
@@ -83,8 +88,9 @@ IBM Plex Sans (variable) and IBM Plex Mono (Regular, Medium, SemiBold) ship unmo
 
 ## QA
 
-`/workspace/part1/site-qa/qa.js` takes screenshots of every page:
-- at 1440×900 and 390×844
-- in dark, light, reduced-motion and JavaScript-off modes
-
-It also logs every request (each one must be `file://`), checks that the poster fits, and tests the explorer with the mouse and keyboard. `sentences.js` checks that every shared string on the journey and the poster appears exactly as written in the brief.
+Scripts in `/workspace/part1/stage-qa/` (outside the site folder):
+- `shots.js <out> [light|dark]`: brief, poster and every half-viewport of the journey at 1440×900 and 390×844, plus the PDF page; logs every non-`file://` request.
+- `jsteps.js <out>`: one shot per journey step, plus fast-scroll, deep-link (`#step-5`) and resize-across-breakpoint checks of the graphic state.
+- `variants.js <out>`: JavaScript-off and reduced-motion renders.
+- `qa.js`: text contrast against the real background (light and dark, both sizes), horizontal overflow, headings, alt text, JS errors, keyboard focus.
+- `compare.py`: before/after JPGs in `compare/`.

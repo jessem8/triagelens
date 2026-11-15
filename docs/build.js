@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds index.html, journey.html, poster.html and assets/content.js from the Part 1 doc.
 // Usage: node build.js            (then ./build-poster.sh for poster.pdf)
-// Source paths can be overridden: TL_DOC=... TL_SOURCES=... node build.js
+// The doc path can be overridden: TL_DOC=... node build.js
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -11,18 +11,12 @@ const ui = require('./build/ui.json');
 
 const ROOT = __dirname;
 const first = (list) => list.find((p) => p && fs.existsSync(p));
-const DOC = first([process.env.TL_DOC, path.join(ROOT, '../repo/docs/01_business_understanding.md'), path.join(ROOT, '01_business_understanding.md'), path.join(ROOT, '../01_business_understanding.md')]);
-const SRC = first([process.env.TL_SOURCES, DOC && path.join(path.dirname(DOC), '01_sources.md')]);
+const DOC = first([process.env.TL_DOC, path.join(ROOT, '01_business_understanding.md'), path.join(ROOT, '../repo/docs/01_business_understanding.md'), path.join(ROOT, '../01_business_understanding.md')]);
 if (!DOC) { console.error('Part 1 doc not found. Set TL_DOC=/path/to/01_business_understanding.md'); process.exit(1); }
 const docText = fs.readFileSync(DOC, 'utf8');
-const srcText = SRC ? fs.readFileSync(SRC, 'utf8') : '';
 const warnings = [];
 
-// ---------- sources ----------
-const sources = {};
-for (const b of blocks(srcText)) if (b.type === 'table') for (const r of b.rows) if (/^S\d+$/.test(r[0])) sources[r[0]] = { id: r[0], source: r[1], used: r[2] };
-const srcNotes = blocks(srcText).filter((b) => b.type === 'p').map((b) => b.text);
-const ctx = { sources };
+const ctx = {};
 
 // ---------- doc -> sections ----------
 const all = blocks(docText);
@@ -37,7 +31,7 @@ for (const b of all) {
     const id = m ? m.id : b.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!m) warnings.push(`Heading "${b.text}" has no mapping in build/ui.json sectionMap; rendered as #${id}.`);
     if (sections.some((s) => s.id === id)) warnings.push(`Two headings map to #${id}.`);
-    cur = { id, title: b.text, eyebrow: m ? m.eyebrow : b.text, blocks: [] };
+    cur = { id, title: b.text, eyebrow: m ? m.eyebrow : b.text, icon: m && m.icon, blocks: [] };
     sections.push(cur); continue;
   }
   (cur ? cur.blocks : introBlocks).push(b);
@@ -49,18 +43,40 @@ for (const need of ['context', 'problem', 'objectives', 'problem-types', 'questi
 const norm = (s) => plain(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
 const docPlain = norm(all.map((b) => b.text || (b.items || []).join(' ') || (b.rows ? [b.head, ...b.rows].flat().join(' | ') : '') || b.alt || '').join(' '));
 const quoted = [];
-function q(s) { if (!docPlain.includes(norm(s))) warnings.push(`Quote not found word for word in the doc: "${s.slice(0, 80)}…"`); quoted.push(norm(s)); return s; }
-ui.journey.steps.forEach((st) => { st.quotes.forEach(q); (st.facts || []).forEach((f) => q(f.quote)); });
-Object.values(ui.matrix.why).forEach(q);
-q('Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP');
+// Table cells, kept separately: a cell is a fragment and needs no closing punctuation.
+const docCells = new Set(all.filter((b) => b.type === 'table').flatMap((b) => [...b.head, ...b.rows.flat()]).map(norm));
+const ENDS = /[.?!:]["”’)]*$/;
+// q(text): a sentence quoted from the doc. It must appear word for word and end in . ? ! or :
+// q(text, 'cell'): an exact table cell. It must equal a cell of a doc table.
+function q(s, kind) {
+  const n = norm(s);
+  if (kind === 'cell') { if (!docCells.has(n)) warnings.push(`Not an exact table cell of the doc: "${s.slice(0, 80)}…"`); }
+  else {
+    if (!docPlain.includes(n)) warnings.push(`Quote not found word for word in the doc: "${s.slice(0, 80)}…"`);
+    if (!ENDS.test(n)) warnings.push(`Quoted snippet does not end in . ? ! or : (cut off, or the doc lacks it): "…${n.slice(-70)}"`);
+  }
+  quoted.push(n); return s;
+}
+// UI copy that is not from the doc still has to end like a sentence.
+function sentenceUi(s, where) { if (!ENDS.test(plain(s))) warnings.push(`${where} does not end in . ? ! or :: "…${plain(s).slice(-60)}"`); return s; }
+ui.journey.steps.forEach((st) => { st.quotes.forEach((x) => (typeof x === 'string' ? q(x) : q(x.text, 'cell'))); (st.facts || []).forEach((f) => q(f.quote, 'cell')); });
+Object.values(ui.matrix.why).forEach((x) => q(x));
+q('Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP', 'cell');
+sentenceUi(ui.journey.intro, 'journey.intro'); sentenceUi(ui.journey.outro, 'journey.outro');
 
-const firstSentence = (s) => { const p = plain(s); const m = p.match(/^(.+?[.?!])(\s|$)/); return m ? m[1] : p; };
-const problemLead = S.problem ? firstSentence(S.problem.blocks.find((b) => b.type === 'p').text) : '';
-const introLead = introBlocks.length ? firstSentence(introBlocks[0].text) : '';
+// First n sentences of a paragraph, word for word (a sentence ends at . ? ! followed by a space and a capital, or the end).
+const sentences = (s, n) => { const p = plain(s); const parts = p.match(/[^.?!]+(?:[.?!]+["”’)]*)(?=\s+[A-Z0-9"“(]|\s*$)|[^.?!]+$/g) || [p]; return parts.slice(0, n).join('').trim(); };
+const problemLead = S.problem ? sentences(S.problem.blocks.find((b) => b.type === 'p').text, 2) : '';
+const introLead = introBlocks.length ? sentences(introBlocks[0].text, 1) : '';
+if (problemLead) q(problemLead);
+if (introLead) q(introLead);
 
 // ---------- render blocks ----------
 const mx = (() => { const t = S['error-costs'] && S['error-costs'].blocks.find((b) => b.type === 'table'); return t ? C.parseMatrix(t) : null; })();
 const explorer = C.explorerHtml(ui, ctx);
+const ptTable = S['problem-types'] && S['problem-types'].blocks.find((b) => b.type === 'table');
+for (const g of C.problemGroupsFromDoc(ui, ptTable)) for (const t of g.missing) warnings.push(`Problem group ${g.name}: task "${t}" is not a row of the doc's problem-types table.`);
+if (ptTable) { const grouped = new Set(ui.problemGroups.flatMap((g) => g.rows)); for (const r of ptTable.rows) if (!grouped.has(plain(r[0]))) console.log(`note: problem-types row "${plain(r[0])}" is in the doc table but not on a card (the full table is shown below the cards).`); }
 function table(b, cls = '') {
   return `<div class="table-wrap${cls ? ' ' + cls : ''}" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${b.head.map((h) => `<th scope="col">${inline(h, ctx)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${inline(c, ctx)}</th>` : `<td>${inline(c, ctx)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -75,8 +91,8 @@ function renderBlocks(sec) {
       else out.push(table(b));
     } else if (b.type === 'img') {
       const base = path.basename(b.src);
-      if (/problem_types/.test(base)) out.push(`<figure class="figure">${C.problemCards(ui)}<figcaption>${esc(b.alt)} · <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
-      else if (/known_vs_unseen/.test(base)) out.push(`<figure class="figure chart-fig">${C.chartSvg(ui, 'chart-brief', b.alt)}<figcaption>${esc(b.alt)}. Source: <code>${esc(ui.chart.source)}</code> · <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
+      if (/problem_types/.test(base)) out.push(`<figure class="figure">${C.problemCards(ui, ptTable)}<figcaption>${esc(b.alt)} · <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
+      else if (/known_vs_unseen/.test(base)) out.push(`<figure class="figure chart-fig">${C.chartSvg(ui, 'chart-brief', b.alt)}<figcaption>${esc(b.alt)} · <a href="assets/figures/${esc(base)}">SVG</a></figcaption></figure>`);
       else if (/error_cost/.test(base)) { /* the interactive matrix replaces this figure */ }
       else if (/flow/.test(base)) out.push(C.flowFigure(ui, 'flow-brief', b.alt, `${esc(b.alt)} · <a href="assets/figures/${esc(base)}">SVG</a>`) + journeyList());
       else out.push(`<figure class="figure"><img src="assets/figures/${esc(base)}" alt="${esc(b.alt)}"><figcaption>${esc(b.alt)}</figcaption></figure>`);
@@ -85,18 +101,27 @@ function renderBlocks(sec) {
   return out.join('\n');
 }
 function journeyList() {
-  return `<ol class="step-list">${ui.journey.steps.map((s) => `<li><span class="mono-label">Step ${s.n}</span> <a href="journey.html#step-${s.n}">${esc(s.title)}</a></li>`).join('')}</ol><p><a class="btn" href="journey.html">Follow one incident's journey →</a></p>`;
+  return `<ol class="step-list">${ui.journey.steps.map((s) => `<li>${s.icon ? C.icon(s.icon) : ''}<span class="mono-label">Step ${s.n}</span> <a href="journey.html#step-${s.n}">${esc(s.title)}</a></li>`).join('')}</ol><p><a class="btn" href="journey.html">Follow one incident's journey →</a></p>`;
 }
 
 // ---------- page shell ----------
-const css = (extra = []) => ['assets/tokens.css', 'assets/base.css', ...extra].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n');
+const ICON_DIR = path.join(ROOT, 'assets/icons');
+const usedIcons = (src) => [...src.matchAll(/C\.icon\('([\w-]+)'/g)].map((m) => m[1]);
+const iconNames = [...ui.sectionMap.map((x) => x.icon), ...ui.journey.steps.map((x) => x.icon), ...ui.problemGroups.map((x) => x.icon), 'document', ...usedIcons(fs.readFileSync(__filename, 'utf8'))].filter(Boolean);
+for (const n of iconNames) if (!fs.existsSync(path.join(ICON_DIR, n + '.svg'))) warnings.push(`Icon ${n}.svg missing from assets/icons.`);
+const PICTO_DIR = path.join(ROOT, 'assets/pictograms');
+const pictoNames = ui.journey.steps.map((x) => x.picto).filter(Boolean);
+for (const n of pictoNames) if (!fs.existsSync(path.join(PICTO_DIR, n + '.svg'))) warnings.push(`Pictogram ${n}.svg missing from assets/pictograms.`);
+const sprite = `<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">${C.iconSprite(ICON_DIR, iconNames.filter((n) => fs.existsSync(path.join(ICON_DIR, n + '.svg'))))}${C.iconSprite(PICTO_DIR, pictoNames.filter((n) => fs.existsSync(path.join(PICTO_DIR, n + '.svg'))), 'p')}</svg>`;
+fs.writeFileSync(path.join(ROOT, 'assets/stage.css'), C.stageCss());
+const css = (extra = []) => ['assets/tokens.css', 'assets/base.css', 'assets/stage.css', ...extra].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n');
 const themeInit = `<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tl-theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();</script>`;
 function topnav(active) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="topnav"><div class="topnav-in">
   <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>${esc(ui.site.name)}<span class="brand-part">${esc(ui.site.part)}</span></a>
   <nav aria-label="Pages"><ul role="list">${ui.site.pages.map((p) => `<li><a href="${p.href}"${p.id === active ? ' aria-current="page"' : ''}>${esc(p.label)}</a></li>`).join('')}<li><a href="${ui.site.posterPdf}">PDF</a></li></ul></nav>
-  <button type="button" class="theme-btn" id="theme-btn" hidden aria-label="Switch colour theme"><span class="theme-ico" aria-hidden="true"></span><span class="theme-txt">${esc(ui.site.themeToggle)}</span></button>
+  <button type="button" class="theme-btn" id="theme-btn" hidden aria-label="Switch colour theme"><span class="theme-ico">${C.icon('light', 'i-light')}${C.icon('asleep', 'i-dark')}</span><span class="theme-txt">${esc(ui.site.themeToggle)}</span></button>
 </div></header>`;
 }
 const page = (o) => `<!doctype html>
@@ -106,11 +131,12 @@ const page = (o) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.desc)}">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 ${themeInit}
 ${css(o.css)}
 </head>
-<body class="page-${o.id}">
+<body class="page-${o.id}${o.id === 'poster' ? ' paper' : ''}">
+${sprite}
 ${topnav(o.id)}
 ${o.body}
 <script src="assets/content.js"></script>
@@ -118,56 +144,60 @@ ${(o.js || []).map((j) => `<script src="${j}"></script>`).join('\n')}
 </body>
 </html>
 `;
-const sourcesHtml = () => `<section class="doc-section sources" id="sources" aria-labelledby="sources-h"><p class="eyebrow">Sources</p><h2 id="sources-h">Sources</h2>
-<ol class="src-list" role="list">${Object.values(sources).map((s) => `<li id="src-${s.id}"><span class="cite-id mono">${s.id}</span><div><p>${inline(s.source, ctx)}</p><p class="muted"><span class="mono-label">Used for</span> ${inline(s.used, ctx)}</p></div></li>`).join('')}</ol>
-${srcNotes.map((n) => `<p class="muted">${inline(n, ctx)}</p>`).join('')}</section>`;
-const footer = () => `<footer class="site-foot"><p>Text from <code>docs/${esc(path.basename(DOC))}</code> and <code>docs/${esc(SRC ? path.basename(SRC) : '01_sources.md')}</code>, built with <code>node build.js</code>. The tool proposes; the analyst decides.</p></footer>`;
+const footer = () => `<footer class="site-foot"><p>Text from <code>docs/${esc(path.basename(DOC))}</code>, built with <code>node build.js</code>. The tool proposes; the analyst decides.</p></footer>`;
 
 // ---------- index.html ----------
-const navItems = sections.map((s) => `<li><a href="#${s.id}"><span class="mono">${esc(s.eyebrow.split(' · ')[0] || '')}</span> ${esc(s.title)}</a></li>`).join('') + `<li><a href="#sources"><span class="mono">··</span> Sources</a></li>`;
+const navItems = sections.map((s) => `<li><a href="#${s.id}">${s.icon ? C.icon(s.icon, 'nav-ico') : ''}<span class="mono">${esc(s.eyebrow.split(' · ')[0] || '')}</span> ${esc(s.title)}</a></li>`).join('');
 const indexBody = `<div class="layout">
 <nav class="sidenav" aria-label="Sections"><p class="mono-label">On this page</p><ul role="list">${navItems}</ul></nav>
 <main id="main" tabindex="-1">
-<header class="hero">
+<header class="hero hero-brief"><div class="hero-text">
   <p class="eyebrow">${esc(ui.site.name)} · ${esc(docTitle)}</p>
   <h1>${esc(ui.site.name)}</h1>
   ${introBlocks.map((b) => `<p class="lead">${inline(b.text, ctx)}</p>`).join('')}
-  <p class="hero-problem"><span class="mono-label">The problem in one sentence</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
-  <p class="hero-links"><a class="btn" href="journey.html">One incident's journey →</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">Poster PDF</a></p>
-</header>
-${sections.map((s) => `<section class="doc-section" id="${s.id}" aria-labelledby="${s.id}-h"><p class="eyebrow">${esc(s.eyebrow)}</p><h2 id="${s.id}-h">${esc(s.title)}</h2>
+  <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
+  <p class="hero-links"><a class="btn" href="journey.html">One incident's journey ${C.icon('arrow--right')}</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Poster PDF</a></p>
+</div><figure class="hero-art">${C.stageSvg(ui, 6)}<figcaption class="mono-label">${esc(ui.journey.stageNote)}</figcaption></figure></header>
+${sections.map((s) => `<section class="doc-section" id="${s.id}" aria-labelledby="${s.id}-h"><p class="eyebrow">${s.icon ? C.icon(s.icon, 'sec-ico') : ''}${esc(s.eyebrow)}</p><h2 id="${s.id}-h">${esc(s.title)}</h2>
 ${renderBlocks(s)}</section>`).join('\n')}
-${sourcesHtml()}
 ${footer()}
 </main></div>`;
 
-// Journey and poster link citations to the brief's Sources section.
-ctx.sourcesPage = 'index.html';
 // ---------- journey.html ----------
-const pills = (n) => `<ol class="pills" aria-label="Stages">${ui.journey.steps.map((s) => `<li${s.n === n ? ' aria-current="step"' : ''}><span class="mono">${s.n}</span> ${esc(s.title)}</li>`).join('')}</ol>`;
-const journeyBody = `<main id="main" tabindex="-1">
+// Plain articles plus one sticky illustration. JS only toggles .is-active on the step crossing the
+// middle of the viewport; every graphic state is CSS (assets/stage.css). Without JS, with reduced
+// motion, or under 900px wide, each step shows its own static illustration instead.
+const nSteps = ui.journey.steps.length;
+const stageCaps = ui.journey.steps.map((st) => `<span class="cap cap-${st.n}">${C.picto(st.picto, 'cap-picto')}<span><span class="cap-n">Step ${st.n} of ${nSteps}</span> ${esc(st.title)}</span></span>`).join('');
+const stepDots = `<ol class="step-dots" aria-label="Steps">${ui.journey.steps.map((st) => `<li><a href="#step-${st.n}" data-step="${st.n}"><span class="visually-hidden">Step ${st.n}: ${esc(st.title)}</span></a></li>`).join('')}</ol>`;
+const journeyBody = `<div class="progress" aria-hidden="true"></div>
+<main id="main" tabindex="-1">
 <header class="hero hero-journey">
   <p class="eyebrow">${esc(ui.site.name)} · ${esc(docTitle)}</p>
   <h1>${esc(ui.journey.title)}</h1>
   <p class="lead">${esc(ui.journey.intro)}</p>
-  <p class="hero-problem"><span class="mono-label">The problem in one sentence</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
+  <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
+  <ol class="journey-strip" role="list">${ui.journey.steps.map((st) => `<li><a href="#step-${st.n}">${C.picto(st.picto)}<span class="mono-label">0${st.n}</span><span class="js-t">${esc(st.title)}</span></a></li>`).join('')}</ol>
 </header>
-<div class="scrolly">
-  <div class="scrolly-fig" aria-hidden="true">
-    <div class="scrolly-fig-in"><ol class="rail">${ui.journey.steps.map((st) => { const n = ui.flow.nodes.find((x) => x.step === st.n && x.kind !== 'safe' && x.id !== 'queue') || {}; return `<li class="rail-i k-${n.kind || 'data'}" data-step="${st.n}"><span class="rail-n mono">0${st.n}</span><span class="rail-t">${esc(st.title)}</span><span class="rail-s">${esc(st.title.toLowerCase().includes((n.title || '').toLowerCase()) ? n.sub : n.title)}</span></li>`; }).join('')}</ol><div class="scrolly-card"></div></div>
-  </div>
-  <div class="scrolly-steps">
-${ui.journey.steps.map((st) => `<article class="step" id="step-${st.n}" data-step="${st.n}" aria-labelledby="step-${st.n}-h">
-  <p class="eyebrow">Step ${st.n} of ${ui.journey.steps.length}</p>
+<section class="scrolly" aria-label="${esc(ui.journey.title)}">
+  <figure class="stage-col" aria-hidden="true"><div class="stage-sticky" data-state="1">
+    <p class="stage-cap">${stageCaps}</p>
+    ${C.stageSvg(ui, 1, 'stage-live')}
+    <figcaption class="stage-note mono-label">${esc(ui.journey.stageNote)}</figcaption>
+    ${stepDots}
+  </div></figure>
+  <div class="steps">
+${ui.journey.steps.map((st) => `<article class="step" id="step-${st.n}" data-step="${st.n}" aria-labelledby="step-${st.n}-h"><div class="step-card">
+  <figure class="step-fig" aria-hidden="true">${C.stageSvg(ui, st.n)}<figcaption class="mono-label">${esc(ui.journey.stageNote)}</figcaption></figure>
+  <div class="step-head">${C.picto(st.picto, 'step-picto')}<p class="eyebrow">Step ${st.n} of ${nSteps}</p></div>
   <h2 id="step-${st.n}-h">${esc(st.title)}</h2>
-  ${st.quotes.map((x) => `<p>${inline(x, ctx)}</p>`).join('')}
-  ${st.facts ? `<dl class="facts">${st.facts.map((f) => `<div><dt><code>${esc(f.label)}</code></dt><dd>${inline(f.quote, ctx)} data rows</dd></div>`).join('')}</dl>` : ''}
-  <div class="step-fig">${pills(st.n)}${C.exampleCard(st)}</div>
-  <p class="step-link"><a href="index.html#${st.brief}">See in the brief: ${esc(st.briefLabel)} →</a></p>
-</article>`).join('\n')}
+  ${st.quotes.map((x) => typeof x === 'string' ? `<p>${inline(x, ctx)}</p>` : `<dl class="cellq"><dt class="mono-label">${esc(x.cell)} · ${esc(x.col)}</dt><dd>${inline(x.text, ctx)}</dd></dl>`).join('')}
+  ${st.facts ? `<dl class="facts">${st.facts.map((f) => `<div>${C.icon(f.icon || 'document')}<dt><code>${esc(f.label)}</code></dt><dd>${inline(f.quote, ctx)} data rows</dd></div>`).join('')}</dl>` : ''}
+  <p class="step-link"><a href="index.html#${st.brief}">See in the brief: ${esc(st.briefLabel)} ${C.icon('arrow--right')}</a></p>
+</div></article>`).join('\n')}
   </div>
-</div>
-<section class="outro"><p>${esc(ui.journey.outro)}</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">Poster PDF</a></p></section>
+</section>
+<section class="outro"><p>${esc(ui.journey.outro)}</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Poster PDF</a></p></section>
 ${footer()}
 </main>`;
 
@@ -179,20 +209,21 @@ const successShort = successTable ? { head: successTable.head.slice(0, 3), rows:
 const posterBody = `<main id="main" class="poster" tabindex="-1">
 <header class="p-head">
   <div class="p-title"><p class="eyebrow">${esc(docTitle)}</p><h1>${esc(ui.site.name)}</h1><p class="p-intro">${esc(introLead)}</p></div>
-  <div class="p-problem"><p class="mono-label">The problem in one sentence</p><p class="problem-sentence">${esc(problemLead)}</p></div>
+  <div class="p-problem"><p class="mono-label">${C.icon('warning--alt')}The problem</p><p class="problem-sentence">${esc(problemLead)}</p></div>
 </header>
-<section class="p-flow" aria-labelledby="p-flow-h"><h2 id="p-flow-h" class="p-h"><span class="mono">08</span> ${esc(S.flow.title)}</h2>${C.flowSvg(ui, 'h', 'flow-poster', 'TriageLens flow')}</section>
+<section class="p-strip" aria-label="${esc(ui.journey.title)}"><ol role="list">${ui.journey.steps.map((st) => `<li>${C.picto(st.picto)}<span class="mono">0${st.n}</span><span>${esc(st.title)}</span></li>`).join('')}</ol></section>
+<section class="p-flow" aria-labelledby="p-flow-h"><h2 id="p-flow-h" class="p-h">${C.icon(S.flow.icon)}<span class="mono">08</span> ${esc(S.flow.title)}</h2>${C.flowSvg(ui, 'h', 'flow-poster', 'TriageLens flow')}</section>
 <div class="p-row3">
-  <section aria-labelledby="p-obj-h"><h2 id="p-obj-h" class="p-h"><span class="mono">03</span> ${esc(S.objectives.title)}</h2><ol class="p-obj">${objList.map((i) => `<li>${inline(i, ctx)}</li>`).join('')}</ol></section>
-  <section aria-labelledby="p-pt-h"><h2 id="p-pt-h" class="p-h"><span class="mono">04</span> ${esc(S['problem-types'].title)}</h2>${C.problemCards(ui)}</section>
-  <section aria-labelledby="p-q-h"><h2 id="p-q-h" class="p-h"><span class="mono">05</span> ${esc(S.questions.title)}</h2><div class="p-q">${qBlocks.map((b) => b.type === 'p' ? `<p class="mono-label">${inline(b.text, ctx)}</p>` : b.type === 'ul' ? `<ul>${b.items.map((i) => `<li>${inline(i, ctx)}</li>`).join('')}</ul>` : '').join('')}</div></section>
+  <section aria-labelledby="p-obj-h"><h2 id="p-obj-h" class="p-h">${C.icon(S.objectives.icon)}<span class="mono">03</span> ${esc(S.objectives.title)}</h2><ol class="p-obj">${objList.map((i) => `<li>${inline(i, ctx)}</li>`).join('')}</ol></section>
+  <section aria-labelledby="p-q-h"><h2 id="p-q-h" class="p-h">${C.icon(S.questions.icon)}<span class="mono">05</span> ${esc(S.questions.title)}</h2><div class="p-q">${qBlocks.map((b) => b.type === 'p' ? `<p class="mono-label">${inline(b.text, ctx)}</p>` : b.type === 'ul' ? `<ul>${b.items.map((i) => `<li>${inline(i, ctx)}</li>`).join('')}</ul>` : '').join('')}</div></section>
+  <section aria-labelledby="p-sc-h"><h2 id="p-sc-h" class="p-h">${C.icon(S.success.icon)}<span class="mono">06</span> ${esc(S.success.title)}</h2><div class="p-sc">${C.chartSvg(ui, 'chart-poster', (S.success.blocks.find((b) => b.type === 'img') || {}).alt || ui.chart.title)}</div></section>
 </div>
+  <section class="p-types" aria-labelledby="p-pt-h"><h2 id="p-pt-h" class="p-h">${C.icon(S['problem-types'].icon)}<span class="mono">04</span> ${esc(S['problem-types'].title)}</h2>${C.problemCards(ui, ptTable)}</section>
 <div class="p-row2">
-  <section aria-labelledby="p-ec-h"><h2 id="p-ec-h" class="p-h"><span class="mono">07</span> ${esc(S['error-costs'].title)}</h2>${mx ? C.matrixHtml(ui, mx, ctx, { static: true }) : ''}<p class="p-note">${inline((S['error-costs'].blocks.filter((b) => b.type === 'p')[1] || {}).text || '', ctx)}</p></section>
-  <section aria-labelledby="p-sc-h"><h2 id="p-sc-h" class="p-h"><span class="mono">06</span> ${esc(S.success.title)}</h2><div class="p-sc">${C.chartSvg(ui, 'chart-poster', (S.success.blocks.find((b) => b.type === 'img') || {}).alt || ui.chart.title)}</div></section>
+  <section aria-labelledby="p-ec-h"><h2 id="p-ec-h" class="p-h">${C.icon(S['error-costs'].icon)}<span class="mono">07</span> ${esc(S['error-costs'].title)}</h2>${mx ? C.matrixHtml(ui, mx, ctx, { static: true }) : ''}<p class="p-note">${inline((S['error-costs'].blocks.find((b) => b.type === 'p' && /qualitative/i.test(b.text)) || {}).text || '', ctx)}</p></section>
+  <section class="p-success" aria-label="${esc(S.success.title)} (table)"><p class="mono-label p-sub">06 · ${esc(S.success.title)}</p>${successShort ? table(successShort, 'p-table') : ''}</section>
 </div>
-<section class="p-success" aria-label="${esc(S.success.title)}">${successShort ? table(successShort, 'p-table') : ''}</section>
-<footer class="p-foot"><p><span class="mono-label">Sources</span> ${Object.values(sources).map((s) => `<span class="p-src"><b>${s.id}</b> ${esc(plain(s.source).split('. http')[0].replace(/https?:\S+/g, '').replace(/^(.{0,64})(\S*).*$/, (m, a, b) => (a + b).length < m.length ? a + b + '…' : m))}</span>`).join(' ')}</p><p class="muted">Brief: index.html · Journey: journey.html · Built from docs/${esc(path.basename(DOC))} with node build.js · Rebuild PDF: ./build-poster.sh</p></footer>
+<footer class="p-foot"><p class="muted">Brief: index.html · Journey: journey.html · Built from docs/${esc(path.basename(DOC))} with node build.js · Rebuild PDF: ./build-poster.sh</p></footer>
 </main>`;
 
 // ---------- write ----------
@@ -202,10 +233,10 @@ w('journey.html', page({ id: 'journey', title: `${ui.journey.title} · ${ui.site
 w('poster.html', page({ id: 'poster', title: `${ui.site.name} · Poster`, desc: problemLead, body: posterBody, css: ['assets/poster.css'], js: ['assets/app.js'] }));
 
 const content = {
-  generated: new Date().toISOString(), doc: path.basename(DOC), sourcesFile: SRC ? path.basename(SRC) : null,
+  generated: new Date().toISOString(), doc: path.basename(DOC),
   title: docTitle, intro: introBlocks.map((b) => b.text), problemSentence: problemLead,
   sections: sections.map((s) => ({ id: s.id, title: s.title, eyebrow: s.eyebrow, blocks: s.blocks })),
-  sources, journey: ui.journey, matrix: mx, explorer: explorer.data, ui: { site: ui.site, flow: ui.flow, chart: ui.chart, problemGroups: ui.problemGroups },
+  journey: ui.journey, matrix: mx, explorer: explorer.data, ui: { site: ui.site, flow: ui.flow, chart: ui.chart, problemGroups: ui.problemGroups },
 };
 w('assets/content.js', `// Generated by build.js from ${content.doc}. Do not edit by hand.\nwindow.TL_CONTENT = ${JSON.stringify(content, null, 1)};\n`);
 
@@ -218,5 +249,5 @@ fs.writeFileSync(path.join(ROOT, '.nojekyll'), '');
 const html = ['index.html', 'journey.html', 'poster.html'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 const todos = (html.match(/\[TODO:[^\]]*\]/g) || []);
 const unv = (html.match(/<mark class="unverified">/g) || []).length;
-console.log(`doc: ${DOC}\nsources: ${SRC || '(none)'}\nsections: ${sections.map((s) => s.id).join(', ')}\nTODO markers: ${todos.length}${todos.length ? '\n  ' + todos.join('\n  ') : ''}\nunverified labels rendered: ${unv}`);
+console.log(`doc: ${DOC}\nsections: ${sections.map((s) => s.id).join(', ')}\nTODO markers: ${todos.length}${todos.length ? '\n  ' + todos.join('\n  ') : ''}\nunverified labels rendered: ${unv}`);
 if (warnings.length) { console.log('WARNINGS:\n  ' + warnings.join('\n  ')); }

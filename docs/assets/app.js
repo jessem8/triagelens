@@ -3,13 +3,14 @@
   'use strict';
   var root = document.documentElement;
   var btn = document.getElementById('theme-btn');
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  function current() { return root.getAttribute('data-theme') || (mq && mq.matches ? 'light' : 'dark'); }
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function current() { return root.getAttribute('data-theme') || (mq && mq.matches ? 'dark' : 'light'); }
   function label() {
     if (!btn) return;
     var next = current() === 'dark' ? 'light' : 'dark';
     btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
     btn.querySelector('.theme-txt').textContent = next === 'light' ? 'Light' : 'Dark';
+    btn.setAttribute('data-next', next);
   }
   if (btn) {
     btn.hidden = false; label();

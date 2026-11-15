@@ -1,59 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="TriageLens cover">
 <title>TriageLens cover</title>
-<defs><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#9AA4B2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#3BB2C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-safe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#3FB68B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-analyst" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#E8B04B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect width="1920" height="1080" fill="#0E1116"/>
-<text x="96" y="150" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="18" font-weight="500" fill="#9AA4B2" text-anchor="start" letter-spacing="3">TRIAGELENS · PART 1</text>
-<text x="96" y="500" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="148" font-weight="600" fill="#E6EAF0" text-anchor="start" letter-spacing="-3">TriageLens</text>
-<rect x="96" y="540" width="64" height="4" rx="2" fill="#3BB2C4"/>
-<text x="96" y="616" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="42" font-weight="400" fill="#E6EAF0" text-anchor="start">A queue assistant for</text>
-<text x="96" y="668" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="42" font-weight="400" fill="#E6EAF0" text-anchor="start">tier-1 SOC analysts</text>
-<text x="96" y="740" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="500" fill="#9AA4B2" text-anchor="start">Business Understanding · Part 1</text>
-<text x="96" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#9AA4B2" text-anchor="start">Microsoft GUIDE dataset · 1,010,328 analyst-graded incidents</text>
-<g opacity="1"><rect x="1060" y="150" width="764" height="40" rx="8" fill="#161B22" stroke="#3BB2C4" stroke-width="1.5"/>
-<text x="1078" y="176" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">01</text>
-<rect x="1124" y="165" width="536" height="10" rx="5" fill="#3BB2C4" fill-opacity="0.6"/>
-<text x="1806" y="176" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#E6EAF0" text-anchor="end">TP</text></g>
-<g opacity="1"><rect x="1060" y="204" width="764" height="40" rx="8" fill="#161B22" stroke="#3BB2C4" stroke-width="1.5"/>
-<text x="1078" y="230" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">02</text>
-<rect x="1124" y="219" width="496" height="10" rx="5" fill="#3BB2C4" fill-opacity="0.6"/>
-<text x="1806" y="230" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#E6EAF0" text-anchor="end">TP</text></g>
-<g opacity="1"><rect x="1060" y="258" width="764" height="40" rx="8" fill="#161B22" stroke="#3BB2C4" stroke-width="1.5"/>
-<text x="1078" y="284" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">03</text>
-<rect x="1124" y="273" width="451" height="10" rx="5" fill="#3BB2C4" fill-opacity="0.6"/>
-<text x="1806" y="284" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#E6EAF0" text-anchor="end">BP</text></g>
-<g opacity="0.75"><rect x="1060" y="312" width="764" height="40" rx="8" fill="#161B22" stroke="#2D3642" stroke-width="1.5"/>
-<text x="1078" y="338" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">04</text>
-<rect x="1124" y="327" width="406" height="10" rx="5" fill="#6B7A8F" fill-opacity="0.5"/>
-<text x="1806" y="338" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">TP</text></g>
-<g opacity="0.75"><rect x="1060" y="366" width="764" height="40" rx="8" fill="#161B22" stroke="#2D3642" stroke-width="1.5"/>
-<text x="1078" y="392" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">05</text>
-<rect x="1124" y="381" width="372" height="10" rx="5" fill="#6B7A8F" fill-opacity="0.5"/>
-<text x="1806" y="392" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">BP</text></g>
-<g opacity="0.75"><rect x="1060" y="420" width="764" height="40" rx="8" fill="#161B22" stroke="#2D3642" stroke-width="1.5"/>
-<text x="1078" y="446" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">06</text>
-<rect x="1124" y="435" width="338" height="10" rx="5" fill="#6B7A8F" fill-opacity="0.5"/>
-<text x="1806" y="446" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">FP</text></g>
-<g opacity="0.75"><rect x="1060" y="474" width="764" height="40" rx="8" fill="#161B22" stroke="#2D3642" stroke-width="1.5"/>
-<text x="1078" y="500" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">07</text>
-<rect x="1124" y="489" width="310" height="10" rx="5" fill="#6B7A8F" fill-opacity="0.5"/>
-<text x="1806" y="500" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">BP</text></g>
-<line x1="1020" y1="538" x2="1824" y2="538" stroke="#3BB2C4" stroke-width="1.5" stroke-dasharray="10 8"/>
-<text x="1824" y="526" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#3BB2C4" text-anchor="end" letter-spacing="2">GATE · TP RATE ≤ 1%</text>
-<g opacity="0.55"><rect x="1060" y="562" width="764" height="40" rx="8" fill="#161B22" stroke="#3FB68B" stroke-width="1.5"/>
-<text x="1078" y="588" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">08</text>
-<rect x="1124" y="577" width="226" height="10" rx="5" fill="#3FB68B" fill-opacity="0.5"/>
-<text x="1806" y="588" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">FP</text></g>
-<g opacity="0.55"><rect x="1060" y="616" width="764" height="40" rx="8" fill="#161B22" stroke="#3FB68B" stroke-width="1.5"/>
-<text x="1078" y="642" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">09</text>
-<rect x="1124" y="631" width="203" height="10" rx="5" fill="#3FB68B" fill-opacity="0.5"/>
-<text x="1806" y="642" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">BP</text></g>
-<g opacity="0.55"><rect x="1060" y="670" width="764" height="40" rx="8" fill="#161B22" stroke="#3FB68B" stroke-width="1.5"/>
-<text x="1078" y="696" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">10</text>
-<rect x="1124" y="685" width="169" height="10" rx="5" fill="#3FB68B" fill-opacity="0.5"/>
-<text x="1806" y="696" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">FP</text></g>
-<g opacity="0.55"><rect x="1060" y="724" width="764" height="40" rx="8" fill="#161B22" stroke="#3FB68B" stroke-width="1.5"/>
-<text x="1078" y="750" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">11</text>
-<rect x="1124" y="739" width="147" height="10" rx="5" fill="#3FB68B" fill-opacity="0.5"/>
-<text x="1806" y="750" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#9AA4B2" text-anchor="end">FP</text></g>
-<text x="1060" y="798" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#9AA4B2" text-anchor="start">ranked for the analyst ↑   ·   proposed for auto-close ↓</text>
+<defs><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#525252" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#007d79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-safe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#198038" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-analyst" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#684e00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="96" y="150" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="18" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="3">TRIAGELENS · PART 1</text>
+<text x="96" y="500" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="148" font-weight="600" fill="#161616" text-anchor="start" letter-spacing="-3">TriageLens</text>
+<rect x="96" y="540" width="64" height="4" rx="2" fill="#007d79"/>
+<text x="96" y="616" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="42" font-weight="400" fill="#161616" text-anchor="start">A queue assistant for</text>
+<text x="96" y="668" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="42" font-weight="400" fill="#161616" text-anchor="start">tier-1 SOC analysts</text>
+<text x="96" y="740" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="22" font-weight="500" fill="#525252" text-anchor="start">Business Understanding · Part 1</text>
+<text x="96" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#525252" text-anchor="start">Microsoft GUIDE dataset · 1,010,328 analyst-graded incidents</text>
+<g opacity="1"><rect x="1060" y="150" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#007d79" stroke-width="1.5"/>
+<text x="1078" y="176" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">01</text>
+<rect x="1124" y="165" width="536" height="10" rx="5" fill="#007d79" fill-opacity="0.6"/>
+<text x="1806" y="176" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#161616" text-anchor="end">TP</text></g>
+<g opacity="1"><rect x="1060" y="204" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#007d79" stroke-width="1.5"/>
+<text x="1078" y="230" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">02</text>
+<rect x="1124" y="219" width="496" height="10" rx="5" fill="#007d79" fill-opacity="0.6"/>
+<text x="1806" y="230" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#161616" text-anchor="end">TP</text></g>
+<g opacity="1"><rect x="1060" y="258" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#007d79" stroke-width="1.5"/>
+<text x="1078" y="284" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">03</text>
+<rect x="1124" y="273" width="451" height="10" rx="5" fill="#007d79" fill-opacity="0.6"/>
+<text x="1806" y="284" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#161616" text-anchor="end">BP</text></g>
+<g opacity="0.75"><rect x="1060" y="312" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1078" y="338" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">04</text>
+<rect x="1124" y="327" width="406" height="10" rx="5" fill="#8d8d8d" fill-opacity="0.5"/>
+<text x="1806" y="338" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">TP</text></g>
+<g opacity="0.75"><rect x="1060" y="366" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1078" y="392" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">05</text>
+<rect x="1124" y="381" width="372" height="10" rx="5" fill="#8d8d8d" fill-opacity="0.5"/>
+<text x="1806" y="392" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">BP</text></g>
+<g opacity="0.75"><rect x="1060" y="420" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1078" y="446" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">06</text>
+<rect x="1124" y="435" width="338" height="10" rx="5" fill="#8d8d8d" fill-opacity="0.5"/>
+<text x="1806" y="446" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">FP</text></g>
+<g opacity="0.75"><rect x="1060" y="474" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1078" y="500" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">07</text>
+<rect x="1124" y="489" width="310" height="10" rx="5" fill="#8d8d8d" fill-opacity="0.5"/>
+<text x="1806" y="500" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">BP</text></g>
+<line x1="1020" y1="538" x2="1824" y2="538" stroke="#007d79" stroke-width="1.5" stroke-dasharray="10 8"/>
+<text x="1824" y="526" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#005d5d" text-anchor="end" letter-spacing="2">GATE · TP RATE ≤ 1%</text>
+<g opacity="0.55"><rect x="1060" y="562" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#198038" stroke-width="1.5"/>
+<text x="1078" y="588" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">08</text>
+<rect x="1124" y="577" width="226" height="10" rx="5" fill="#198038" fill-opacity="0.5"/>
+<text x="1806" y="588" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">FP</text></g>
+<g opacity="0.55"><rect x="1060" y="616" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#198038" stroke-width="1.5"/>
+<text x="1078" y="642" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">09</text>
+<rect x="1124" y="631" width="203" height="10" rx="5" fill="#198038" fill-opacity="0.5"/>
+<text x="1806" y="642" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">BP</text></g>
+<g opacity="0.55"><rect x="1060" y="670" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#198038" stroke-width="1.5"/>
+<text x="1078" y="696" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">10</text>
+<rect x="1124" y="685" width="169" height="10" rx="5" fill="#198038" fill-opacity="0.5"/>
+<text x="1806" y="696" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">FP</text></g>
+<g opacity="0.55"><rect x="1060" y="724" width="764" height="40" rx="8" fill="#f4f4f4" stroke="#198038" stroke-width="1.5"/>
+<text x="1078" y="750" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">11</text>
+<rect x="1124" y="739" width="147" height="10" rx="5" fill="#198038" fill-opacity="0.5"/>
+<text x="1806" y="750" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">FP</text></g>
+<text x="1060" y="798" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#525252" text-anchor="start">ranked for the analyst ↑   ·   proposed for auto-close ↓</text>
 </svg>
