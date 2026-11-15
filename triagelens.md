@@ -17,14 +17,14 @@ A security operations centre (SOC) receives more incidents than its analysts can
 
 **User:** a tier-1 SOC analyst.
 
-**Demo:** a held-out organisation's ranked queue, showing for each incident its grade, confidence, reasons and ATT&CK techniques, next to the expert top 20.
+**Demo:** a held-out organisation's ranked queue, showing for each incident its grade, confidence, reasons and ATT&CK techniques, next to the expert top 20. Scores use the supplied incident snapshot. First-alert performance is unverified.
 
 ## 2. Why this project
 
 - One dataset has real labels for all three graded angles: 1,010,328 analyst-graded incidents, an ATT&CK column and 9,980 expert queue ranks.
-- The main finding is already measurable: a per-detector lookup scores macro-F1 0.68 on the official split but 0.48 on unseen organisations. Closing that gap is the project's contribution.
-- It fits the hardware: a 538 MB download without login, aggregated to incidents on a laptop in under a minute.
-- The runner-up, exploit prediction on CISA KEV + EPSS, lost because only 0.44% of scored CVEs are positives and the EPSS baseline is built from the same exploitation evidence, so the supervised part cannot show an honest gain. It is kept only as a technical backup (section 3).
+- The [reproduced detector lookup](notebooks/02_data_understanding.ipynb) scores 0.6769 macro-F1 on the official split and 0.4324 on the pooled organisation holdout. The two splits use different training and evaluation populations. The primary goal is to improve on the unseen-organisation reference.
+- It fits the hardware: a 538 MB download without login. The incident table builds on a laptop in a few minutes with two threads and a 700 MB memory limit.
+- The runner-up, exploit prediction on CISA KEV + EPSS, lost because only 0.44% of scored CVEs are positives (counted during project selection, no code in this repository, so unverified) and the EPSS baseline is built from the same exploitation evidence, so the supervised part cannot show an honest gain. It is kept only as a technical backup (section 3).
 
 ## 3. Data
 
@@ -37,7 +37,7 @@ A security operations centre (SOC) receives more incidents than its analysts can
 | Incidents | 1,033,998; the 23,670 ungraded ones are dropped |
 | Class balance | benign positive 49.0%, false positive 30.4%, true positive 20.6% |
 | Expert ranking file | 9,980 rows (499 organisations × 20 ranks), all matching test incidents |
-| Technical backup | CISA KEV + FIRST EPSS (catalogue project C4): 1,781 KEV rows, 406,543 EPSS rows; licence unverified |
+| Technical backup | CISA KEV + FIRST EPSS (catalogue project C4): 1,781 KEV rows, 406,543 EPSS rows (no code in this repository, so unverified); licence unverified |
 
 The professor has confirmed that students may bring their own idea and dataset.
 
@@ -51,16 +51,16 @@ The professor has confirmed that students may bring their own idea and dataset.
 
 **Unsupervised (Volet B)**
 - K-Means, CAH (at most 20,000 sampled incidents) and DBSCAN on PCA features.
-- DBSCAN is fitted on benign and false-positive incidents; its noise points are checked against true positives (anomaly check).
+- For the anomaly check, fit PCA and DBSCAN on benign and false-positive training incidents. Score evaluation incidents by their distance to the nearest training core point. Flag distances greater than `eps` and report true-positive recall and the false-alarm rate.
 
 **Deeper component (Volet C): which incidents to read first**
 - Content-based ranking; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation × detector false-alarm matrix; a hybrid.
-- Scored with Precision@K, Recall@K, coverage and cold start against expert `QueueRank`.
-- Must beat the detector-rarity baseline: Precision@10 of 0.38.
+- Score against expert `QueueRank` with Precision@K, Recall@K and coverage. Use a content or global fallback for the zero-history holdout. Measure personalised collaborative filtering in a separate development experiment with candidate interactions withheld from fitting.
+- The reproduced detector-rarity reference is Precision@10 of 0.3189 on 111 held-out queues. Keep the project target above 0.38 on those same queues.
 - The remediation-action recommender is dropped: 96% of training action labels are one class.
 
 **Evaluation**
-- **Main metric:** macro-F1 on unseen organisations. Target ≥ 0.60 (lookup floor 0.48).
+- **Main metric:** macro-F1 on unseen organisations. Target ≥ 0.60. The reproduced detector lookup scores 0.4324.
 - **Final test:** 20% of organisations held out.
 - **Tuning:** 5-fold GroupKFold on `OrgId`.
 - **Drift test:** time-based, train before 10 June 2024, test after.
@@ -68,7 +68,7 @@ The professor has confirmed that students may bring their own idea and dataset.
 
 ## 5. Security angle
 
-- **Error costs:** a missed attack is worse than a false alarm. Auto-close is allowed only at a validation-fixed threshold where at most 1% of auto-closed incidents are true positives; everything else goes to the analyst.
+- **Error costs:** a missed attack is worse than a false alarm. Fix the auto-close threshold on development data with a 1% limit on the true-positive share among proposed closures. Check the fixed threshold on separate organisations and report support, missed attacks, workload and uncertainty. Send everything else to the analyst.
 - **Mapping:** MITRE ATT&CK through the native `MitreTechniques` column (432 technique IDs in train). CWE does not apply.
 - **Ethics:** this is real customer telemetry anonymised by Microsoft. The repository ships a download script, never raw rows. The tool proposes; the analyst decides.
 
