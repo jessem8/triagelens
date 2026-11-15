@@ -56,7 +56,7 @@ The professor has confirmed that students may bring their own idea and dataset.
 **Deeper component (Volet C): which incidents to read first**
 - Content-based ranking; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation × detector false-alarm matrix; a hybrid.
 - Score against expert `QueueRank` with Precision@K, Recall@K and coverage. Use a content or global fallback for the zero-history holdout. Measure personalised collaborative filtering in a separate development experiment with candidate interactions withheld from fitting.
-- The reproduced detector-rarity reference is Precision@10 of 0.3216 on 111 held-out queues. Keep the project target above 0.38 on those same queues.
+- The reproduced detector-rarity reference is Precision@10 of 0.3189 on 111 held-out queues. Keep the project target above 0.38 on those same queues.
 - The remediation-action recommender is dropped: 96% of training action labels are one class.
 
 **Evaluation**
