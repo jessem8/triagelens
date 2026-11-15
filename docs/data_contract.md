@@ -8,7 +8,12 @@ python scripts/download_guide.py
 python scripts/prepare_guide.py
 ```
 
-For an existing GUIDE download, pass `--raw-dir PATH` to the preparation script. The notebook uses `GUIDE_RAW_DIR` or defaults to `data/raw`. Run it from the repository root or `notebooks/` using the same Python environment. The build reads both incident CSVs in full, limits DuckDB to two threads and uses temporary Parquet partitions under `data/`. It deletes its working files after the run. Git ignores the generated tables and split manifests.
+For an existing GUIDE download, pass `--raw-dir PATH` to the preparation script. The notebook uses `GUIDE_RAW_DIR` or defaults to `data/raw`. Run it from the repository root or `notebooks/` using the same Python environment. The build reads both incident CSVs in full, limits DuckDB to two threads and uses temporary Parquet partitions under `data/`. It takes several minutes on a laptop and deletes its working files after the run. Git ignores the generated tables and split manifests.
+
+The build checks itself in two ways:
+
+- **Split check.** `check_splits()` runs before any file is written. It stops the build if an organisation sits on both sides of the holdout or of a fold, if a time-split incident has evidence on the wrong side of the cutoff, or if a workflow column reaches the incident table.
+- **Count check.** The last line prints `PASS` when every count of the run equals [the reference counts](preparation_audit.json) from our own run, and `FAIL` with the list of differing entries otherwise. Use `--update-reference` only when a change to the preparation is intended.
 
 ## Incident table
 
@@ -34,7 +39,25 @@ For an existing GUIDE download, pass `--raw-dir PATH` to the preparation script.
 
 Predictors come from evidence counts, detection and entity breadth, impact, duration and the two dominant categories. The missing token for a dominant value is `__missing__`. The feature allowlist excludes keys, identifiers used only for aggregation, absolute times, ATT&CK annotations and the grade. Post-analysis action fields, `Usage`, `QueueRank`, verdict fields and raw entity identifiers are outside the feature projection.
 
-The preparation table describes the full evidence snapshot supplied by GUIDE. `last_event_at` dates the last recorded evidence, and the time when the snapshot could actually be assembled is unverified. When `EvidenceRole` became available is also unverified. Treat results using `impacted_evidence_count` as retrospective until Part 4 verifies that timing or refits without the feature. A first-alert or live model must rebuild its features from evidence available at the chosen decision time. Analyst grade availability at a historical cutoff is unverified.
+### When each feature is known
+
+| Feature | Built from | Known when |
+| --- | --- | --- |
+| `dominant_detector`, `dominant_category` | `DetectorId` and `Category` of the alerts | When the alert fires. |
+| `evidence_count`, `alert_count`, `detector_count`, `entity_type_count` | Rows, alerts, detectors and entity types in the incident | They grow while alerts join the incident. The table holds the final value. |
+| `duration_seconds` | First and last evidence timestamp | At the last evidence. Zero for a single alert. |
+| `impacted_evidence_count` | `EvidenceRole = 'Impacted'` | Unverified. The release does not say when the role is set. |
+
+The preparation table describes the full evidence snapshot supplied by GUIDE. In 87.95% of graded incidents there is a single alert, so the snapshot is what the first alert shows (counted in the preparation notebook). The other 12.05% include alerts that arrived later, and first-alert performance on them is unverified. `last_event_at` dates the last recorded evidence, and the time when the snapshot could actually be assembled is unverified. When `EvidenceRole` became available is also unverified. Treat results using `impacted_evidence_count` as retrospective until Part 4 verifies that timing or refits without the feature. A first-alert or live model must rebuild its features from evidence available at the chosen decision time. Analyst grade availability at a historical cutoff is unverified.
+
+Never used as features: `ActionGrouped`, `ActionGranular`, `Usage`, `LastVerdict`, `SuspicionLevel`, expert `QueueRank`, the official train/test membership, `OrgId`, raw timestamps and raw entity identifiers. `LastVerdict` and `SuspicionLevel` shift the grade mix without giving it away (Part 2 notebook, section 5.1), but when they are written is unverified, so they stay out.
+
+### Labels
+
+- An incident keeps the single grade found on its evidence rows.
+- The 23,670 incidents with no grade on any row are dropped. The target is never imputed.
+- No incident in the release has two different grades, none sits in both official files, and none is graded on only some of its rows. The build stops if the first two ever happen and counts the third in the audit as `partially_graded_keys`.
+- The audit gives the grade counts of every organisation fold, of the holdout, of each side of the time split and of the official split.
 
 ## Split manifests
 
@@ -52,7 +75,7 @@ The official manifest reproduces the release split for comparison. Keep any offi
 
 ## Organisation and detector pairs
 
-`data/processed/org_detector.parquet` is keyed by `(OrgId BIGINT, DetectorId INTEGER)`. Each incident contributes once to every distinct detector in its `detector_ids` list.
+`data/processed/org_detector.parquet` is keyed by `(OrgId BIGINT, DetectorId INTEGER)`. Each incident contributes once to every distinct detector in its `detector_ids` list. The file covers every organisation, including the final holdout, and its rates are built from grades. Filter on `org_partition` and `validation_fold` before any use, and never read a rate that belongs to a validation or held-out organisation.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -66,7 +89,7 @@ The official manifest reproduces the release split for comparison. Keep any offi
 
 Part 4 uses the same organisation fold filters as the incident model. Filter the incident rows for each fit and evaluation cohort before calling `pair_evidence(incidents)` from `scripts/evaluation_data.py`. Its Ridge predictor allowlist is `mean_evidence_count`, `mean_alert_count`, `mean_detector_count`, `mean_entity_type_count` and `mean_duration_seconds`. The function averages the evidence fields within each pair. These predictors describe a fixed snapshot of the incident evidence available for the pair. The retrospective experiment estimates the same snapshot's false-positive share using grades acquired for evaluation. Predicting a future period requires an earlier evidence window and a later target window with verified availability.
 
-Keep organisation and detector IDs as keys. Keep `incident_count` for support and the grade counts for target construction and audit. Filter to pairs with at least five graded incidents for the supported-pair comparison. Compare Ridge to a constant equal to the mean false-alarm rate over eligible fit pairs. Report pair-level MAE and RMSE on the same evaluation pairs for both methods. Fit any imputation, transforms and scaling on fit pairs only.
+Keep organisation and detector IDs as keys. Keep `incident_count` for support and the grade counts for target construction and audit. Filter to pairs with at least five graded incidents for the supported-pair comparison. Compare Ridge to a constant equal to the mean false-alarm rate over eligible fit pairs. Report pair-level MAE, RMSE and R² on the same evaluation pairs for both methods. Fit any imputation, transforms and scaling on fit pairs only.
 
 ### Part 6 ranking inputs
 
@@ -102,7 +125,11 @@ model.fit(train[FEATURE_COLUMNS], train["IncidentGrade"])
 predictions = model.predict(validation[FEATURE_COLUMNS])
 ```
 
-The factory returns an unfitted `ColumnTransformer`. Its numeric branch imputes with training medians, applies `log1p`, then standardises with training means and variances. The detector encoder learns up to 64 buckets including its pooled rare category. Unknown detectors use the rare bucket when it exists. One-hot category encoding ignores unseen values. Keep the transformer inside the estimator pipeline passed to cross-validation. Part 5 can add a fold-fitted dimensionality reduction step after preprocessing.
+The factory returns an unfitted `ColumnTransformer`. Its numeric branch imputes with training medians, applies `log1p`, then standardises with training means and variances. The detector encoder learns up to 64 buckets including its pooled rare category. Unknown detectors use the rare bucket when it exists. One-hot category encoding ignores unseen values. Keep the transformer inside the estimator pipeline passed to cross-validation.
+
+**Class imbalance.** Use `class_weight="balanced"` on the model, or `undersample(training_rows)` from `scripts/preprocessing.py`, which cuts every grade down to the size of the rarest one. Apply either to training rows only. Validation and holdout rows keep their real grade mix.
+
+**PCA.** Add PCA after the preprocessor and fit it on training rows only. The diagnostics notebook shows the variance kept by each component on a training sample and the number of components that reaches 90%.
 
 ## Downstream evaluation
 
@@ -112,4 +139,4 @@ For Part 5's DBSCAN anomaly check, fit shared preprocessing and PCA on allowed t
 
 ## Build audit
 
-`data/processed/preparation_audit.json` records raw and graded counts, missing fields, duplicate evidence, split sizes, grade distributions and detector-pair support. The notebook rebuilds the files, reads the audit, and checks uniqueness, partition coverage, organisation isolation, evidence timestamps, excluded columns and pair counts against the outputs.
+`data/processed/preparation_audit.json` records raw and graded counts, missing fields, duplicate evidence, output row counts, split sizes, grade counts per split and detector-pair support. A copy from our own run is kept in Git as `docs/preparation_audit.json`, and every build is compared with it. The notebook rebuilds the files, reads the audit, and checks uniqueness, partition coverage, organisation isolation, evidence timestamps, excluded columns and pair counts against the outputs.
