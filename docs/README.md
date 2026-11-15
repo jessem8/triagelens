@@ -61,12 +61,12 @@ It writes the text into the HTML itself, so the pages read without JavaScript an
 | `##` heading in the doc (pattern) | Section id | Brief | Journey | Poster |
 |---|---|---|---|---|
 | Context (`^context\|contexte`) | `#context` | full text | step 2 link | - |
-| The business problem (`business problem\|problématique`) | `#problem` | full text; its first sentence is "the problem in one sentence" | hero | header |
+| The business problem (`business problem\|probl\u00e9matique`) | `#problem` | full text; its first sentence is "the problem in one sentence" | hero | header |
 | Objectives | `#objectives` | full text | steps 3-5 quote items 1-3 | numbered list |
 | Problem types | `#problem-types` | three cards, then the doc table | step 3 link | three cards |
 | Questions the model answers | `#questions` | full text | step 4 link | grouped lists |
 | Success criteria | `#success` | chart and table | step 5 quote | chart, then the table's first three columns |
-| Error-cost table (`error\|coût`) | `#error-costs` | the table becomes the clickable matrix, followed by the explorer | step 5 link | static matrix |
+| Error-cost table (`error\|co\u00fbt`) | `#error-costs` | the table becomes the clickable matrix, followed by the explorer | step 5 link | static matrix |
 | TriageLens flow (`flow\|flux\|pipeline`) | `#flow` | diagram and list of journey steps | the whole page | diagram |
 | Data source | `#data` | full text | step 1 quotes | - |
 | Ethics | `#ethics` | full text | step 6 quote | - |
@@ -126,4 +126,4 @@ Scripts in `/workspace/part1/stage-qa/` (outside the site folder):
 
 </details>
 
-[Back to top](#triagelens-part-1-site)
+[Back to top](#triagelens--part-1-site)

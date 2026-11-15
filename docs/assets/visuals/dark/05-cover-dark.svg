@@ -38,7 +38,7 @@
 <rect x="1124" y="489" width="310" height="10" rx="5" fill="#6f6f6f" fill-opacity="0.5"/>
 <text x="1806" y="500" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#c6c6c6" text-anchor="end">BP</text></g>
 <line x1="1020" y1="538" x2="1824" y2="538" stroke="#08bdba" stroke-width="1.5" stroke-dasharray="10 8"/>
-<text x="1824" y="526" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#3ddbd9" text-anchor="end" letter-spacing="2">GATE - TP RATE <= 1%</text>
+<text x="1824" y="526" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#3ddbd9" text-anchor="end" letter-spacing="2">GATE - TP RATE &lt;= 1%</text>
 <g opacity="0.55"><rect x="1060" y="562" width="764" height="40" rx="8" fill="#262626" stroke="#42be65" stroke-width="1.5"/>
 <text x="1078" y="588" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#c6c6c6" text-anchor="start">08</text>
 <rect x="1124" y="577" width="226" height="10" rx="5" fill="#42be65" fill-opacity="0.5"/>

@@ -26,7 +26,7 @@
 <rect x="1524" y="345" width="300" height="150" rx="12" fill="#262626" stroke="#08bdba" stroke-width="1.5"/>
 <text x="1550" y="387" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="500" fill="#3ddbd9" text-anchor="start" letter-spacing="1">05</text>
 <text x="1550" y="429" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="600" fill="#f4f4f4" text-anchor="start">Auto-close gate</text>
-<text x="1550" y="465" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#c6c6c6" text-anchor="start">TP rate <= 1% of auto-closed</text>
+<text x="1550" y="465" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="400" fill="#c6c6c6" text-anchor="start">TP rate &lt;= 1% of auto-closed</text>
 <path d="M402 420.0 H447" fill="none" stroke="#c6c6c6" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
 <path d="M759 420.0 H804" fill="none" stroke="#c6c6c6" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
 <path d="M1116 420.0 H1161" fill="none" stroke="#c6c6c6" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
@@ -36,7 +36,7 @@
 <path d="M1674.0 501 V684" fill="none" stroke="#42be65" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-safe)"/>
 <path d="M1674.0 590 H1060.0 V684" fill="none" stroke="#f1c21b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-analyst)"/>
 <circle cx="1674.0" cy="590" r="4" fill="#c6c6c6"/>
-<text x="1688.0" y="656" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#42be65" text-anchor="start">TP rate <= 1%</text>
+<text x="1688.0" y="656" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#42be65" text-anchor="start">TP rate &lt;= 1%</text>
 <text x="1074.0" y="656" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#f1c21b" text-anchor="start">everything else</text>
 <rect x="1524" y="690" width="300" height="150" rx="12" fill="#262626" stroke="#42be65" stroke-width="1.5"/>
 <text x="1550" y="732" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="500" fill="#42be65" text-anchor="start" letter-spacing="1">PROPOSAL</text>

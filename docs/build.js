@@ -40,12 +40,12 @@ const S = Object.fromEntries(sections.map((s) => [s.id, s]));
 for (const need of ['context', 'problem', 'objectives', 'problem-types', 'questions', 'success', 'error-costs', 'flow']) if (!S[need]) warnings.push(`Missing section for #${need}.`);
 
 // ---------- word-for-word guard ----------
-const norm = (s) => plain(s).replace(/[""]/g, '"').replace(/['']/g, "'");
+const norm = (s) => plain(s).replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'");
 const docPlain = norm(all.map((b) => b.text || (b.items || []).join(' ') || (b.rows ? [b.head, ...b.rows].flat().join(' | ') : '') || b.alt || '').join(' '));
 const quoted = [];
 // Table cells, kept separately: a cell is a fragment and needs no closing punctuation.
 const docCells = new Set(all.filter((b) => b.type === 'table').flatMap((b) => [...b.head, ...b.rows.flat()]).map(norm));
-const ENDS = /[.?!:][""')]*$/;
+const ENDS = /[.?!:]["'\u201d\u2019)]*$/;
 // q(text): a sentence quoted from the doc. It must appear word for word and end in . ? ! or :
 // q(text, 'cell'): an exact table cell. It must equal a cell of a doc table.
 function q(s, kind) {
@@ -65,7 +65,7 @@ q('Auto-close only at a threshold fixed on validation data where at most 1% of a
 sentenceUi(ui.journey.intro, 'journey.intro'); sentenceUi(ui.journey.outro, 'journey.outro');
 
 // First n sentences of a paragraph, word for word (a sentence ends at . ? ! followed by a space and a capital, or the end).
-const sentences = (s, n) => { const p = plain(s); const parts = p.match(/[^.?!]+(?:[.?!]+[""')]*)(?=\s+[A-Z0-9""(]|\s*$)|[^.?!]+$/g) || [p]; return parts.slice(0, n).join('').trim(); };
+const sentences = (s, n) => { const p = plain(s); const parts = p.match(/[^.?!]+(?:[.?!]+["'\u201d\u2019)]*)(?=\s+[A-Z0-9"'\u201c(]|\s*$)|[^.?!]+$/g) || [p]; return parts.slice(0, n).join('').trim(); };
 const problemLead = S.problem ? sentences(S.problem.blocks.find((b) => b.type === 'p').text, 2) : '';
 const introLead = introBlocks.length ? sentences(introBlocks[0].text, 1) : '';
 if (problemLead) q(problemLead);
@@ -227,7 +227,17 @@ const posterBody = `<main id="main" class="poster" tabindex="-1">
 </main>`;
 
 // ---------- write ----------
-const w = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
+const w = (file, content) => {
+  let ascii;
+  if (file.endsWith('.html')) {
+    ascii = content.replace(/[^\x00-\x7f]/gu, (character) => `&#${character.codePointAt(0)};`);
+  } else {
+    ascii = content.replace(/[^\x00-\x7f]/g, (character) => {
+      return `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`;
+    });
+  }
+  fs.writeFileSync(path.join(ROOT, file), ascii, 'utf8');
+};
 w('index.html', page({ id: 'brief', title: `${ui.site.name} - ${docTitle}`, desc: problemLead, body: indexBody, js: ['assets/app.js', 'assets/explorer.js'] }));
 w('journey.html', page({ id: 'journey', title: `${ui.journey.title} - ${ui.site.name}`, desc: problemLead, body: journeyBody, js: ['assets/app.js', 'assets/journey.js'] }));
 w('poster.html', page({ id: 'poster', title: `${ui.site.name} - Poster`, desc: problemLead, body: posterBody, css: ['assets/poster.css'], js: ['assets/app.js'] }));

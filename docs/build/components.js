@@ -185,7 +185,7 @@ function summaryHtml(st, E) {
   return `<p class="ex-line"><span class="mono-label">Threshold</span> <strong class="mono">${st.t.toFixed(2)}</strong></p>
 <p class="ex-line"><span class="ex-num mono">${st.closed}</span> proposed for auto-close, of which <span class="ex-num mono">${st.tpC}</span> TP <span class="mono">(${pct}%)</span></p>
 <p class="ex-line"><span class="ex-num mono">${st.queue}</span> sent to the analyst's queue, of which <span class="ex-num mono">${st.tpQ}</span> TP</p>
-<p class="ex-verdict ${st.pass ? 'pass' : 'fail'}"><span aria-hidden="true">${st.pass ? '✓' : '✕'}</span> ${st.pass ? 'Meets' : 'Breaks'} the rule: TP share ${pct}% ${st.pass ? '<=' : '>'} ${(E.limit * 100).toFixed(0)}%</p>`;
+<p class="ex-verdict ${st.pass ? 'pass' : 'fail'}"><span aria-hidden="true">${st.pass ? '\u2713' : '\u2715'}</span> ${st.pass ? 'Meets' : 'Breaks'} the rule: TP share ${pct}% ${st.pass ? '&lt;=' : '>'} ${(E.limit * 100).toFixed(0)}%</p>`;
 }
 function dotPlot(set, E, t) {
   const W = 660, H = 250, l = 20, r = 20, base = 196, pitch = 12, bins = 50, pw = W - l - r;
@@ -207,7 +207,7 @@ function dotPlot(set, E, t) {
   return `<svg class="ex-plot" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ex-plot-t"><title id="ex-plot-t">Example incidents by score. Triangles are TP, filled circles BP, hollow circles FP. Incidents at or above the threshold are proposed for auto-close.</title>
 <rect class="ex-zone" x="${x(t)}" y="26" width="${x(1) - x(t)}" height="${base - 26}" data-x0="${l}" data-pw="${pw}"/>
 <text class="ex-zonelab" x="${x(1) - 6}" y="16" text-anchor="end">Proposed for auto-close -></text>
-<text class="ex-qlab" x="${l + 4}" y="16"><- Analyst's queue</text>
+<text class="ex-qlab" x="${l + 4}" y="16">&lt;- Analyst's queue</text>
 <line class="ex-base" x1="${l}" x2="${W - r}" y1="${base}" y2="${base}"/>${ticks}
 <text class="ex-axis" x="${W / 2}" y="${H - 4}" text-anchor="middle">Example score: how safe the model thinks closing is</text>
 ${dots}
@@ -219,7 +219,7 @@ function explorerHtml(ui, ctx) {
   return {
     data: { set: set.map((d) => [d.g, d.s]), cfg: { min: E.min, max: E.max, step: E.step, def: E.default, limit: E.limit }, lowest: lp },
     html: `<section class="explorer card" id="explorer" aria-labelledby="explorer-h">
-  <div class="ex-badge" role="note"><span aria-hidden="true">◆</span> ${esc(ui.site.exampleBadge)}</div>
+  <div class="ex-badge" role="note"><span aria-hidden="true">\u25c6</span> ${esc(ui.site.exampleBadge)}</div>
   <h3 id="explorer-h">${esc(E.title)}</h3>
   <p>${esc(E.intro)}</p>
   <div class="ex-control js-show">
@@ -229,7 +229,7 @@ function explorerHtml(ui, ctx) {
   <p class="muted js-hide">${esc(E.noJs)}</p>
   <div class="ex-grid">
     <div class="ex-fig">${dotPlot(set, E, E.default)}
-      <ul class="legend" role="list"><li><span class="lg lg-TP" aria-hidden="true">▲</span> TP (true positive)</li><li><span class="lg lg-BP" aria-hidden="true">●</span> BP (benign positive)</li><li><span class="lg lg-FP" aria-hidden="true">○</span> FP (false positive)</li><li><span class="lg lg-zone" aria-hidden="true"></span> proposed for auto-close</li></ul>
+      <ul class="legend" role="list"><li><span class="lg lg-TP" aria-hidden="true">\u25b2</span> TP (true positive)</li><li><span class="lg lg-BP" aria-hidden="true">\u25cf</span> BP (benign positive)</li><li><span class="lg lg-FP" aria-hidden="true">\u25cb</span> FP (false positive)</li><li><span class="lg lg-zone" aria-hidden="true"></span> proposed for auto-close</li></ul>
     </div>
     <div id="ex-out" class="ex-out" aria-live="polite" aria-atomic="true">${summaryHtml(st, E)}</div>
   </div>
@@ -245,7 +245,7 @@ function exampleCard(step) {
   if (e.kind === 'incident') body = `<div class="ex-incident"><div class="stack" aria-hidden="true"><span></span><span></span><span></span><span></span></div><span class="arrow" aria-hidden="true">-></span><div class="one"><span class="mono-label">${esc(e.label)}</span><strong>OrgId - IncidentId</strong><span class="muted">${esc(e.detail)}</span></div></div>`;
   if (e.kind === 'grade') body = `<dl class="ex-bars">${e.bars.map(([g, v]) => `<div class="${g === e.verdict ? 'top' : ''}"><dt class="mono">${g}</dt><dd><span class="bar g-${g}" style="--v:${v}"></span></dd></div>`).join('')}</dl><p class="ex-verdict-line"><span class="mono-label">Grade</span> <strong>${esc(e.verdict)}</strong> <span class="muted">with a confidence</span></p>`;
   if (e.kind === 'queue') body = `<ol class="ex-queue">${e.rows.map(([n, g, me]) => `<li class="${me ? 'me' : ''}"><span class="mono">${n}</span><span class="bar"></span><span class="mono">${g}</span>${me ? `<span class="mono-label me-lab">${esc(me)}</span>` : ''}</li>`).join('')}</ol>`;
-  if (e.kind === 'gate') body = `<div class="ex-gate"><div class="lane pass"><span aria-hidden="true">✓</span> ${esc(e.pass)}</div><div class="lane fail"><span aria-hidden="true">-></span> ${esc(e.fail)}</div></div>`;
+  if (e.kind === 'gate') body = `<div class="ex-gate"><div class="lane pass"><span aria-hidden="true">\u2713</span> ${esc(e.pass)}</div><div class="lane fail"><span aria-hidden="true">-></span> ${esc(e.fail)}</div></div>`;
   if (e.kind === 'analyst') body = `<div class="ex-analyst"><span class="who mono-label">Analyst</span><div class="acts">${e.actions.map((a) => `<span class="act">${esc(a)}</span>`).join('')}</div></div>`;
   return `<div class="ex-card"><p class="ex-card-h"><span class="mono-label">Example</span> ${esc(e.caption)}</p>${body}</div>`;
 }

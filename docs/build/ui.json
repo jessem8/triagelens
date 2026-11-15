@@ -33,7 +33,7 @@
     },
     {
       "id": "problem",
-      "match": "(business problem|^problem$|probl[eé]matique)",
+      "match": "(business problem|^problem$|probl[e\u00e9]matique)",
       "eyebrow": "02 - Problem",
       "icon": "warning--alt"
     },
@@ -57,13 +57,13 @@
     },
     {
       "id": "success",
-      "match": "(success|crit[eè]res)",
+      "match": "(success|crit[e\u00e8]res)",
       "eyebrow": "06 - Success criteria",
       "icon": "chart--column-target"
     },
     {
       "id": "error-costs",
-      "match": "(error|co[uû]t)",
+      "match": "(error|co[u\u00fb]t)",
       "eyebrow": "07 - Error costs",
       "icon": "scales--tipped"
     },
@@ -75,13 +75,13 @@
     },
     {
       "id": "data",
-      "match": "(data source|donn[eé]es)",
+      "match": "(data source|donn[e\u00e9]es)",
       "eyebrow": "09 - Data source",
       "icon": "data-table"
     },
     {
       "id": "ethics",
-      "match": "(ethic|[eé]thique)",
+      "match": "(ethic|[e\u00e9]thique)",
       "eyebrow": "10 - Ethics",
       "icon": "policy"
     },
@@ -307,7 +307,7 @@
       },
       "Correct": {
         "cls": "desired",
-        "icon": "✓"
+        "icon": "\u2713"
       }
     },
     "why": {
