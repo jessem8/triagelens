@@ -108,6 +108,8 @@ Parts 4 to 8 have not started, so there is no trained model yet. The numbers bel
 | Holdout incidents whose detector was never seen in development | 54,656 of 188,378 | Part 2, section 9 |
 | Detector rarity, Precision@10 on the 111 held-out expert queues | 0.3189 (picking at random: 0.0688) | Part 2, section 9 |
 | Logistic regression probe, mean macro-F1 over the 5 development folds | 0.5037 with the detector feature (0.4656 to 0.6152 per fold), 0.4098 without it | Part 3 diagnostics |
+| Same probe, all out-of-fold predictions pooled | 0.5295 (95% interval 0.4450 to 0.5982 when resampling organisations) | Part 3 diagnostics |
+| Principal components needed for 90% of the variance | 10 of 89 prepared columns, on a training sample | Part 3 diagnostics |
 | Mean-rate baseline for the Ridge target, development fold 0 | MAE 0.3739, RMSE 0.4168, R² -0.0003 | Part 3 diagnostics |
 | Auto-close threshold meeting the 1% rule with the probe | None | Part 3 diagnostics |
 
