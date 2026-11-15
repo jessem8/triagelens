@@ -16,21 +16,22 @@ CATEGORICAL_FEATURES = ["dominant_detector", "dominant_category"]
 FEATURE_COLUMNS = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
 
-def make_preprocessor():
+def make_preprocessor(*, max_detector_categories=64):
     """Return a fresh transformer to put inside each model pipeline."""
     numeric = Pipeline([
         ("impute", SimpleImputer(strategy="median", keep_empty_features=True)),
         ("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),
         ("scale", StandardScaler()),
     ])
-    detector = OneHotEncoder(handle_unknown="infrequent_if_exist", max_categories=64)
-    category = OneHotEncoder(handle_unknown="ignore")
+    transformers = [("numeric", numeric, NUMERIC_FEATURES)]
+    if max_detector_categories is not None:
+        detector = OneHotEncoder(
+            handle_unknown="infrequent_if_exist", max_categories=max_detector_categories
+        )
+        transformers.append(("detector", detector, ["dominant_detector"]))
+    transformers.append(("category", OneHotEncoder(handle_unknown="ignore"), ["dominant_category"]))
     return ColumnTransformer(
-        [
-            ("numeric", numeric, NUMERIC_FEATURES),
-            ("detector", detector, ["dominant_detector"]),
-            ("category", category, ["dominant_category"]),
-        ],
+        transformers,
         remainder="drop",
         sparse_threshold=1.0,
     )
