@@ -101,10 +101,10 @@ Each part can swap its tools without breaking the others, as long as its handoff
 | 7 | Deployment and demo | hosted Streamlit app, model card, monitoring plan, user guide | API with a fixed input/output format |
 | 8 | Report and defence | CRISP-DM report and slides, opening on the known-versus-unseen table, with commented errors | final report and deck |
 
-## 8. Must-have vs nice-to-have
+## 8. Scope
 
-- **Must-have:** the six required algorithms, the unseen-organisation and time-based tests, the content-based ranker plus one collaborative model, the deployed demo and the report.
-- **Cut first, in this order:** the Tinker experiment, the hybrid recommender, RBF SVM.
+- **The goal is to finish everything in this file:** the six required algorithms, the unseen-organisation and time-based tests, the three recommenders (content-based, collaborative and hybrid), the RBF SVM, the Tinker experiment, the deployed demo and the report.
+- **Only if time runs out, cut in this order:** the Tinker experiment, the hybrid recommender, RBF SVM.
 
 ## 9. Top 3 risks
 
