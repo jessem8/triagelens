@@ -84,15 +84,20 @@ def ranking_data(con, raw_dir, output_root=ROOT):
 
 def pair_evidence(incidents):
     """Aggregate a caller-selected set of graded incidents for Ridge or pair rates."""
-    return incidents.query("allowed_incidents", """
-        SELECT OrgId, DetectorId, count(*) AS incident_count,
-               count(*) FILTER (WHERE IncidentGrade = 'FalsePositive') AS false_positive_count,
-               false_positive_count::DOUBLE / incident_count AS false_alarm_rate,
-               avg(evidence_count) AS mean_evidence_count,
-               avg(alert_count) AS mean_alert_count,
-               avg(detector_count) AS mean_detector_count,
-               avg(entity_type_count) AS mean_entity_type_count,
-               avg(duration_seconds) AS mean_duration_seconds
-        FROM allowed_incidents, unnest(detector_ids) AS detectors(DetectorId)
-        GROUP BY OrgId, DetectorId
+    memberships = incidents.project("""
+        OrgId, unnest(detector_ids) AS DetectorId, IncidentGrade,
+        evidence_count, alert_count, detector_count, entity_type_count, duration_seconds
     """)
+    return memberships.aggregate(
+        """
+        OrgId, DetectorId, count(*) AS incident_count,
+        count(*) FILTER (WHERE IncidentGrade = 'FalsePositive') AS false_positive_count,
+        false_positive_count::DOUBLE / incident_count AS false_alarm_rate,
+        avg(evidence_count) AS mean_evidence_count,
+        avg(alert_count) AS mean_alert_count,
+        avg(detector_count) AS mean_detector_count,
+        avg(entity_type_count) AS mean_entity_type_count,
+        avg(duration_seconds) AS mean_duration_seconds
+        """,
+        "OrgId, DetectorId",
+    )
