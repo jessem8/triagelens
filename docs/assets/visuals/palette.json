@@ -1,0 +1,623 @@
+{
+  "$description": "TriageLens palette 'Carbon Ops' (DTCG), built on IBM Carbon colours. Light (Carbon White) is the default and the print/poster theme; dark (Carbon Gray 100) is the alternate web theme.",
+  "color": {
+    "primitive": {
+      "white": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "gray-10": {
+        "$type": "color",
+        "$value": "#f4f4f4"
+      },
+      "gray-20": {
+        "$type": "color",
+        "$value": "#e0e0e0"
+      },
+      "gray-30": {
+        "$type": "color",
+        "$value": "#c6c6c6"
+      },
+      "gray-40": {
+        "$type": "color",
+        "$value": "#a8a8a8"
+      },
+      "gray-50": {
+        "$type": "color",
+        "$value": "#8d8d8d"
+      },
+      "gray-60": {
+        "$type": "color",
+        "$value": "#6f6f6f"
+      },
+      "gray-70": {
+        "$type": "color",
+        "$value": "#525252"
+      },
+      "gray-80": {
+        "$type": "color",
+        "$value": "#393939"
+      },
+      "gray-90": {
+        "$type": "color",
+        "$value": "#262626"
+      },
+      "gray-100": {
+        "$type": "color",
+        "$value": "#161616"
+      },
+      "teal-10": {
+        "$type": "color",
+        "$value": "#d9fbfb"
+      },
+      "teal-30": {
+        "$type": "color",
+        "$value": "#3ddbd9"
+      },
+      "teal-40": {
+        "$type": "color",
+        "$value": "#08bdba"
+      },
+      "teal-60": {
+        "$type": "color",
+        "$value": "#007d79"
+      },
+      "teal-70": {
+        "$type": "color",
+        "$value": "#005d5d"
+      },
+      "yellow-10": {
+        "$type": "color",
+        "$value": "#fcf4d6"
+      },
+      "yellow-30": {
+        "$type": "color",
+        "$value": "#f1c21b"
+      },
+      "yellow-50": {
+        "$type": "color",
+        "$value": "#b28600"
+      },
+      "yellow-70": {
+        "$type": "color",
+        "$value": "#684e00"
+      },
+      "orange-10": {
+        "$type": "color",
+        "$value": "#fff2e8"
+      },
+      "orange-30": {
+        "$type": "color",
+        "$value": "#ffb784"
+      },
+      "orange-40": {
+        "$type": "color",
+        "$value": "#ff832b"
+      },
+      "orange-70": {
+        "$type": "color",
+        "$value": "#8a3800"
+      },
+      "red-10": {
+        "$type": "color",
+        "$value": "#fff1f1"
+      },
+      "red-40": {
+        "$type": "color",
+        "$value": "#ff8389"
+      },
+      "red-50": {
+        "$type": "color",
+        "$value": "#fa4d56"
+      },
+      "red-60": {
+        "$type": "color",
+        "$value": "#da1e28"
+      },
+      "red-70": {
+        "$type": "color",
+        "$value": "#a2191f"
+      },
+      "green-10": {
+        "$type": "color",
+        "$value": "#defbe6"
+      },
+      "green-30": {
+        "$type": "color",
+        "$value": "#6fdc8c"
+      },
+      "green-40": {
+        "$type": "color",
+        "$value": "#42be65"
+      },
+      "green-60": {
+        "$type": "color",
+        "$value": "#198038"
+      },
+      "green-70": {
+        "$type": "color",
+        "$value": "#0e6027"
+      }
+    },
+    "semantic": {
+      "light": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.primitive.white}",
+          "$description": "Page background"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-10}",
+          "$description": "Cards, nodes, panels (Carbon layer-01)"
+        },
+        "surface-2": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-20}",
+          "$description": "Chips, table heads, raised"
+        },
+        "hairline": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-20}",
+          "$description": "Borders, gridlines, dividers"
+        },
+        "hairline-strong": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-30}",
+          "$description": "Axis lines, strong borders"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Primary text"
+        },
+        "text-muted": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-70}",
+          "$description": "Secondary text, eyebrows, axis labels"
+        },
+        "low": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-50}",
+          "$description": "Low cost: fills and strokes only, never text"
+        },
+        "tool": {
+          "$type": "color",
+          "$value": "{color.primitive.teal-60}",
+          "$description": "TriageLens / the tool: strokes, fills"
+        },
+        "tool-text": {
+          "$type": "color",
+          "$value": "{color.primitive.teal-70}",
+          "$description": "Tool colour as text"
+        },
+        "analyst": {
+          "$type": "color",
+          "$value": "{color.primitive.yellow-30}",
+          "$description": "Analyst / human: fills only"
+        },
+        "analyst-ink": {
+          "$type": "color",
+          "$value": "{color.primitive.yellow-70}",
+          "$description": "Analyst lines and borders (pictograms, outlines)"
+        },
+        "analyst-text": {
+          "$type": "color",
+          "$value": "{color.primitive.yellow-70}",
+          "$description": "Analyst colour as text"
+        },
+        "critical": {
+          "$type": "color",
+          "$value": "{color.primitive.red-60}",
+          "$description": "Critical / High: missed or buried attack"
+        },
+        "critical-text": {
+          "$type": "color",
+          "$value": "{color.primitive.red-70}",
+          "$description": "Critical as text"
+        },
+        "correct": {
+          "$type": "color",
+          "$value": "{color.primitive.green-60}",
+          "$description": "Correct / safe auto-close proposal only"
+        },
+        "correct-text": {
+          "$type": "color",
+          "$value": "{color.primitive.green-70}",
+          "$description": "Correct as text"
+        },
+        "medium": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-40}",
+          "$description": "Medium severity: fills and strokes only"
+        },
+        "medium-text": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-70}",
+          "$description": "Medium as text"
+        },
+        "grade-tp": {
+          "$type": "color",
+          "$value": "{color.primitive.red-60}",
+          "$description": "TP chip fill"
+        },
+        "grade-bp": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-40}",
+          "$description": "BP chip fill"
+        },
+        "grade-fp": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-70}",
+          "$description": "FP chip fill"
+        },
+        "grade-tp-text": {
+          "$type": "color",
+          "$value": "{color.primitive.red-60}",
+          "$description": "TP as text"
+        },
+        "grade-bp-text": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-70}",
+          "$description": "BP as text"
+        },
+        "grade-fp-text": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-70}",
+          "$description": "FP as text"
+        },
+        "on-tp": {
+          "$type": "color",
+          "$value": "{color.primitive.white}",
+          "$description": "Label on TP chip"
+        },
+        "on-bp": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Label on BP chip"
+        },
+        "on-fp": {
+          "$type": "color",
+          "$value": "{color.primitive.white}",
+          "$description": "Label on FP chip"
+        },
+        "on-tool": {
+          "$type": "color",
+          "$value": "{color.primitive.white}",
+          "$description": "Label on tool button"
+        },
+        "rich-black": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Large dark fills on the poster (print as C60 M40 Y40 K100)"
+        }
+      },
+      "dark": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Page background"
+        },
+        "surface": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-90}",
+          "$description": "Cards, nodes, panels (Carbon layer-01)"
+        },
+        "surface-2": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-80}",
+          "$description": "Chips, table heads, raised"
+        },
+        "hairline": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-80}",
+          "$description": "Borders, gridlines, dividers"
+        },
+        "hairline-strong": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-70}",
+          "$description": "Axis lines, strong borders"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-10}",
+          "$description": "Primary text"
+        },
+        "text-muted": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-30}",
+          "$description": "Secondary text, eyebrows, axis labels"
+        },
+        "low": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-60}",
+          "$description": "Low cost: fills and strokes only, never text"
+        },
+        "tool": {
+          "$type": "color",
+          "$value": "{color.primitive.teal-40}",
+          "$description": "TriageLens / the tool: strokes, fills"
+        },
+        "tool-text": {
+          "$type": "color",
+          "$value": "{color.primitive.teal-30}",
+          "$description": "Tool colour as text"
+        },
+        "analyst": {
+          "$type": "color",
+          "$value": "{color.primitive.yellow-30}",
+          "$description": "Analyst / human: fills only"
+        },
+        "analyst-ink": {
+          "$type": "color",
+          "$value": "{color.primitive.yellow-30}",
+          "$description": "Analyst lines and borders (pictograms, outlines)"
+        },
+        "analyst-text": {
+          "$type": "color",
+          "$value": "{color.primitive.yellow-30}",
+          "$description": "Analyst colour as text"
+        },
+        "critical": {
+          "$type": "color",
+          "$value": "{color.primitive.red-50}",
+          "$description": "Critical / High: missed or buried attack"
+        },
+        "critical-text": {
+          "$type": "color",
+          "$value": "{color.primitive.red-40}",
+          "$description": "Critical as text"
+        },
+        "correct": {
+          "$type": "color",
+          "$value": "{color.primitive.green-40}",
+          "$description": "Correct / safe auto-close proposal only"
+        },
+        "correct-text": {
+          "$type": "color",
+          "$value": "{color.primitive.green-40}",
+          "$description": "Correct as text"
+        },
+        "medium": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-40}",
+          "$description": "Medium severity: fills and strokes only"
+        },
+        "medium-text": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-30}",
+          "$description": "Medium as text"
+        },
+        "grade-tp": {
+          "$type": "color",
+          "$value": "{color.primitive.red-50}",
+          "$description": "TP chip fill"
+        },
+        "grade-bp": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-40}",
+          "$description": "BP chip fill"
+        },
+        "grade-fp": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-30}",
+          "$description": "FP chip fill"
+        },
+        "grade-tp-text": {
+          "$type": "color",
+          "$value": "{color.primitive.red-40}",
+          "$description": "TP as text"
+        },
+        "grade-bp-text": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-30}",
+          "$description": "BP as text"
+        },
+        "grade-fp-text": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-30}",
+          "$description": "FP as text"
+        },
+        "on-tp": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Label on TP chip"
+        },
+        "on-bp": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Label on BP chip"
+        },
+        "on-fp": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Label on FP chip"
+        },
+        "on-tool": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Label on tool button"
+        },
+        "rich-black": {
+          "$type": "color",
+          "$value": "{color.primitive.gray-100}",
+          "$description": "Large dark fills on the poster (print as C60 M40 Y40 K100)"
+        }
+      }
+    },
+    "tint": {
+      "critical": {
+        "$type": "color",
+        "$value": "{color.primitive.red-10} (light); 16% {color.semantic.critical} over surface (dark)"
+      },
+      "correct": {
+        "$type": "color",
+        "$value": "{color.primitive.green-10} (light); 14% {color.semantic.correct} over surface (dark)"
+      },
+      "medium": {
+        "$type": "color",
+        "$value": "{color.primitive.orange-10} (light); 14% {color.semantic.medium} over surface (dark)"
+      },
+      "tool": {
+        "$type": "color",
+        "$value": "{color.primitive.teal-10} (light); 14% {color.semantic.tool} over surface (dark)"
+      },
+      "analyst": {
+        "$type": "color",
+        "$value": "{color.primitive.yellow-10} (light); 14% {color.semantic.analyst} over surface (dark)"
+      },
+      "low": {
+        "$type": "color",
+        "$value": "{color.primitive.gray-10} (light); 18% {color.semantic.low} over surface (dark)"
+      }
+    },
+    "component": {
+      "severity-critical": {
+        "border": "{critical}",
+        "fill": "{critical-tint}",
+        "label": "{critical-text}"
+      },
+      "severity-high": {
+        "border": "{critical} dashed",
+        "fill": "{bg}",
+        "label": "{critical-text}"
+      },
+      "severity-medium": {
+        "border": "{medium}",
+        "fill": "{medium-tint}",
+        "label": "{medium-text}"
+      },
+      "severity-low": {
+        "border": "{low}",
+        "fill": "{low-tint}",
+        "label": "{text-muted}"
+      },
+      "severity-correct": {
+        "border": "{correct}",
+        "fill": "{correct-tint}",
+        "label": "{correct-text}"
+      },
+      "node-tool": {
+        "border": "{tool}",
+        "label": "{tool-text}"
+      },
+      "node-analyst": {
+        "border": "{analyst}",
+        "fill": "{analyst-tint}",
+        "label": "{analyst-text}"
+      },
+      "button-primary": {
+        "fill": "{tool}",
+        "label": "{on-tool}"
+      },
+      "grade-chip-tp": {
+        "fill": "{grade-tp}",
+        "label": "{on-tp}"
+      },
+      "grade-chip-bp": {
+        "fill": "{grade-bp}",
+        "label": "{on-bp}"
+      },
+      "grade-chip-fp": {
+        "fill": "{grade-fp}",
+        "label": "{on-fp}"
+      }
+    }
+  },
+  "font": {
+    "sans": {
+      "$type": "fontFamily",
+      "$value": [
+        "IBM Plex Sans",
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": [
+        "IBM Plex Mono",
+        "ui-monospace",
+        "monospace"
+      ]
+    }
+  },
+  "resolved": {
+    "light": {
+      "bg": "#ffffff",
+      "surface": "#f4f4f4",
+      "surface-2": "#e0e0e0",
+      "hairline": "#e0e0e0",
+      "hairline-strong": "#c6c6c6",
+      "text": "#161616",
+      "text-muted": "#525252",
+      "low": "#8d8d8d",
+      "tool": "#007d79",
+      "tool-text": "#005d5d",
+      "analyst": "#f1c21b",
+      "analyst-ink": "#684e00",
+      "analyst-text": "#684e00",
+      "critical": "#da1e28",
+      "critical-text": "#a2191f",
+      "correct": "#198038",
+      "correct-text": "#0e6027",
+      "medium": "#ff832b",
+      "medium-text": "#8a3800",
+      "grade-tp": "#da1e28",
+      "grade-bp": "#ff832b",
+      "grade-fp": "#525252",
+      "grade-tp-text": "#da1e28",
+      "grade-bp-text": "#8a3800",
+      "grade-fp-text": "#525252",
+      "on-tp": "#ffffff",
+      "on-bp": "#161616",
+      "on-fp": "#ffffff",
+      "on-tool": "#ffffff",
+      "rich-black": "#161616",
+      "critical-tint": "#fff1f1",
+      "correct-tint": "#defbe6",
+      "medium-tint": "#fff2e8",
+      "tool-tint": "#d9fbfb",
+      "analyst-tint": "#fcf4d6",
+      "low-tint": "#f4f4f4"
+    },
+    "dark": {
+      "bg": "#161616",
+      "surface": "#262626",
+      "surface-2": "#393939",
+      "hairline": "#393939",
+      "hairline-strong": "#525252",
+      "text": "#f4f4f4",
+      "text-muted": "#c6c6c6",
+      "low": "#6f6f6f",
+      "tool": "#08bdba",
+      "tool-text": "#3ddbd9",
+      "analyst": "#f1c21b",
+      "analyst-ink": "#f1c21b",
+      "analyst-text": "#f1c21b",
+      "critical": "#fa4d56",
+      "critical-text": "#ff8389",
+      "correct": "#42be65",
+      "correct-text": "#42be65",
+      "medium": "#ff832b",
+      "medium-text": "#ffb784",
+      "grade-tp": "#fa4d56",
+      "grade-bp": "#ff832b",
+      "grade-fp": "#c6c6c6",
+      "grade-tp-text": "#ff8389",
+      "grade-bp-text": "#ffb784",
+      "grade-fp-text": "#c6c6c6",
+      "on-tp": "#161616",
+      "on-bp": "#161616",
+      "on-fp": "#161616",
+      "on-tool": "#161616",
+      "rich-black": "#161616",
+      "critical-tint": "#482C2E",
+      "correct-tint": "#2A3B2F",
+      "medium-tint": "#443327",
+      "tool-tint": "#223B3B",
+      "analyst-tint": "#423C24",
+      "low-tint": "#333333"
+    }
+  }
+}

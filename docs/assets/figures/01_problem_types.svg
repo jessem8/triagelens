@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="TriageLens problem types">
+<title>TriageLens problem types</title>
+<defs><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#525252" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#007d79" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-safe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#198038" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="a-analyst" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#684e00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="96" y="118" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="3">TRIAGELENS · PART 1</text>
+<text x="96" y="178" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="50" font-weight="600" fill="#161616" text-anchor="start">Three problems, one queue</text>
+<text x="96" y="224" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" fill="#525252" text-anchor="start">Task families from the problem-types table in docs/01_business_understanding.md.</text>
+<rect x="96.0" y="228" width="549.3333333333334" height="772" rx="12" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
+<rect x="128.0" y="260" width="485.33333333333337" height="150" rx="10" fill="#ffffff" stroke="#e0e0e0" stroke-width="1.5"/>
+<path d="M370.6666666666667 335.0 L370.6666666666667 270" fill="none" stroke="#e0e0e0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<path d="M370.6666666666667 335.0 L220.66666666666669 400" fill="none" stroke="#e0e0e0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<path d="M370.6666666666667 335.0 L520.6666666666667 400" fill="none" stroke="#e0e0e0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 5"/>
+<circle cx="240.8" cy="314.4" r="5" fill="#007d79" stroke="#007d79" stroke-width="1.5"/>
+<circle cx="250.8" cy="316.3" r="5" fill="#007d79" stroke="#007d79" stroke-width="1.5"/>
+<circle cx="270.2" cy="299.1" r="5" fill="#007d79" stroke="#007d79" stroke-width="1.5"/>
+<circle cx="223.7" cy="323.8" r="5" fill="#007d79" stroke="#007d79" stroke-width="1.5"/>
+<circle cx="242.4" cy="304.5" r="5" fill="#007d79" stroke="#007d79" stroke-width="1.5"/>
+<circle cx="298.3" cy="312.0" r="5" fill="#007d79" stroke="#007d79" stroke-width="1.5"/>
+<text x="312.6666666666667" y="319.0" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="600" fill="#005d5d" text-anchor="start">TP</text>
+<circle cx="506.2" cy="312.2" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="491.2" cy="301.8" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="490.9" cy="324.8" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="482.4" cy="320.7" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="493.7" cy="299.0" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="500.3" cy="315.9" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<text x="532.6666666666667" y="319.0" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="600" fill="#525252" text-anchor="start">BP</text>
+<circle cx="355.6" cy="362.0" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="398.4" cy="376.1" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="387.3" cy="389.1" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="386.9" cy="390.5" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="362.7" cy="386.6" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="366.5" cy="390.9" r="5" fill="none" stroke="#525252" stroke-width="1.5"/>
+<text x="430.6666666666667" y="383.0" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="600" fill="#525252" text-anchor="start">FP</text>
+<text x="128.0" y="450" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="500" fill="#005d5d" text-anchor="start" letter-spacing="2">01 · GRADE</text>
+<text x="128.0" y="490" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="31" font-weight="600" fill="#161616" text-anchor="start">Grade</text>
+<text x="128.0" y="522" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#525252" text-anchor="start">Multi-class classification · Binary</text>
+<text x="128.0" y="546" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#525252" text-anchor="start">classification with a cost-based threshold ·</text>
+<text x="128.0" y="570" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#525252" text-anchor="start">Fine-tuned language model</text>
+<line x1="128.0" y1="594" x2="613.3333333333334" y2="594" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="128.0" y="626" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="2">COURSE ALGORITHMS</text>
+<rect x="128.0" y="640" width="51" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="140.0" y="661" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">KNN</text>
+<rect x="189.0" y="640" width="114" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="201.0" y="661" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">linear SVM</text>
+<rect x="313.0" y="640" width="240" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="325.0" y="661" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">RBF SVM (on a subsample)</text>
+<rect x="128.0" y="680" width="195" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="140.0" y="701" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">logistic regression</text>
+<rect x="128.0" y="720" width="294" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="140.0" y="741" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">class weights vs undersampling</text>
+<rect x="128.0" y="760" width="474" height="72" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="140.0" y="781" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">Not a course algorithm: LoRA fine-tune of Qwen3-8B</text>
+<text x="140.0" y="801" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">on Tinker vs zero-shot and the best scikit-learn</text>
+<text x="140.0" y="821" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">model</text>
+<text x="128.0" y="862" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#005d5d" text-anchor="start" letter-spacing="2">WHAT IS PREDICTED</text>
+<text x="128.0" y="888" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" fill="#525252"><tspan font-weight="600" fill="#161616">Incident grade:</tspan> TP, BP or FP</text>
+<text x="128.0" y="914" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" fill="#525252"><tspan font-weight="600" fill="#161616">Real attack or not:</tspan> TP vs not TP, with a probability</text>
+<text x="128.0" y="935" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#525252" text-anchor="start">for auto-close</text>
+<text x="128.0" y="961" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" fill="#525252"><tspan font-weight="600" fill="#161616">Grade from text (extra):</tspan> The grade, from incident text</text>
+<rect x="685.3333333333334" y="228" width="549.3333333333334" height="772" rx="12" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
+<rect x="717.3333333333334" y="260" width="485.33333333333337" height="150" rx="10" fill="#ffffff" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="773.3333333333334" y="285" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#005d5d" text-anchor="end">1</text>
+<rect x="787.3333333333334" y="270" width="290.10666666666674" height="18" rx="4" fill="#007d79" stroke="#007d79" stroke-width="1.5" fill-opacity="0.35"/>
+<text x="773.3333333333334" y="312" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#005d5d" text-anchor="end">2</text>
+<rect x="787.3333333333334" y="297" width="233.3466666666667" height="18" rx="4" fill="#007d79" stroke="#007d79" stroke-width="1.5" fill-opacity="0.35"/>
+<text x="773.3333333333334" y="339" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">3</text>
+<rect x="787.3333333333334" y="324" width="182.89333333333335" height="18" rx="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<text x="773.3333333333334" y="366" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">4</text>
+<rect x="787.3333333333334" y="351" width="138.7466666666667" height="18" rx="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<text x="773.3333333333334" y="393" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" font-weight="500" fill="#525252" text-anchor="end">5</text>
+<rect x="787.3333333333334" y="378" width="100.90666666666668" height="18" rx="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<path d="M1152.6666666666667 384 V286" fill="none" stroke="#007d79" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-accent)"/>
+<text x="717.3333333333334" y="450" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="500" fill="#005d5d" text-anchor="start" letter-spacing="2">02 · RANK</text>
+<text x="717.3333333333334" y="490" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="31" font-weight="600" fill="#161616" text-anchor="start">Rank</text>
+<text x="717.3333333333334" y="522" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#525252" text-anchor="start">Recommender system</text>
+<line x1="717.3333333333334" y1="546" x2="1202.6666666666667" y2="546" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="717.3333333333334" y="578" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="2">COURSE ALGORITHMS</text>
+<rect x="717.3333333333334" y="592" width="141" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="729.3333333333334" y="613" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">Content-based</text>
+<rect x="717.3333333333334" y="632" width="456" height="72" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="729.3333333333334" y="653" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">collaborative filtering (user-based, item-based,</text>
+<text x="729.3333333333334" y="673" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">TruncatedSVD) on the organisation × detector</text>
+<text x="729.3333333333334" y="693" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">false-alarm matrix</text>
+<rect x="717.3333333333334" y="712" width="78" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="729.3333333333334" y="733" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">hybrid</text>
+<text x="717.3333333333334" y="774" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#005d5d" text-anchor="start" letter-spacing="2">WHAT IS PREDICTED</text>
+<text x="717.3333333333334" y="800" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" fill="#525252"><tspan font-weight="600" fill="#161616">Queue order:</tspan> Which incidents to read first</text>
+<rect x="1274.6666666666667" y="228" width="549.3333333333334" height="772" rx="12" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="1.5"/>
+<rect x="1306.6666666666667" y="260" width="485.33333333333337" height="150" rx="10" fill="#ffffff" stroke="#e0e0e0" stroke-width="1.5"/>
+<ellipse cx="1396.6666666666667" cy="302" rx="46" ry="26" fill="none" stroke="#007d79" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="1387.5" cy="294.3" r="4.5" fill="#007d79"/>
+<circle cx="1404.5" cy="292.6" r="4.5" fill="#007d79"/>
+<circle cx="1398.5" cy="299.0" r="4.5" fill="#007d79"/>
+<circle cx="1373.7" cy="302.2" r="4.5" fill="#007d79"/>
+<circle cx="1372.6" cy="300.5" r="4.5" fill="#007d79"/>
+<ellipse cx="1506.6666666666667" cy="362" rx="46" ry="26" fill="none" stroke="#525252" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="1484.3" cy="353.0" r="4.5" fill="#525252"/>
+<circle cx="1502.7" cy="369.2" r="4.5" fill="#525252"/>
+<circle cx="1487.1" cy="355.9" r="4.5" fill="#525252"/>
+<circle cx="1513.3" cy="371.8" r="4.5" fill="#525252"/>
+<circle cx="1510.7" cy="359.7" r="4.5" fill="#525252"/>
+<ellipse cx="1406.6666666666667" cy="370" rx="46" ry="26" fill="none" stroke="#525252" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="1431.4" cy="360.0" r="4.5" fill="#525252"/>
+<circle cx="1425.3" cy="365.4" r="4.5" fill="#525252"/>
+<circle cx="1388.2" cy="361.6" r="4.5" fill="#525252"/>
+<circle cx="1396.7" cy="377.0" r="4.5" fill="#525252"/>
+<circle cx="1390.1" cy="371.8" r="4.5" fill="#525252"/>
+<line x1="1602.0" y1="280" x2="1602.0" y2="390" stroke="#e0e0e0" stroke-width="1.5"/>
+<line x1="1602.0" y1="390" x2="1762.0" y2="390" stroke="#e0e0e0" stroke-width="1.5"/>
+<circle cx="1622.0" cy="378" r="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="1642.0" cy="360" r="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="1664.0" cy="354" r="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="1686.0" cy="334" r="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="1706.0" cy="328" r="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="1728.0" cy="310" r="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<circle cx="1746.0" cy="302" r="4" fill="none" stroke="#525252" stroke-width="1.5"/>
+<path d="M1612.0 382 L1758.0 268" fill="none" stroke="#007d79" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1306.6666666666667" y="450" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="500" fill="#005d5d" text-anchor="start" letter-spacing="2">03 · PATTERNS</text>
+<text x="1306.6666666666667" y="490" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="31" font-weight="600" fill="#161616" text-anchor="start">Patterns</text>
+<text x="1306.6666666666667" y="522" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#525252" text-anchor="start">Regression · Clustering · Anomaly detection</text>
+<line x1="1306.6666666666667" y1="546" x2="1792.0" y2="546" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1306.6666666666667" y="578" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#525252" text-anchor="start" letter-spacing="2">COURSE ALGORITHMS</text>
+<rect x="1306.6666666666667" y="592" width="168" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1318.6666666666667" y="613" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">Ridge regression</text>
+<rect x="1484.6666666666667" y="592" width="87" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1496.6666666666667" y="613" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">K-Means</text>
+<rect x="1306.6666666666667" y="632" width="366" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1318.6666666666667" y="653" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">CAH (at most 20,000 sampled incidents)</text>
+<rect x="1306.6666666666667" y="672" width="222" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1318.6666666666667" y="693" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">DBSCAN on PCA features</text>
+<rect x="1538.6666666666667" y="672" width="249" height="32" rx="8" fill="#e0e0e0" stroke="#e0e0e0" stroke-width="1.5"/>
+<text x="1550.6666666666667" y="693" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="15" font-weight="400" fill="#161616" text-anchor="start">DBSCAN noise vs TP labels</text>
+<text x="1306.6666666666667" y="734" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" fill="#005d5d" text-anchor="start" letter-spacing="2">WHAT IS PREDICTED</text>
+<text x="1306.6666666666667" y="760" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" fill="#525252"><tspan font-weight="600" fill="#161616">False-alarm rate:</tspan> FP share per organisation-detector</text>
+<text x="1306.6666666666667" y="781" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="400" fill="#525252" text-anchor="start">pair</text>
+<text x="1306.6666666666667" y="807" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" fill="#525252"><tspan font-weight="600" fill="#161616">Incident groups:</tspan> Groups of similar incidents</text>
+<text x="1306.6666666666667" y="833" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" fill="#525252"><tspan font-weight="600" fill="#161616">Unusual incidents:</tspan> Are BP/FP outliers more often TP?</text>
+<line x1="96" y1="1000" x2="1824" y2="1000" stroke="#e0e0e0" stroke-width="1.5"/><text x="96" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#525252" text-anchor="start">Source: docs/01_business_understanding.md, problem-types table · data: Microsoft GUIDE dataset</text><text x="1824" y="1036" font-family="'IBM Plex Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="400" fill="#525252" text-anchor="end" letter-spacing="2">BUSINESS UNDERSTANDING</text>
+</svg>
