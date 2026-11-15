@@ -2,15 +2,15 @@
 
 A queue assistant for a security operations centre (SOC), built on Microsoft's GUIDE dataset and tested on organisations it has never seen. University project for Advanced Machine Learning (4CC2), following CRISP-DM.
 
-[Project brief](triagelens.md) · [Documentation](docs/README.md) · [Setup](#setup-and-rerun) · [Results](#current-results) · [Limitations](#known-limitations)
+[Project brief](triagelens.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
 
-> Parts 1–3 are done. Parts 4–8 have not started. The current scores are reference points and development diagnostics.
+> Parts 1-3 are done. Parts 4-8 have not started. The current scores are reference points and development diagnostics.
 
-| Read to… | Start here |
+| Read to... | Start here |
 |---|---|
-| Understand the project | [The problem](#the-problem) → [The 8 parts](#the-8-parts) → [Project description](triagelens.md) |
-| Reproduce the work | [Setup and rerun](#setup-and-rerun) → [The data](#the-data) → [Data contract](docs/data_contract.md) |
-| Assess the evidence | [Current results](#current-results) → [The splits](#the-splits) → [Leakage decisions](#leakage-decisions) → [Known limitations](#known-limitations) |
+| Understand the project | [The problem](#the-problem) -> [The 8 parts](#the-8-parts) -> [Project description](triagelens.md) |
+| Reproduce the work | [Setup and rerun](#setup-and-rerun) -> [The data](#the-data) -> [Data contract](docs/data_contract.md) |
+| Assess the evidence | [Current results](#current-results) -> [The splits](#the-splits) -> [Leakage decisions](#leakage-decisions) -> [Known limitations](#known-limitations) |
 
 ## The problem
 
@@ -31,7 +31,7 @@ flowchart LR
 ## The 8 parts
 
 <details open>
-<summary>Parts 1–3 · done</summary>
+<summary>Parts 1-3 | done</summary>
 
 | # | Part | What it does | Status | Where |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ flowchart LR
 </details>
 
 <details>
-<summary>Parts 4–8 · not started</summary>
+<summary>Parts 4-8 | not started</summary>
 
 | # | Part | What it does | Status | Where |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Parts 4 to 8 have not started, so there is no trained model yet. The numbers bel
 | Logistic regression probe, mean macro-F1 over the 5 development folds | 0.5037 with the detector feature (0.4656 to 0.6152 per fold), 0.4098 without it | Part 3 diagnostics |
 | Same probe, all out-of-fold predictions pooled | 0.5295 (95% interval 0.4450 to 0.5982 when resampling organisations) | Part 3 diagnostics |
 | Principal components needed for 90% of the variance | 10 of 89 prepared columns, on a training sample | Part 3 diagnostics |
-| Mean-rate baseline for the Ridge target, development fold 0 | MAE 0.3739, RMSE 0.4168, R² -0.0003 | Part 3 diagnostics |
+| Mean-rate baseline for the Ridge target, development fold 0 | MAE 0.3739, RMSE 0.4168, R2 -0.0003 | Part 3 diagnostics |
 | Auto-close threshold meeting the 1% rule with the probe | None | Part 3 diagnostics |
 
 Targets from the project description: macro-F1 of at least 0.60 on the organisation holdout, and Precision@10 above 0.38 on the held-out queues.
@@ -119,10 +119,10 @@ Targets from the project description: macro-F1 of at least 0.60 on the organisat
 
 ```mermaid
 flowchart TD
-    P["1,010,328 graded incidents · 5,719 organisations"] --> H["Final holdout · 1,144 organisations<br/>188,378 incidents"]
-    P --> D["Development · 4,575 organisations<br/>821,950 incidents"]
-    D --> G["Tuning · 5 folds by organisation"]
-    D --> T["Drift · time split at 10 June 2024, 00:00 UTC"]
+    P["1,010,328 graded incidents, 5,719 organisations"] --> H["Final holdout, 1,144 organisations<br/>188,378 incidents"]
+    P --> D["Development, 4,575 organisations<br/>821,950 incidents"]
+    D --> G["Tuning, 5 folds by organisation"]
+    D --> T["Drift, time split at 10 June 2024, 00:00 UTC"]
 ```
 
 <details>
@@ -138,7 +138,7 @@ flowchart TD
 `-- Development: 4,575 organisations, 821,950 incidents
         |
         |-- 5 folds by organisation (GroupKFold on OrgId), 915 organisations each
-        |       one fold validates, the other four train
+       |      one fold validates, the other four train
         |
         `-- Time split at 10 June 2024, 00:00 UTC
                 train     all evidence before the cutoff        424,576 incidents

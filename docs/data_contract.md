@@ -1,13 +1,13 @@
 # Part 3 data contract
 
-[Repository](../README.md) · [Project description](../triagelens.md) · [Documentation](README.md)
+[Repository](../README.md) | [Project description](../triagelens.md) | [Documentation](README.md)
 
-| Find… | Go to |
+| Find... | Go to |
 |---|---|
-| Build commands and checks | [Start below](#part-3-data-contract) · [Build audit](#build-audit) |
-| Columns, feature timing and labels | [Incident table](#incident-table) · [When each feature is known](#when-each-feature-is-known) · [Labels](#labels) |
-| Allowed training and evaluation rows | [Split manifests](#split-manifests) · [Downstream evaluation](#downstream-evaluation) |
-| Ridge targets and ranking inputs | [Organisation and detector pairs](#organisation-and-detector-pairs) · [Ridge baseline](#ridge-predictors-and-baseline) · [Part 6 ranking inputs](#part-6-ranking-inputs) |
+| Build commands and checks | [Start below](#part-3-data-contract), [Build audit](#build-audit) |
+| Columns, feature timing and labels | [Incident table](#incident-table), [When each feature is known](#when-each-feature-is-known), [Labels](#labels) |
+| Allowed training and evaluation rows | [Split manifests](#split-manifests), [Downstream evaluation](#downstream-evaluation) |
+| Ridge targets and ranking inputs | [Organisation and detector pairs](#organisation-and-detector-pairs), [Ridge baseline](#ridge-predictors-and-baseline), [Part 6 ranking inputs](#part-6-ranking-inputs) |
 | Model pipeline | [Unfitted preprocessing](#unfitted-preprocessing) |
 
 > The preparation table describes the full evidence snapshot supplied by GUIDE. First-alert performance and analyst grade availability at a historical cutoff are unverified.
@@ -101,7 +101,7 @@ The official manifest reproduces the release split for comparison. Keep any offi
 
 Part 4 uses the same organisation fold filters as the incident model. Filter the incident rows for each fit and evaluation cohort before calling `pair_evidence(incidents)` from `scripts/evaluation_data.py`. Its Ridge predictor allowlist is `mean_evidence_count`, `mean_alert_count`, `mean_detector_count`, `mean_entity_type_count` and `mean_duration_seconds`. The function averages the evidence fields within each pair. These predictors describe a fixed snapshot of the incident evidence available for the pair. The retrospective experiment estimates the same snapshot's false-positive share using grades acquired for evaluation. Predicting a future period requires an earlier evidence window and a later target window with verified availability.
 
-Keep organisation and detector IDs as keys. Keep `incident_count` for support and the grade counts for target construction and audit. Filter to pairs with at least five graded incidents for the supported-pair comparison. Compare Ridge to a constant equal to the mean false-alarm rate over eligible fit pairs. Report pair-level MAE, RMSE and R² on the same evaluation pairs for both methods. Fit any imputation, transforms and scaling on fit pairs only.
+Keep organisation and detector IDs as keys. Keep `incident_count` for support and the grade counts for target construction and audit. Filter to pairs with at least five graded incidents for the supported-pair comparison. Compare Ridge to a constant equal to the mean false-alarm rate over eligible fit pairs. Report pair-level MAE, RMSE and R2 on the same evaluation pairs for both methods. Fit any imputation, transforms and scaling on fit pairs only.
 
 ### Part 6 ranking inputs
 
