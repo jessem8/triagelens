@@ -84,6 +84,12 @@
       "match": "(ethic|[eé]thique)",
       "eyebrow": "10 · Ethics",
       "icon": "policy"
+    },
+    {
+      "id": "risks",
+      "match": "^(risks|risques)",
+      "eyebrow": "11 · Risks",
+      "icon": "warning--alt"
     }
   ],
   "flow": {

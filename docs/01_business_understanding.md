@@ -154,3 +154,13 @@ Notes on the data:
 - **The analyst decides.** TriageLens proposes grades, an order and auto-closes. It does not close or escalate anything by itself, and every auto-close proposal shows its confidence and reasons.
 - **Known limits are shown.** Unseen-organisation scores sit next to official-split ones.
 - **Label quality.** "Benign positive" varies between SOCs, and the model learns those inconsistencies too.
+
+## Risks
+
+| Risk | What we do if it happens |
+|---|---|
+| Scores on unseen organisations stay below the target. | Present the gap between known and unseen organisations as the main finding and show both numbers in the demo. |
+| The organisation × detector matrix is too sparse for collaborative filtering to beat a simple baseline. | Report the negative result. The content-based ranker carries the ranking part. |
+| KNN, RBF SVM and CAH do not scale to one million incidents. | Train them on stratified subsamples and report the sample sizes. |
+| No auto-close threshold meets the 1% limit. | Propose no auto-closes and send every incident to the analyst. |
+| Features describe the whole incident as released, not its first alert. | Say so next to every score. First-alert performance stays unverified until it is measured. |
