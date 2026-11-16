@@ -223,6 +223,8 @@ __marimo__/
 
 # Data and trained models (never commit)
 data/
+kaggle.json
+.kaggle/
 *.parquet
 *.csv
 *.csv.gz
