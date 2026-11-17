@@ -8,13 +8,13 @@ A SOC watches an organisation's security tools and reacts to what they report. D
 
 A tier-1 analyst reads incidents one by one and closes or escalates each.
 
-Analysts get more alerts than they can read. In [Vectra's 2024 survey](https://cdn.prod.website-files.com/64e50cbe2b6f932c04238c14/66fc600c521b5803c18f0762_V_2024-State-of-Threat-Detection_093024%20(1).pdf) of 2,000 practitioners, SOC teams received 3,832 alerts per day and ignored 62%. They could handle only 38% and called 16% real attacks.
+In [Vectra's 2024 survey](https://www.vectra.ai/about/news/research-reveals-growing-distrust-for-threat-detection-tools-as-soc-teams-struggle-to-identify-real-attacks) of 2,000 security professionals, practitioners estimated they could address 38% of their alerts and classified 16% as real attacks.
 
 In [Splunk's *State of Security 2025*](https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2025/m05/global-state-of-security-report-reveals-critical-need-for-connected-security-operations.html), 59% of respondents have too many alerts, 55% too many false positives, 52% an overworked team, and 52% have thought about quitting cybersecurity over stress.
 
-Missed attacks are expensive. [IBM's *Cost of a Data Breach Report 2026*](https://assets.ibm.com/adobe/assets/urn:aaid:aem:21111142-1251-4369-86fb-57b82f5bb108/original/as/Cost%20of%20a%20Data%20Breach%20Report%202026.pdf) puts the average breach at USD 4.99 million, taking 247 days on average to identify and contain. Breaches lasting over 200 days cost USD 5.65 million, against USD 4.32 million for shorter ones.
+[IBM's *Cost of a Data Breach Report 2026*](https://www.ibm.com/reports/data-breach) reports a global average breach cost of USD 4.99 million across the organisations studied.
 
-GUIDE adds measured data. Microsoft released it in 2024 from Defender XDR telemetry, graded by each customer's analysts: over 13 million pieces of evidence, 1.6 million alerts and 1 million incidents from 6.1k organisations, covering 441 MITRE ATT&CK techniques and 33 entity types. Kaggle version 2 (July 2026) adds expert ranks for 9,980 test incidents across 499 organisation queues.
+[Freitas et al.](https://arxiv.org/html/2407.09017v4#S7.SS2) describe GUIDE as 2024 Defender XDR telemetry graded by customer analysts: over 13 million pieces of evidence, 1.6 million alerts and 1 million incidents from 6.1k organisations, covering 441 MITRE ATT&CK techniques and 33 entity types. [The ranking paper](https://arxiv.org/html/2607.16963#S5.SS5) adds expert ranks for 9,980 test incidents across 499 organisation queues.
 
 In the files we downloaded, 23,670 of the 1,033,998 incidents have no grade. The remaining 1,010,328 split into 49.0% benign positive, 30.4% false positive and 20.6% true positive.
 
@@ -26,21 +26,19 @@ A tier-1 analyst faces a queue that is too long to read in full. Most incidents 
 2. Which incidents should be read first?
 3. Which can be closed unread, and at what risk?
 
-A new customer has no history in the training data, yet in GUIDE's official split 4,054 of the 4,400 test organisations also appear in training. Scores there mostly reflect known organisations.
+A new customer has no history in the training data, yet in GUIDE's official split 4,054 of the 4,400 test organisations also appear in training. The official evaluation mixes mostly known organisations with some unseen organisations.
 
-A per-detector lookup shows the gap: macro-F1 0.68 on the official split, but 0.43 on organisations it has never seen. Closing that gap is the problem TriageLens addresses. Both scores are reproduced in the [Part 2 notebook](https://github.com/jessem8/triagelens/blob/main/notebooks/02_data_understanding.ipynb) (0.6769 and 0.4324).
+A per-detector lookup shows the gap: macro-F1 0.68 on the official split, but 0.43 on organisations it has never seen. Closing that gap is the problem TriageLens addresses. The splits also use different training populations, so their difference combines split and training-population effects. Both scores are reproduced in the [Part 2 notebook](https://github.com/jessem8/triagelens/blob/main/notebooks/02_data_understanding.ipynb) (0.6769 and 0.4324).
 
 ## Objectives
 
 TriageLens supports a tier-1 SOC analyst. The analyst decides; the tool proposes.
 
-1. **Grade** each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and the reasons behind it (detectors, categories, ATT&CK techniques, entity types).
+1. **Grade** each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and an explanation based on model inputs such as detectors and categories. Display ATT&CK annotations separately as incident context.
 2. **Rank** each organisation's queue so the incidents worth reading come first.
 3. **Propose auto-closes** only where the chance of closing a real attack is held below a fixed limit, and send everything else to the analyst.
 4. **Measure honestly** on unseen organisations and on newer data, next to the official split.
 5. **Describe the groups**: cluster incidents and check whether outliers are more often attacks.
-
-The grade-then-gate design is inspired by decision models, new in 2026, which return one choice from a fixed list with a calibrated confidence instead of free text. We build our own with course methods, with no paid API.
 
 ## Problem types
 
@@ -54,13 +52,13 @@ The grade-then-gate design is inspired by decision models, new in 2026, which re
 | Incident groups | Groups of similar incidents | Clustering | K-Means, CAH (at most 20,000 sampled incidents), DBSCAN on PCA features |
 | Unusual incidents | Are BP/FP outliers more often TP? | Anomaly detection | DBSCAN noise vs TP labels |
 | Queue order | Which incidents to read first | Recommender system | Content-based; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation x detector false-alarm matrix; hybrid |
-| Grade from text (extra) | The grade, from incident text | Fine-tuned language model | Not a course algorithm: LoRA fine-tune of Qwen3-8B on Tinker vs zero-shot and the best scikit-learn model |
+| Serialized incident experiment (extra) | The grade, from serialized incident fields | Fine-tuned language model | Not a course algorithm: LoRA fine-tune of Qwen3-8B on Tinker vs zero-shot and the best scikit-learn model |
 
 ## Questions the model answers
 
 On a single incident:
 - Is it TP, BP or FP, and how confident is the model?
-- Which features and ATT&CK techniques drove that grade?
+- Which model inputs contributed to that grade, and which ATT&CK annotations provide context?
 - Can it be closed without review?
 
 On the queue:
@@ -79,7 +77,7 @@ On the evaluation:
 | Criterion | Target | Reference point |
 |---|---|---|
 | Grade quality on unseen organisations | Macro-F1 >= 0.60 on the 20% of organisations held out | Per-detector lookup: 0.43 unseen, 0.68 official split |
-| Queue ranking | Precision@10 > 0.38 against the expert top-K, macro-averaged across organisation queues | Detector-rarity reference: 0.32 on the 111 held-out queues. Picking 10 incidents at random scores 0.07 |
+| Queue ranking | Precision@10 > 0.38, with predicted top 10 compared with expert top 10, macro-averaged across organisation queues | Detector-rarity reference: 0.3189 on 111 held-out queues. Picking 10 incidents at random has expected agreement 0.0688 |
 | Safe auto-close | Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP | Everything above the threshold goes to the analyst |
 | Drift | Macro-F1 training before 10 June 2024, testing after | Same model on the organisation split |
 | Honest reporting | Unseen-organisation scores shown next to the official split | Official split as optimistic reference |
@@ -97,7 +95,7 @@ Macro-F1 is the main metric because the classes are unbalanced (the GUIDE author
 
 A missed attack is worse than a false alarm. The GUIDE authors agree: they call misclassifying a TP as BP or FP "the more critical incident misclassification".
 
-Alahmadi et al. (USENIX Security 2022) argue the other side: false positives are equally critical, because they bury real alerts and wear analysts down. Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks.
+[Alahmadi et al. (USENIX Security 2022)](https://www.usenix.org/conference/usenixsecurity22/presentation/alahmadi) report that validating false alarms takes analyst time and can lead to burnout and desensitisation. Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks.
 
 Severity is qualitative: we have no measured cost per incident, so we invent none.
 
@@ -108,7 +106,7 @@ Severity is qualitative: we have no measured cost per incident, so we invent non
 | **False positive** (detector misfired) | Correct. | Low. Some analyst time spent. | Medium. Analyst time spent and trust in the tool drops. |
 
 - The TP-or-not threshold is set from this table, not at 0.5.
-- Confusing BP with FP is the mildest error, because both lead to closing the incident. It is also the most common error in the GUIDE paper.
+- Confusing BP with FP is the mildest error, because both lead to closing the incident. The GUIDE paper reports that 81.1% of its misclassifications involve BP versus TP or FP.
 
 ## TriageLens flow
 
@@ -141,7 +139,7 @@ python scripts/download_guide.py
 The script saves the files to `data/raw/`, skips ones already there, counts rows and prints PASS or FAIL. It uses only the standard library; our run passed in under a minute.
 
 Notes on the data:
-- The paper says "a two-week period", but timestamps span 20 November 2023 to 17 June 2024. Part 2 confirmed the span. The release perturbs timestamps, so the dates are only relative.
+- Recorded timestamps span 20 November 2023 to 17 June 2024 in the supplied files. The authors added noise to timestamps during anonymisation. Use the supplied dates as evidence-time coordinates. [GUIDE paper, Appendix C](https://arxiv.org/html/2407.09017v4#A3)
 - The paper counts 441 ATT&CK techniques overall; `GUIDE_Train.csv` alone has 432.
 - The paper and Kaggle card describe a `Rank` and a split column; the file has `QueueRank` and no split.
 - `GUIDE_Test.csv` has an extra `Usage` column (2,915,437 rows `Public`, 1,232,555 `Private`). What it marks is unverified (probably a leaderboard split); it is not a feature.
@@ -163,4 +161,4 @@ Notes on the data:
 | The organisation x detector matrix is too sparse for collaborative filtering to beat a simple baseline. | Report the negative result. The content-based ranker carries the ranking part. |
 | KNN, RBF SVM and CAH do not scale to one million incidents. | Train them on stratified subsamples and report the sample sizes. |
 | No auto-close threshold meets the 1% limit. | Propose no auto-closes and send every incident to the analyst. |
-| Features describe the whole incident as released, not its first alert. | Say so next to every score. First-alert performance stays unverified until it is measured. |
+| Features describe the whole incident as released, not its first alert. | Say so next to every score. Snapshot availability at the first alert is unverified even for single-alert incidents. First-alert performance stays unverified until it is measured. |

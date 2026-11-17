@@ -25,7 +25,7 @@ For an existing GUIDE download, pass `--raw-dir PATH` to the preparation script.
 The build checks itself in two ways:
 
 - **Split check.** `check_splits()` runs before any file is written. It stops the build if an organisation sits on both sides of the holdout or of a fold, if a time-split incident has evidence on the wrong side of the cutoff, or if a workflow column reaches the incident table.
-- **Count check.** The last line prints `PASS` when every count of the run equals [the reference counts](preparation_audit.json) from our own run, and `FAIL` with the list of differing entries otherwise. Use `--update-reference` only when a change to the preparation is intended.
+- **Reference check.** The CLI builds in fresh ignored staging. It checks the counts and SHA-256 fingerprints of the split assignments ordered by key before it accepts the outputs. The reference fingerprints come from the prior audited manifests and are independent of Parquet encoding. A mismatch leaves the previous files in place.
 
 ## Incident table
 
@@ -55,12 +55,12 @@ Predictors come from evidence counts, detection and entity breadth, impact, dura
 
 | Feature | Built from | Known when |
 | --- | --- | --- |
-| `dominant_detector`, `dominant_category` | `DetectorId` and `Category` of the alerts | When the alert fires. |
+| `dominant_detector`, `dominant_category` | `DetectorId` and `Category` of the alerts | The source fields describe individual alerts. The dominant value depends on the alerts present in the snapshot. |
 | `evidence_count`, `alert_count`, `detector_count`, `entity_type_count` | Rows, alerts, detectors and entity types in the incident | They grow while alerts join the incident. The table holds the final value. |
-| `duration_seconds` | First and last evidence timestamp | At the last evidence. Zero for a single alert. |
+| `duration_seconds` | First and last evidence timestamp | After the recorded evidence needed to calculate the span is available. |
 | `impacted_evidence_count` | `EvidenceRole = 'Impacted'` | Unverified. The release does not say when the role is set. |
 
-The preparation table describes the full evidence snapshot supplied by GUIDE. In 87.95% of graded incidents there is a single alert, so the snapshot is what the first alert shows (counted in the preparation notebook). The other 12.05% include alerts that arrived later, and first-alert performance on them is unverified. `last_event_at` dates the last recorded evidence, and the time when the snapshot could actually be assembled is unverified. When `EvidenceRole` became available is also unverified. Treat results using `impacted_evidence_count` as retrospective until Part 4 verifies that timing or refits without the feature. A first-alert or live model must rebuild its features from evidence available at the chosen decision time. Analyst grade availability at a historical cutoff is unverified.
+The preparation table describes the full evidence snapshot supplied by GUIDE. A single alert can have multiple evidence rows. The release records evidence timestamps and leaves snapshot assembly and annotation availability unverified for all incidents, including the 87.95% with one alert. A first-alert or live model must rebuild its features from the evidence available at the decision time. Removing `impacted_evidence_count` tests sensitivity to that field while retaining the full-snapshot limitation. Analyst grade availability at a historical cutoff is unverified. `AlertTitle` is an anonymised numeric code. Treat it as a categorical identifier if used in an experiment.
 
 Never used as features: `ActionGrouped`, `ActionGranular`, `Usage`, `LastVerdict`, `SuspicionLevel`, expert `QueueRank`, the official train/test membership, `OrgId`, raw timestamps and raw entity identifiers. `LastVerdict` and `SuspicionLevel` shift the grade mix without giving it away (Part 2 notebook, section 5.1), but when they are written is unverified, so they stay out.
 
@@ -81,13 +81,15 @@ Never used as features: `ActionGrouped`, `ActionGranular`, `Usage`, `LastVerdict
 
 The build pools the official sources before the primary split and sorts the graded organisation IDs. GroupShuffleSplit selects 20% of organisations, rounded up, with seed 42. GroupKFold with the same seed and shuffling assigns every development organisation to one validation fold. In fold `k`, train on development organisations with `validation_fold != k` and validate on development organisations with `validation_fold == k`.
 
+Development modelling reads `data/development/incidents.parquet`. It contains 821,950 graded incidents from the five development folds, with the incident schema plus `validation_fold`, `time_partition` and `official_partition`. These three columns select cohorts and stay outside the model. `data/development/expert_ranks.parquet` is a separate file for development ranking evaluation. The full tables and rank CSV stay on the preparation and final-evaluation side of the boundary.
+
 The drift experiment uses development organisations and a cutoff of 00:00 UTC on 10 June 2024. Train on incidents whose last evidence is strictly before the cutoff. Test on incidents whose first evidence is on or after it. Exclude incident snapshots that cross the cutoff or contain missing times. The release has evidence timestamps. When analysts assigned the training grades is unverified, so the experiment measures drift across evidence dates. The two drift partitions can share organisations.
 
 The official manifest reproduces the release split for comparison. Keep any official-split training run independent of development, tuning and final evaluation under the organisation split. Part 6 uses the candidate selection below for the ranking benchmark.
 
 ## Organisation and detector pairs
 
-`data/processed/org_detector.parquet` is keyed by `(OrgId BIGINT, DetectorId INTEGER)`. Each incident contributes once to every distinct detector in its `detector_ids` list. The file covers every organisation, including the final holdout, and its rates are built from grades. Filter on `org_partition` and `validation_fold` before any use, and never read a rate that belongs to a validation or held-out organisation.
+`data/processed/org_detector.parquet` is keyed by `(OrgId BIGINT, DetectorId INTEGER)`. Each incident contributes once to every distinct detector in its `detector_ids` list. The file covers every organisation, including the final holdout, and its rates are built from grades. For development, rebuild pairs from the scoped incident file. Validation pair rates are evaluation targets only. Fit rates supply the Ridge targets or a training signal for a ranker. Pair rates never enter the Ridge predictors.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -113,16 +115,15 @@ import duckdb
 from scripts.evaluation_data import pair_evidence, ranking_data
 
 con = duckdb.connect()
-ranking = ranking_data(con, raw_dir="data/raw")
+ranking = ranking_data(con)
 training_pairs = pair_evidence(ranking.fit_incidents)
 warm_candidates = ranking.candidates.filter("evaluation_split = 'warm'")
-cold_candidates = ranking.candidates.filter("evaluation_split = 'cold'")
 # Join ranking.evaluation to scored candidates on (OrgId, IncidentId) for metrics.
 ```
 
 </details>
 
-- Cold queues contain all graded official-test incidents of final-holdout organisations in the expert ranking file. Open their evaluation labels only after freezing model and ranking choices. These organisations contribute no fit rows, so a personalised collaborative ranking requires a declared cold-start fallback.
+- Cold queues contain all graded official-test incidents of final-holdout organisations in the expert ranking file. The planned final evaluation can request them explicitly with `ranking_data(con, raw_dir=..., include_final=True)` after freezing model and ranking choices. These organisations contribute no fit rows, so a personalised collaborative ranking requires a declared cold-start fallback.
 - Warm queues contain all graded official-test incidents of ranked development organisations with graded official-train history. The separate `development_no_history` cohort has no organisation history in the ranking fit set. Report it separately from warm evaluation. This split uses release provenance. For prospective ranking, restrict interaction evidence and label availability to before the queue's decision time.
 - The common fit set contains graded development incidents after removing the full candidate queues by composite key. Train any content-based classifier, detector baseline, factor model or hybrid features used for ranking on this fit set, and tune using splits within it. The candidate relation omits grades and ranks. The evaluation relation supplies them for metrics. Unranked candidates remain in the queue with a null rank.
 - Recompute rates after applying fit filters. An observed rate of zero represents a pair with observations and no false positives. An absent pair is missing. Preserve an observation mask when representing sparse interactions and report coverage, the support filter and any fallback.
@@ -149,13 +150,15 @@ predictions = model.predict(validation[FEATURE_COLUMNS])
 
 The factory returns an unfitted `ColumnTransformer`. Its numeric branch imputes with training medians, applies `log1p`, then standardises with training means and variances. The detector encoder learns up to 64 buckets including its pooled rare category. Unknown detectors use the rare bucket when it exists. One-hot category encoding ignores unseen values. Keep the transformer inside the estimator pipeline passed to cross-validation.
 
+For the impact ablation, use `feature_columns(include_impacted=False)` to select inputs and `make_preprocessor(include_impacted=False)` to build the matching transformer.
+
 **Class imbalance.** Use `class_weight="balanced"` on the model, or `undersample(training_rows)` from `scripts/preprocessing.py`, which cuts every grade down to the size of the rarest one. Apply either to training rows only. Validation and holdout rows keep their real grade mix.
 
 **PCA.** Add PCA after the preprocessor and fit it on training rows only. The diagnostics notebook shows the variance kept by each component on a training sample and the number of components that reaches 90%.
 
 ## Downstream evaluation
 
-Run [the development diagnostics](../notebooks/03_development_diagnostics.ipynb) after generating the Part 3 tables. The notebook compares the detector cap within development GroupKFold, shows organisational variation, and demonstrates an auto-close risk and workload check on separate development organisations. Part 4 owns the final estimator, probability calibration, risk threshold and evaluation after freezing the choices. Part 7 keeps analyst review as the default whenever evidence fails to support the risk limit.
+Run [the development diagnostics](../notebooks/03_development_diagnostics.ipynb) after generating the Part 3 tables. The notebook compares the detector cap within development GroupKFold, shows organisational variation, and demonstrates an auto-close check on separate development organisations. Its numerical cutoffs refer to that probe. A closure policy needs its own fixed estimator, calibrator and cutoff checked together. Analyst review is the default when evidence fails to support the risk limit.
 
 For Part 5's DBSCAN anomaly check, fit shared preprocessing and PCA on allowed training rows, then fit Euclidean DBSCAN on the designated benign and false-positive training points. Call `dbscan_novelty(fitted_dbscan, transformed_points)` from `scripts/dbscan_novelty.py` on new rows transformed with those same fitted steps. At distance at most `eps` from a training core point, a row is familiar. At greater distance, or with an empty training core, it is novel. Part 5 owns fit settings, support reporting and the grade-based evaluation of the novelty flag.
 

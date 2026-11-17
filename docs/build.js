@@ -156,7 +156,7 @@ const indexBody = `<div class="layout">
   <h1>${esc(ui.site.name)}</h1>
   ${introBlocks.map((b) => `<p class="lead">${inline(b.text, ctx)}</p>`).join('')}
   <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
-  <p class="hero-links"><a class="btn" href="journey.html">One incident's journey ${C.icon('arrow--right')}</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Poster PDF</a></p>
+  <p class="hero-links"><a class="btn" href="journey.html">One incident's journey ${C.icon('arrow--right')}</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Archived poster PDF</a></p>
 </div><figure class="hero-art">${C.stageSvg(ui, 6)}<figcaption class="mono-label">${esc(ui.journey.stageNote)}</figcaption></figure></header>
 ${sections.map((s) => `<section class="doc-section" id="${s.id}" aria-labelledby="${s.id}-h"><p class="eyebrow">${s.icon ? C.icon(s.icon, 'sec-ico') : ''}${esc(s.eyebrow)}</p><h2 id="${s.id}-h">${esc(s.title)}</h2>
 ${renderBlocks(s)}</section>`).join('\n')}
@@ -197,7 +197,7 @@ ${ui.journey.steps.map((st) => `<article class="step" id="step-${st.n}" data-ste
 </div></article>`).join('\n')}
   </div>
 </section>
-<section class="outro"><p>${esc(ui.journey.outro)}</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Poster PDF</a></p></section>
+<section class="outro"><p>${esc(ui.journey.outro)}</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Archived poster PDF</a></p></section>
 ${footer()}
 </main>`;
 

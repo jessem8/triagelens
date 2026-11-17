@@ -10,7 +10,7 @@ from pathlib import Path
 
 import duckdb
 
-from scripts.prepare_guide import OUTPUTS, ROOT
+from scripts.prepare_guide import DEVELOPMENT_INCIDENTS, DEVELOPMENT_RANKS, OUTPUTS, RANK_CSV, ROOT
 
 RIDGE_PREDICTORS = [
     "mean_evidence_count",
@@ -28,15 +28,29 @@ class RankingData:
     evaluation: duckdb.DuckDBPyRelation
 
 
-def ranking_data(con, raw_dir, output_root=ROOT):
-    """Return a shared development fit set, unlabelled queues and evaluation labels."""
-    for name in ("incidents", "org", "official"):
-        path = Path(output_root) / OUTPUTS[name]
-        con.read_parquet(str(path)).create_view(f"ranking_{name}", replace=True)
-    ranks = Path(raw_dir) / "GUIDE_Test_Queue_Rankings.csv"
-    con.read_csv(
-        str(ranks), header=True, columns={"OrgId": "BIGINT", "IncidentId": "BIGINT", "QueueRank": "INTEGER"}
-    ).create_view("ranking_expert_ranks", replace=True)
+def ranking_data(con, raw_dir=None, output_root=ROOT, *, include_final=False):
+    """Read development queues by default. Final evaluation requires explicit opt-in."""
+    output_root = Path(output_root)
+    if include_final:
+        if raw_dir is None:
+            raise ValueError("Final ranking evaluation requires an explicit raw_dir.")
+        for name in ("incidents", "org", "official"):
+            con.read_parquet(str(output_root / OUTPUTS[name])).create_view(f"ranking_{name}", replace=True)
+        ranks = con.read_csv(
+            str(Path(raw_dir) / RANK_CSV), header=True,
+            columns={"OrgId": "BIGINT", "IncidentId": "BIGINT", "QueueRank": "INTEGER"},
+        )
+    else:
+        incidents = con.read_parquet(str(output_root / DEVELOPMENT_INCIDENTS))
+        incidents.project("* EXCLUDE (validation_fold, time_partition, official_partition)").create_view(
+            "ranking_incidents", replace=True
+        )
+        incidents.project("OrgId, 'development' AS org_partition, validation_fold").distinct().create_view(
+            "ranking_org", replace=True
+        )
+        incidents.project("OrgId, IncidentId, official_partition").create_view("ranking_official", replace=True)
+        ranks = con.read_parquet(str(output_root / DEVELOPMENT_RANKS))
+    ranks.create_view("ranking_expert_ranks", replace=True)
     con.execute("""
         CREATE OR REPLACE TEMP VIEW ranking_candidate_keys AS
         WITH ranked_orgs AS (

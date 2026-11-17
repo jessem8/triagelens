@@ -17,7 +17,7 @@ A security operations centre (SOC) receives more incidents than its analysts can
 
 **User:** a tier-1 SOC analyst.
 
-**Demo:** a held-out organisation's ranked queue, showing for each incident its grade, confidence, reasons and ATT&CK techniques, next to the expert top 20. Scores use the supplied incident snapshot. First-alert performance is unverified.
+**Demo:** a held-out organisation's ranked queue beside the expert top 20. Show the grade, confidence, contributing model inputs and ATT&CK annotations as incident context. Scores use the supplied incident snapshot. First-alert performance is unverified.
 
 ## 2. Why this project
 
@@ -56,7 +56,7 @@ The professor has confirmed that students may bring their own idea and dataset.
 **Deeper component (Volet C): which incidents to read first**
 - Content-based ranking; collaborative filtering (user-based, item-based, TruncatedSVD) on the organisation x detector false-alarm matrix; a hybrid.
 - Score against expert `QueueRank` with Precision@K, Recall@K and coverage. Use a content or global fallback for the zero-history holdout. Measure personalised collaborative filtering in a separate development experiment with candidate interactions withheld from fitting.
-- The reproduced detector-rarity reference is Precision@10 of 0.3189 on 111 held-out queues. Keep the project target above 0.38 on those same queues.
+- The reproduced detector-rarity reference is 0.3189 for predicted top-10 agreement with the expert top 10, averaged across 111 cold queues. Keep the project target above 0.38 on those same queues.
 - The remediation-action recommender is dropped: 96% of training action labels are one class.
 
 **Evaluation**
@@ -76,7 +76,7 @@ The professor has confirmed that students may bring their own idea and dataset.
 
 | Need | Choice | Fallback |
 |---|---|---|
-| Training | Colab Pro, High-RAM CPU runtime (remaining units: unverified) | the laptop |
+| Training | Local CPU for the Part 4 development runs | Colab CPU if local cost requires it |
 | Optional LLM experiment | Tinker: one capped LoRA fine-tune of Qwen3-8B on serialised incidents, compared with the same model zero-shot and the best scikit-learn model. GUIDE has no free text, so it stays out of the demo. | GPT-OSS-20B |
 | Hosting | Streamlit Community Cloud, pipelines on a free Hugging Face model repository (no Space: the free account only allows ZeroGPU Gradio Spaces) | Render free web service |
 | Interface | Streamlit with three tabs: queue, incident, evaluation | a demo notebook calling the same pipeline |

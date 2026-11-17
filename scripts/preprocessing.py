@@ -23,7 +23,14 @@ CATEGORICAL_FEATURES = ["dominant_detector", "dominant_category"]
 FEATURE_COLUMNS = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
 
-def make_preprocessor(*, max_detector_categories=64):
+def feature_columns(*, include_impacted=True, max_detector_categories=64):
+    """Return the columns consumed by the matching preprocessing configuration."""
+    numeric = [name for name in NUMERIC_FEATURES if include_impacted or name != "impacted_evidence_count"]
+    categorical = CATEGORICAL_FEATURES if max_detector_categories is not None else ["dominant_category"]
+    return numeric + categorical
+
+
+def make_preprocessor(*, max_detector_categories=64, include_impacted=True):
     """Return a fresh transformer to put inside each model pipeline."""
     # Numbers: fill gaps with the training median, log1p to tame the long tail, then standardise.
     numeric = Pipeline([
@@ -31,7 +38,10 @@ def make_preprocessor(*, max_detector_categories=64):
         ("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),
         ("scale", StandardScaler()),
     ])
-    transformers = [("numeric", numeric, NUMERIC_FEATURES)]
+    selected = feature_columns(
+        include_impacted=include_impacted, max_detector_categories=max_detector_categories
+    )
+    transformers = [("numeric", numeric, [name for name in selected if name in NUMERIC_FEATURES])]
     if max_detector_categories is not None:
         # Detectors: one-hot the most frequent training detectors. Rare ones share one
         # bucket, and a detector never seen in training also falls into that bucket.
