@@ -8,9 +8,9 @@ Three static pages built from one source. They work offline, with no CDN or exte
 |---|---|---|
 | Brief | `index.html` | The whole Part 1 doc, with a side nav, the clickable error-cost table and the auto-close explorer |
 | Journey | `journey.html` | "One incident's journey": scrollytelling from evidence rows to the analyst's decision |
-| Poster | `poster.html`, `poster.pdf` | One A2 portrait page |
+| Poster | `poster.html`, `poster.pdf` | Updated HTML and the archived A2 PDF from before the explanation and split corrections |
 
-[Open the brief source](01_business_understanding.md) | [Browse the brief HTML](index.html) | [Browse the journey HTML](journey.html) | [View the poster PDF](poster.pdf)
+[Open the brief source](01_business_understanding.md) | [Browse the brief HTML](index.html) | [Browse the journey HTML](journey.html) | [View the current poster](poster.html) | [Archived poster PDF](poster.pdf)
 
 [Rebuild](#rebuild) | [Source and section mapping](#single-source-of-truth) | [Example data](#example-data) | [Design](#design-palette-icons-illustrations) | [Pages setup](#github-pages) | [QA](#qa)
 
@@ -87,6 +87,10 @@ Inline marks:
 ## Example data
 
 The explorer uses 200 made-up incidents, with a fixed seed set in `build/ui.json`. They are labelled "Example data - illustrative, not model results". Their class mix (98 BP, 61 FP, 41 TP) roughly follows the graded GUIDE incidents, and every score is invented. The journey's example cards are also labelled "Example".
+
+## Part 1 figures
+
+Run `python scripts/generate_part1_figures.py` from the repository root to regenerate the four Part 1 SVG diagrams, their dark versions and the copies used in the brief. The script contains their vector artwork and light-to-dark palette mapping. The known-versus-unseen chart displays the recorded detector lookup scores rounded to two decimals.
 
 ## Design: palette, icons, illustrations
 

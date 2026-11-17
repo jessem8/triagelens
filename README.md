@@ -68,8 +68,8 @@ python -m pip install -r requirements.txt
 |---|---|---|
 | 1 | `python scripts/download_guide.py` | The three CSV files in `data/raw/`, with a row-count check. |
 | 1 | `node docs/build.js` (optional, needs Node.js) | The HTML pages of the brief, rebuilt from `docs/01_business_understanding.md`. |
-| 2 | `jupyter execute --inplace notebooks/02_data_understanding.ipynb` | The data audit and the two reference scores. About one to four minutes. |
-| 3 | `python scripts/prepare_guide.py` | `data/processed/incidents.parquet`, `data/processed/org_detector.parquet` and the three files in `splits/`. About ten minutes. The last line prints PASS when every count equals [docs/preparation_audit.json](docs/preparation_audit.json). |
+| 2 | Read [the saved audit](notebooks/02_data_understanding.ipynb) | Historical counts and reference scores. Replay requires explicit opt-in because it opens the holdout. |
+| 3 | `python scripts/prepare_guide.py` | The incident and pair tables, three split manifests and separate development Parquets. The script checks counts and ordered split fingerprints against [the reference audit](docs/preparation_audit.json) before replacing any files. |
 | 3 | `jupyter execute --timeout=3600 --inplace notebooks/03_preparation.ipynb` | The same build, followed by the checks on the saved files. |
 | 3 | `jupyter execute --timeout=7200 --inplace notebooks/03_development_diagnostics.ipynb` | First checks on development organisations. Run it after the preparation. |
 
@@ -106,7 +106,7 @@ Parts 4 to 8 have not started, so there is no trained model yet. The numbers bel
 | Detector lookup, macro-F1 on the official split | 0.6769 | Part 2, section 9 |
 | Detector lookup, macro-F1 on the organisation holdout | 0.4324 | Part 2, section 9 |
 | Holdout incidents whose detector was never seen in development | 54,656 of 188,378 | Part 2, section 9 |
-| Detector rarity, Precision@10 on the 111 held-out expert queues | 0.3189 (picking at random: 0.0688) | Part 2, section 9 |
+| Detector rarity, predicted top-10 agreement with expert top-10 on 111 cold queues | 0.3189 (picking at random: 0.0688) | Part 2, section 9 |
 | Logistic regression probe, mean macro-F1 over the 5 development folds | 0.5037 with the detector feature (0.4656 to 0.6152 per fold), 0.4098 without it | Part 3 diagnostics |
 | Same probe, all out-of-fold predictions pooled | 0.5295 (95% interval 0.4450 to 0.5982 when resampling organisations) | Part 3 diagnostics |
 | Principal components needed for 90% of the variance | 10 of 89 prepared columns, on a training sample | Part 3 diagnostics |
@@ -168,21 +168,25 @@ The split uses seed 42. The build stops with an error if an organisation sits on
 - **Fitted on training folds only:** medians, scaling and category lists live in an unfitted transformer that goes inside each model pipeline. Detector rates are rebuilt from the training rows of each fold.
 - **Organisations:** no organisation is on both sides of the holdout or of a fold. The build checks it on every run.
 - **Time:** a time-split training incident has all its evidence before the cutoff. Incidents with evidence on both sides are left out.
-- **Holdout:** used so far for dataset counts, its own grade mix and the two frozen reference scores below. Charts that relate a variable to the grade use development organisations only.
+- **Holdout:** the earlier audits recorded counts, grade mix and two frozen reference scores. Development code reads separate Parquets containing only development organisations.
 - **Labels:** incidents without a grade are dropped, never imputed. The build stops if an incident has two different grades.
 
 One limit remains: the features describe each incident as released, with all its evidence. See the known limitations.
 
 ## Known limitations
 
-- **Snapshot, not first alert.** Features describe each incident with all its evidence. 87.95% of graded incidents have a single alert, where this equals the first alert. For the rest, performance at the first alert is unverified.
+- **Snapshot availability.** Features describe each incident as released. A single alert can have multiple evidence rows. The release gives no time at which all those rows or their annotations became available. First-alert performance is unverified across the dataset.
 - **Label timing.** When analysts assigned the grades is unverified, so the time split measures drift across evidence dates, not a live deployment.
-- **Timestamps.** Microsoft perturbed them. Dates are relative, not real.
+- **Timestamps.** The GUIDE authors added noise to timestamps during anonymisation. Recorded dates describe the supplied evidence, and original event dates are unverified. [GUIDE paper, Appendix C](https://arxiv.org/html/2407.09017v4#A3)
 - **`impacted_evidence_count`.** When `EvidenceRole` is set is unverified. Part 4 has to test the model without this feature.
 - **The probe is below the target.** A plain logistic regression on the prepared features stays under 0.60 on development folds, and no auto-close threshold met the 1% rule. The incident table has eight features, and Part 4 may need more.
 - **New detectors.** 29% of holdout incidents come from a detector that never appears in development.
-- **Expert ranks.** How the 20 ranked incidents were chosen in each queue is unverified.
+- **Expert ranks.** The ranking paper describes a full sweep of eligible incidents per queue, followed by expert selection of the top 20. Exact equivalence between their eligibility set and the local graded candidate set is unverified. [Ranking paper, section 5.5](https://arxiv.org/html/2607.16963#S5.SS5)
 - **Backup dataset.** The KEV and EPSS counts in the project description have no code in this repository and are unverified.
+
+## AI assistance
+
+Jessem Abbedi's TriageLens project used generative AI for programming assistance, code review, and editing technical documentation. The notebook and scripts record the modelling choices and how to reproduce the results for the course defence.
 - **Part 1 figures.** The four static SVG figures were produced by a script that is not in this repository. The figure with the reference scores was updated by hand.
 - **Reruns.** Rebuilding gives the same rows and the same counts. The Parquet files are not byte-identical across DuckDB versions.
 

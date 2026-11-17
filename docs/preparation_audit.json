@@ -186,5 +186,10 @@
       3068,
       202182
     ]
-  ]
+  ],
+  "split_sha256": {
+    "org": "4f6345713178a1d69b1a642aa8bc99fa11f3f75bee8147e12da79bdd1247c1aa",
+    "time": "fded83dd8ab44a2efb3472ff7d496a53fc6de60018237ce01cb5b912e02864e7",
+    "official": "d74a29a709cabe17ffb62e48aca6868fa1feb509baf524b1a4cb797bddc5ab30"
+  }
 }

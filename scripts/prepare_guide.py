@@ -18,8 +18,10 @@ with docs/preparation_audit.json so a rerun can be checked against ours.
 """
 
 import argparse
+import hashlib
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -56,6 +58,10 @@ OUTPUT_VIEWS = {
 }
 # Counts from our own run, kept in Git so that a rerun can be compared with it.
 REFERENCE_AUDIT = Path("docs/preparation_audit.json")
+DEVELOPMENT_INCIDENTS = Path("data/development/incidents.parquet")
+DEVELOPMENT_RANKS = Path("data/development/expert_ranks.parquet")
+DEVELOPMENT_RANK_COUNT = 7_760  # Prior audit: 388 development queues with 20 ranks each.
+RANK_CSV = "GUIDE_Test_Queue_Rankings.csv"
 
 RAW_SOURCE = """
 SELECT *, '{source}' AS official_partition
@@ -437,26 +443,142 @@ def differences_from_reference(audit, reference_path=ROOT / REFERENCE_AUDIT):
     return [key for key in sorted(audit.keys() | reference.keys()) if audit.get(key) != reference.get(key)]
 
 
+def split_fingerprints(output_root, scratch):
+    """Hash the sorted assignment values, independent of Parquet encoding."""
+    fingerprints = {}
+    with duckdb.connect(config={"threads": 1}) as con:
+        for name in ("org", "time", "official"):
+            order = "OrgId" if name == "org" else "OrgId, IncidentId"
+            canonical = scratch / f"{name}.csv"
+            con.execute(
+                f"COPY (SELECT * FROM read_parquet(?) ORDER BY {order}) TO ? (HEADER, FORMAT CSV)",
+                [str(output_root / OUTPUTS[name]), str(canonical)],
+            )
+            with canonical.open("rb") as source:
+                fingerprints[name] = hashlib.file_digest(source, "sha256").hexdigest()
+    return fingerprints
+
+
+def export_development(stage, raw_dir):
+    """Export development rows before passing any paths to modelling code."""
+    with duckdb.connect(config={"threads": 2}) as con:
+        for name in ("org", "incidents", "time", "official"):
+            con.read_parquet(str(stage / OUTPUTS[name])).create_view(name)
+        destination = stage / DEVELOPMENT_INCIDENTS
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        con.execute("""
+            COPY (
+                SELECT i.*, o.validation_fold, t.time_partition, s.official_partition
+                FROM incidents i JOIN org o USING (OrgId)
+                JOIN time t USING (OrgId, IncidentId)
+                JOIN official s USING (OrgId, IncidentId)
+                WHERE o.org_partition = 'development'
+                ORDER BY OrgId, IncidentId
+            ) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)
+        """, [str(destination)])
+        ranks = con.read_csv(
+            str(Path(raw_dir) / RANK_CSV), header=True,
+            columns={"OrgId": "BIGINT", "IncidentId": "BIGINT", "QueueRank": "INTEGER"},
+        )
+        ranks.create_view("expert_ranks")
+        con.execute("""
+            COPY (
+                SELECT r.* FROM expert_ranks r JOIN org USING (OrgId)
+                WHERE org_partition = 'development'
+                ORDER BY OrgId, IncidentId
+            ) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)
+        """, [str(stage / DEVELOPMENT_RANKS)])
+
+
+def check_development_outputs(stage, audit):
+    """Check only the physically scoped exports against the recorded totals."""
+    expected = sum(row[3] for row in audit["org_splits"] if row[0] == "development")
+    with duckdb.connect(config={"threads": 2}) as con:
+        con.read_parquet(str(stage / DEVELOPMENT_INCIDENTS)).create_view("incidents")
+        con.read_parquet(str(stage / DEVELOPMENT_RANKS)).create_view("ranks")
+        rows, keys, invalid = con.sql("""
+            SELECT count(*), count(DISTINCT (OrgId, IncidentId)),
+                   count(*) FILTER (WHERE validation_fold IS NULL
+                                     OR time_partition = 'org_holdout')
+            FROM incidents
+        """).fetchall()[0]
+        if rows != expected or keys != expected or invalid:
+            raise ValueError("Development incidents do not match the recorded cohort.")
+        ranks, rank_keys, queue_ranks, invalid_ranks = con.sql("""
+            SELECT count(*), count(DISTINCT (r.OrgId, r.IncidentId)),
+                   count(DISTINCT (r.OrgId, QueueRank)),
+                   count(*) FILTER (WHERE official_partition IS DISTINCT FROM 'test'
+                                     OR QueueRank IS NULL OR QueueRank NOT BETWEEN 1 AND 20)
+            FROM ranks r LEFT JOIN incidents USING (OrgId, IncidentId)
+        """).fetchall()[0]
+        if not ranks == rank_keys == queue_ranks == DEVELOPMENT_RANK_COUNT or invalid_ranks:
+            raise ValueError("Development ranks do not match the recorded official-test ranks.")
+
+
+def accept_outputs(stage, output_root, paths):
+    """Keep the previous files if promotion fails."""
+    promoted = []
+    backup = stage / "previous"
+    backup.mkdir()
+    try:
+        for path in paths:
+            destination = output_root / path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if destination.exists():
+                previous = backup / path
+                previous.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(destination, previous)
+            (stage / path).replace(destination)
+            promoted.append(path)
+    except OSError:
+        for path in reversed(promoted):
+            previous = backup / path
+            if previous.exists():
+                previous.replace(output_root / path)
+            else:
+                (output_root / path).unlink()
+        raise
+
+
+def build_verified(raw_dir, output_root=ROOT):
+    """Check a fresh staging build before replacing local prepared inputs."""
+    output_root = Path(output_root).resolve()
+    work_dir = output_root / "data"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="guide-staging-", dir=work_dir) as work:
+        stage = Path(work)
+        audit = build(raw_dir, stage)
+        audit["split_sha256"] = split_fingerprints(stage, stage)
+        differences = differences_from_reference(audit)
+        if differences:
+            raise ValueError(f"Staged preparation differs from {REFERENCE_AUDIT}: {', '.join(differences)}.")
+        export_development(stage, raw_dir)
+        check_development_outputs(stage, audit)
+        (stage / OUTPUTS["audit"]).write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
+        lock = work_dir / ".guide-promotion"
+        lock.mkdir()
+        try:
+            accept_outputs(stage, output_root, (*OUTPUTS.values(), DEVELOPMENT_INCIDENTS, DEVELOPMENT_RANKS))
+        finally:
+            lock.rmdir()
+    return audit
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build incident-level GUIDE data and split manifests.")
     parser.add_argument("--raw-dir", type=Path, default=ROOT / "data/raw")
-    parser.add_argument("--update-reference", action="store_true",
-                        help="save this run's counts as docs/preparation_audit.json")
     args = parser.parse_args()
-    audit = build(args.raw_dir)
+    try:
+        audit = build_verified(args.raw_dir)
+    except ValueError as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
     print(f"Loaded {audit['raw_evidence_rows']:,} evidence rows.")
     for name, rows in audit["output_rows"].items():
         print(f"Wrote {rows:,} rows to {OUTPUTS[name]}.")
     print("Split checks passed: no organisation crosses the holdout or a fold, no incident crosses the cutoff.")
-    if args.update_reference:
-        (ROOT / REFERENCE_AUDIT).write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
-        print(f"Saved the counts to {REFERENCE_AUDIT}.")
-        return 0
-    different = differences_from_reference(audit)
-    if different:
-        print(f"FAIL: these counts differ from {REFERENCE_AUDIT}: {', '.join(different)}.")
-        return 1
-    print(f"PASS: every count matches {REFERENCE_AUDIT}.")
+    print(f"PASS: counts and ordered split fingerprints match {REFERENCE_AUDIT}.")
+    print(f"Exported {DEVELOPMENT_INCIDENTS} and {DEVELOPMENT_RANKS}.")
     return 0
 
 

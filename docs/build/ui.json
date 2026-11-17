@@ -207,7 +207,7 @@
         "brief": "problem-types",
         "briefLabel": "Problem types",
         "quotes": [
-          "**Grade** each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and the reasons behind it (detectors, categories, ATT&CK techniques, entity types)."
+          "**Grade** each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and an explanation based on model inputs such as detectors and categories."
         ],
         "icon": "tag",
         "picto": "machine--learning--model"
@@ -263,7 +263,7 @@
       "rows": [
         "Incident grade",
         "Real attack or not",
-        "Grade from text (extra)"
+        "Serialized incident experiment (extra)"
       ],
       "icon": "classification"
     },
@@ -316,10 +316,10 @@
       "True positive|Sent to analyst, top of queue": "**Rank** each organisation's queue so the incidents worth reading come first.",
       "Benign positive|Auto-closed (not read)": "Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks.",
       "Benign positive|Sent to analyst, low in queue": "Confusing BP with FP is the mildest error, because both lead to closing the incident.",
-      "Benign positive|Sent to analyst, top of queue": "Alahmadi et al. (USENIX Security 2022) argue the other side: false positives are equally critical, because they bury real alerts and wear analysts down.",
+      "Benign positive|Sent to analyst, top of queue": "Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks.",
       "False positive|Auto-closed (not read)": "Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks.",
       "False positive|Sent to analyst, low in queue": "Confusing BP with FP is the mildest error, because both lead to closing the incident.",
-      "False positive|Sent to analyst, top of queue": "Alahmadi et al. (USENIX Security 2022) argue the other side: false positives are equally critical, because they bury real alerts and wear analysts down."
+      "False positive|Sent to analyst, top of queue": "Auto-close exists to cut false-alarm load, and its threshold exists to limit missed attacks."
     },
     "hint": "Select a cell to see why."
   },
@@ -348,7 +348,7 @@
     "bars": [
       {
         "label": "Official split",
-        "sub": "known organisations",
+        "sub": "mostly known organisations",
         "value": 0.6769
       },
       {
