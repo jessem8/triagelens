@@ -4,7 +4,7 @@ A queue assistant for a security operations centre (SOC), built on Microsoft's G
 
 [Project brief](triagelens.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
 
-> Parts 1-3 are done. Parts 4-8 have not started. The current scores are reference points and development diagnostics.
+> Parts 1-3 are done. Part 4 development deliverables are complete. Final evaluation is pending.
 
 | Read to... | Start here |
 |---|---|
@@ -42,11 +42,11 @@ flowchart LR
 </details>
 
 <details>
-<summary>Parts 4-8 | not started</summary>
+<summary>Parts 4-8</summary>
 
 | # | Part | What it does | Status | Where |
 |---|---|---|---|---|
-| 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a cost-based threshold. | Not started | |
+| 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a separate closure-risk pipeline. | Development deliverables complete; final evaluation pending | [Notebook](notebooks/04_supervised.ipynb), [results](reports/04_supervised/README.md) |
 | 5 | Unsupervised models | K-Means, CAH and DBSCAN on PCA features, cluster profiles and an anomaly check. | Not started | |
 | 6 | Deeper component | Three recommenders that order the queue (content-based, collaborative, hybrid), scored against expert ranks. | Not started | |
 | 7 | Deployment and demo | A Streamlit app, a model card, a monitoring plan and a user guide. | Not started | |
@@ -72,6 +72,10 @@ python -m pip install -r requirements.txt
 | 3 | `python scripts/prepare_guide.py` | The incident and pair tables, three split manifests and separate development Parquets. The script checks counts and ordered split fingerprints against [the reference audit](docs/preparation_audit.json) before replacing any files. |
 | 3 | `jupyter execute --timeout=3600 --inplace notebooks/03_preparation.ipynb` | The same build, followed by the checks on the saved files. |
 | 3 | `jupyter execute --timeout=7200 --inplace notebooks/03_development_diagnostics.ipynb` | First checks on development organisations. Run it after the preparation. |
+| 4 | `python -m scripts.train_supervised all` | Smoke, separate safety pipeline, 17 configurations on five folds for both targets, and Ridge. Matching completed benchmark shards are reused. |
+| 4 | `python -m scripts.supervised_evaluation` | Reconciled metrics, chronological experiment, explanations and local reload-checked grading bundles. |
+| 4 | `python -m scripts.supervised_feature_probe` | One matched development comparison with extra snapshot features when the core comparison stays below 0.60. |
+| 4 | `jupyter execute --timeout=7200 --inplace notebooks/04_supervised.ipynb` | Reconciles current predictions, explains the results and writes aggregate reports and figures. |
 
 If the raw files are somewhere else, pass `--raw-dir PATH` to the script and set the `GUIDE_RAW_DIR` environment variable for the Part 3 notebooks.
 
@@ -95,7 +99,7 @@ The script needs no Kaggle account. It saves the files to `data/raw/`, skips fil
 
 ## Current results
 
-Parts 4 to 8 have not started, so there is no trained model yet. The numbers below are the dataset facts and the reference points the models will have to beat.
+The Part 4 models use development organisations only. The separate final holdout evaluation is pending. Read the [supervised notebook](notebooks/04_supervised.ipynb) and [development results](reports/04_supervised/README.md) for the full comparison, class metrics, slices and limitations.
 
 | Result | Value | Source |
 |---|---|---|
@@ -112,6 +116,11 @@ Parts 4 to 8 have not started, so there is no trained model yet. The numbers bel
 | Principal components needed for 90% of the variance | 10 of 89 prepared columns, on a training sample | Part 3 diagnostics |
 | Mean-rate baseline for the Ridge target, development fold 0 | MAE 0.3739, RMSE 0.4168, R2 -0.0003 | Part 3 diagnostics |
 | Auto-close threshold meeting the 1% rule with the probe | None | Part 3 diagnostics |
+| Best core grade model, mean fold / pooled development macro-F1 | 0.5369 / 0.5571, balanced linear SVM | Part 4 |
+| Separately trained attack classifier, mean fold / pooled macro-F1 | 0.5905 / 0.5922, undersampled linear SVM | Part 4 |
+| Ridge versus fit-mean baseline, pooled RMSE on 10,548 validation pairs | 0.4283 / 0.4193 | Part 4 |
+| Chronological development macro-F1, with 2,701 overlapping organisations | 0.6483 on 395,085 post-cutoff incidents | Part 4 |
+| Auto-close threshold qualifying in the separate safety pipeline | None; analyst review for every incident | Part 4 |
 
 Targets from the project description: macro-F1 of at least 0.60 on the organisation holdout, and Precision@10 above 0.38 on the held-out queues.
 
@@ -178,15 +187,13 @@ One limit remains: the features describe each incident as released, with all its
 - **Snapshot availability.** Features describe each incident as released. A single alert can have multiple evidence rows. The release gives no time at which all those rows or their annotations became available. First-alert performance is unverified across the dataset.
 - **Label timing.** When analysts assigned the grades is unverified, so the time split measures drift across evidence dates, not a live deployment.
 - **Timestamps.** The GUIDE authors added noise to timestamps during anonymisation. Recorded dates describe the supplied evidence, and original event dates are unverified. [GUIDE paper, Appendix C](https://arxiv.org/html/2407.09017v4#A3)
-- **`impacted_evidence_count`.** When `EvidenceRole` is set is unverified. Part 4 has to test the model without this feature.
-- **The probe is below the target.** A plain logistic regression on the prepared features stays under 0.60 on development folds, and no auto-close threshold met the 1% rule. The incident table has eight features, and Part 4 may need more.
+- **`impacted_evidence_count`.** When `EvidenceRole` is set is unverified. Part 4 measures matched models with and without the feature.
+- **Development performance.** The best core grade mean fold macro-F1 is 0.0631 below 0.60. On unseen or missing dominant detectors, grade-model TP recall is 1.23% and binary-model TP recall is 2.33%. Final target attainment is unverified.
+- **Closure risk.** No safety cutoff qualifies. The prespecified 0.01 diagnostic cutoff would close 260 incidents, including 26 true positives. Every incident stays with the analyst.
 - **New detectors.** 29% of holdout incidents come from a detector that never appears in development.
 - **Expert ranks.** The ranking paper describes a full sweep of eligible incidents per queue, followed by expert selection of the top 20. Exact equivalence between their eligibility set and the local graded candidate set is unverified. [Ranking paper, section 5.5](https://arxiv.org/html/2607.16963#S5.SS5)
 - **Backup dataset.** The KEV and EPSS counts in the project description have no code in this repository and are unverified.
 
-## AI assistance
-
-Jessem Abbedi's TriageLens project used generative AI for programming assistance, code review, and editing technical documentation. The notebook and scripts record the modelling choices and how to reproduce the results for the course defence.
 - **Part 1 figures.** The four static SVG figures were produced by a script that is not in this repository. The figure with the reference scores was updated by hand.
 - **Reruns.** Rebuilding gives the same rows and the same counts. The Parquet files are not byte-identical across DuckDB versions.
 

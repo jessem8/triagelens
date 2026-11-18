@@ -83,6 +83,14 @@ The build pools the official sources before the primary split and sorts the grad
 
 Development modelling reads `data/development/incidents.parquet`. It contains 821,950 graded incidents from the five development folds, with the incident schema plus `validation_fold`, `time_partition` and `official_partition`. These three columns select cohorts and stay outside the model. `data/development/expert_ranks.parquet` is a separate file for development ranking evaluation. The full tables and rank CSV stay on the preparation and final-evaluation side of the boundary.
 
+### Part 4 development feature probe
+
+`python -m scripts.supervised_feature_probe` builds an additional development table when the core classifier comparison remains below 0.60 mean fold macro-F1. `data/development/feature_probe.parquet` has the same ordered incident keys and adds entity-type evidence counts, the distinct snapshot categories and the dominant numeric AlertTitle code. Ties for the dominant title use the lowest numeric code after counting distinct alerts. The script filters raw rows to the audited development keys before aggregation and uses the preparation deduplication rule. It verifies every incident's retained evidence count against the base table.
+
+`data/development/feature_probe.json` records the input and output hashes, raw source hashes and the reconciliation counts. The base preparation audit and split assignments stay fixed. The experiment fits a category vocabulary and capped title encoding inside each fold, using log-transformed entity-type counts. The fitted expansion describes a released snapshot. Its availability at the first alert is unverified.
+
+The probe compares one combined expansion with the selected core logistic or linear SVM recipe on identical training samples and validation keys. The development evidence rule requires a mean fold macro-F1 gain of at least 0.01 and a positive lower bound on the paired whole-organisation pooled gain interval. The experiment report records whether it met that rule.
+
 The drift experiment uses development organisations and a cutoff of 00:00 UTC on 10 June 2024. Train on incidents whose last evidence is strictly before the cutoff. Test on incidents whose first evidence is on or after it. Exclude incident snapshots that cross the cutoff or contain missing times. The release has evidence timestamps. When analysts assigned the training grades is unverified, so the experiment measures drift across evidence dates. The two drift partitions can share organisations.
 
 The official manifest reproduces the release split for comparison. Keep any official-split training run independent of development, tuning and final evaluation under the organisation split. Part 6 uses the candidate selection below for the ranking benchmark.
