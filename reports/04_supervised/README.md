@@ -8,6 +8,8 @@ At the diagnostic cutoff of 0.01, the separate safety model would have proposed 
 
 Every core configuration scored all 821,950 development incidents from 4,575 organisations once across five fixed folds. These full-snapshot results support development selection. The reserved final holdout was excluded.
 
+The [development queue comparison](queue_check.md) measures agreement with expert priorities and attack yield in the first ten incidents. It also breaks down the grade-model gain by fold.
+
 ## Grade and attack classification
 
 The selected core grade recipe is linear_svm_balanced, with mean fold macro-F1 0.5369 and pooled macro-F1 0.5571. Its development difference from the 0.60 target is -0.0631. The separately fitted attack recipe is linear_svm_undersampled, with mean fold macro-F1 0.5905. Final target attainment is unverified.

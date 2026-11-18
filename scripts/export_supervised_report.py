@@ -70,6 +70,8 @@ def export_report(root):
         f"Every core configuration scored all {evaluation['oof_population']['rows']:,} development incidents "
         f"from {evaluation['oof_population']['organisations']:,} organisations once across five fixed folds. "
         "These full-snapshot results support development selection. The reserved final holdout was excluded.",
+        "The [development queue comparison](queue_check.md) measures agreement with expert priorities "
+        "and attack yield in the first ten incidents. It also breaks down the grade-model gain by fold.",
         "## Grade and attack classification",
         f"The selected core grade recipe is {selected['grade']}, with mean fold macro-F1 "
         f"{grade['mean_fold_macro_f1']:.4f} and pooled macro-F1 {grade['pooled']['macro_f1']:.4f}. "
