@@ -2,7 +2,7 @@
 
 A queue assistant for a security operations centre (SOC), built on Microsoft's GUIDE dataset and tested on organisations it has never seen. University project for Advanced Machine Learning (4CC2), following CRISP-DM.
 
-[Project brief](triagelens.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
+[Project brief](triagelens.md) | [Part 4 report](reports/04_supervised/README.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
 
 > Parts 1-3 are done. Part 4 development deliverables are complete. Final evaluation is pending.
 
@@ -67,6 +67,7 @@ python -m pip install -r requirements.txt
 | Part | Command | What you get |
 |---|---|---|
 | 1 | `python scripts/download_guide.py` | The three CSV files in `data/raw/`, with a row-count check. |
+| 1 | `python scripts/generate_part1_figures.py` | The four Part 1 SVG figures in `docs/figures/`. |
 | 1 | `node docs/build.js` (optional, needs Node.js) | The HTML pages of the brief, rebuilt from `docs/01_business_understanding.md`. |
 | 2 | Read [the saved audit](notebooks/02_data_understanding.ipynb) | Historical counts and reference scores. Replay requires explicit opt-in because it opens the holdout. |
 | 3 | `python scripts/prepare_guide.py` | The incident and pair tables, three split manifests and separate development Parquets. The script checks counts and ordered split fingerprints against [the reference audit](docs/preparation_audit.json) before replacing any files. |
@@ -75,7 +76,7 @@ python -m pip install -r requirements.txt
 | 4 | `python -m scripts.train_supervised all` | Smoke, separate safety pipeline, 17 configurations on five folds for both targets, and Ridge. Matching completed benchmark shards are reused. |
 | 4 | `python -m scripts.supervised_evaluation` | Reconciled metrics, chronological experiment, explanations and local reload-checked grading bundles. |
 | 4 | `python -m scripts.supervised_feature_probe` | One matched development comparison with extra snapshot features when the core comparison stays below 0.60. |
-| 4 | `jupyter execute --timeout=7200 --inplace notebooks/04_supervised.ipynb` | Reconciles current predictions, explains the results and writes aggregate reports and figures. |
+| 4 | `jupyter execute --timeout=7200 --inplace notebooks/04_supervised.ipynb` | Reads the evaluated development run and writes the report, aggregate metrics and figures. |
 
 If the raw files are somewhere else, pass `--raw-dir PATH` to the script and set the `GUIDE_RAW_DIR` environment variable for the Part 3 notebooks.
 
@@ -116,6 +117,7 @@ The Part 4 models use development organisations only. The separate final holdout
 | Principal components needed for 90% of the variance | 10 of 89 prepared columns, on a training sample | Part 3 diagnostics |
 | Mean-rate baseline for the Ridge target, development fold 0 | MAE 0.3739, RMSE 0.4168, R2 -0.0003 | Part 3 diagnostics |
 | Auto-close threshold meeting the 1% rule with the probe | None | Part 3 diagnostics |
+| Detector lookup, mean fold macro-F1 on the five development folds | 0.5050 | Part 4 |
 | Best core grade model, mean fold / pooled development macro-F1 | 0.5369 / 0.5571, balanced linear SVM | Part 4 |
 | Separately trained attack classifier, mean fold / pooled macro-F1 | 0.5905 / 0.5922, undersampled linear SVM | Part 4 |
 | Ridge versus fit-mean baseline, pooled RMSE on 10,548 validation pairs | 0.4283 / 0.4193 | Part 4 |
@@ -194,7 +196,6 @@ One limit remains: the features describe each incident as released, with all its
 - **Expert ranks.** The ranking paper describes a full sweep of eligible incidents per queue, followed by expert selection of the top 20. Exact equivalence between their eligibility set and the local graded candidate set is unverified. [Ranking paper, section 5.5](https://arxiv.org/html/2607.16963#S5.SS5)
 - **Backup dataset.** The KEV and EPSS counts in the project description have no code in this repository and are unverified.
 
-- **Part 1 figures.** The four static SVG figures were produced by a script that is not in this repository. The figure with the reference scores was updated by hand.
 - **Reruns.** Rebuilding gives the same rows and the same counts. The Parquet files are not byte-identical across DuckDB versions.
 
 ## Repo map
@@ -208,7 +209,9 @@ DECISIONS.md                  one line per project-level decision
 requirements.txt              pinned packages for every part
 docs/
   01_business_understanding.md   Part 1 brief
-  index.html, journey.html, poster.html, poster.pdf   pages built from the brief
+  index.html, journey.html, poster.html   pages built from the brief
+  poster.pdf                      archived Part 1 poster
+  figures/                        Part 1 SVG figures
   build.js, build/               the script and sources that build those pages
   data_contract.md               Part 3: columns, splits and rules for Parts 4 to 6
   preparation_audit.json         Part 3: reference counts of our own build
@@ -216,13 +219,21 @@ notebooks/
   02_data_understanding.ipynb        Part 2
   03_preparation.ipynb               Part 3: build and checks
   03_development_diagnostics.ipynb   Part 3: first checks on development organisations
+  04_supervised.ipynb                Part 4: development experiments and results
+reports/
+  04_supervised/                 Part 4 report, aggregate metrics, curves and figures
 scripts/
   download_guide.py           Part 1: download and row-count check
+  generate_part1_figures.py   Part 1: rebuild the four SVG figures
   prepare_guide.py            Part 3: incident table, splits, split checks
   preprocessing.py            Part 3: feature list, unfitted preprocessing, undersampling
   evaluation_data.py          Part 3: inputs for the ranking and Ridge experiments
   development_diagnostics.py  Part 3: helpers for the diagnostics notebook
   dbscan_novelty.py           Part 3: the rule Part 5 uses for its anomaly check
+  train_supervised.py         Part 4: fit and score development models
+  supervised_evaluation.py   Part 4: reconcile predictions and evaluate development results
+  supervised_feature_probe.py Part 4: compare one expanded feature set
+  export_supervised_report.py Part 4: write the report and aggregate JSON
 data/, splits/                generated locally, never committed
 ```
 

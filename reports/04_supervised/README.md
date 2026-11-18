@@ -1,6 +1,10 @@
 # TriageLens | Supervised development
 
-Development experiment results; final evaluation pending.
+On the same five development folds, detector lookup reached 0.5050 mean fold macro-F1 and the selected grade model reached 0.5369. The project target is 0.60 on the reserved final unseen-organisation evaluation, which is pending. Macro-F1 averages each grade's F1, which balances precision (how often a predicted grade is correct) and recall (how many incidents of that grade the model finds).
+
+The binary classifier missed an attack in the explanation fold. It predicted Other with a decision margin of -0.2010, where zero separates the two classes. The incident's dominant detector had appeared in the fitting data.
+
+At the diagnostic cutoff of 0.01, the separate safety model would have proposed 260 closures, including 26 real attacks. No cutoff qualified. Every incident goes to analyst review.
 
 Every core configuration scored all 821,950 development incidents from 4,575 organisations once across five fixed folds. These full-snapshot results support development selection. The reserved final holdout was excluded.
 
