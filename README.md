@@ -4,7 +4,7 @@ A queue assistant for a security operations centre (SOC), built on Microsoft's G
 
 [Project brief](triagelens.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
 
-> Parts 1-3 are done. Parts 4-8 have not started. The current scores are reference points and development diagnostics.
+> Parts 1-3 are done. Part 4 development deliverables are complete. Final evaluation is pending.
 
 | Read to... | Start here |
 |---|---|
@@ -46,7 +46,7 @@ flowchart LR
 
 | # | Part | What it does | Status | Where |
 |---|---|---|---|---|
-| 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a separate closure-risk pipeline. | Development review | [Notebook](notebooks/04_supervised.ipynb), [results](reports/04_supervised/README.md) |
+| 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a separate closure-risk pipeline. | Development deliverables complete; final evaluation pending | [Notebook](notebooks/04_supervised.ipynb), [results](reports/04_supervised/README.md) |
 | 5 | Unsupervised models | K-Means, CAH and DBSCAN on PCA features, cluster profiles and an anomaly check. | Not started | |
 | 6 | Deeper component | Three recommenders that order the queue (content-based, collaborative, hybrid), scored against expert ranks. | Not started | |
 | 7 | Deployment and demo | A Streamlit app, a model card, a monitoring plan and a user guide. | Not started | |
@@ -194,9 +194,6 @@ One limit remains: the features describe each incident as released, with all its
 - **Expert ranks.** The ranking paper describes a full sweep of eligible incidents per queue, followed by expert selection of the top 20. Exact equivalence between their eligibility set and the local graded candidate set is unverified. [Ranking paper, section 5.5](https://arxiv.org/html/2607.16963#S5.SS5)
 - **Backup dataset.** The KEV and EPSS counts in the project description have no code in this repository and are unverified.
 
-## AI assistance
-
-Jessem Abbedi's TriageLens project used generative AI for programming assistance, code review, and editing technical documentation. The notebook and scripts record the modelling choices and how to reproduce the results for the course defence.
 - **Part 1 figures.** The four static SVG figures were produced by a script that is not in this repository. The figure with the reference scores was updated by hand.
 - **Reruns.** Rebuilding gives the same rows and the same counts. The Parquet files are not byte-identical across DuckDB versions.
 

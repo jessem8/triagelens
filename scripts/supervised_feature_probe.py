@@ -1,6 +1,7 @@
 """Run one matched development experiment with extra GUIDE snapshot features."""
 
 import argparse
+import inspect
 import json
 import math
 import warnings
@@ -11,7 +12,7 @@ from time import perf_counter
 from scripts.train_supervised import (
     DEVELOPMENT, EXPECTED_ROWS, FOLDS, KEYS, RUN_DIR, TARGETS, THREADS, Config,
     database_path, file_sha256, load_development, make_classifier, outcome, read_json,
-    sample_fit, save_bundle, score_classifier, write_json, write_parquet,
+    provenance, sample_fit, save_bundle, score_classifier, signature, write_json, write_parquet,
 )
 
 import duckdb
@@ -32,6 +33,43 @@ FEATURE_AUDIT = FEATURE_PROBE.with_suffix(".json")
 EXTRA_COLUMNS = ["entity_counts", "snapshot_categories", "dominant_title_code"]
 TITLE_CAP = 128
 MIN_FOLD_GAIN = 0.01
+
+
+def check_benchmark(development, run_dir):
+    """Require the core model recipe, environment and development data before fitting."""
+    manifest = read_json(run_dir / "benchmark_manifest.json")
+    current = provenance(development)
+    for field in ("data_sha256", "source_sha256", "environment", "seed"):
+        if current[field] != manifest["provenance"][field]:
+            raise ValueError(f"Current {field} differs from the recorded benchmark.")
+    evaluation = read_json(run_dir / "evaluation.json")
+    if evaluation["evaluation_source_sha256"] != file_sha256(ROOT / "scripts/supervised_evaluation.py"):
+        raise ValueError("Current evaluation helpers differ from the recorded benchmark evaluation.")
+    return manifest
+
+
+def feature_recipe_digest():
+    """Bind the builder body and its shared SQL constants to each generated table."""
+    return signature({
+        "builder": inspect.getsource(build_features),
+        "raw_source": RAW_SOURCE,
+        "raw_files": RAW_FILES,
+        "workflow_fields": WORKFLOW_FIELDS,
+        "buckets": BUCKETS,
+        "preparation_source_sha256": file_sha256(ROOT / "scripts/prepare_guide.py"),
+        "duckdb_version": duckdb.__version__,
+    })
+
+
+def check_feature_audit(development, extras, audit):
+    """Reject inputs made by a different or unstamped preparation recipe."""
+    expected = {
+        "data_sha256": file_sha256(development),
+        "feature_sha256": file_sha256(extras),
+        "feature_recipe_sha256": feature_recipe_digest(),
+    }
+    if any(audit.get(name) != value for name, value in expected.items()):
+        raise ValueError("Feature inputs or builder recipe changed. Run the build stage again.")
 
 
 def build_features(raw_dir, development, destination):
@@ -141,17 +179,28 @@ def org_confusions(actual, predicted, org_codes, count, classes):
     return np.bincount(scores, minlength=count * width).reshape(count, width)
 
 
-def evaluate_expansion(development, extras, run_dir, build_checks):
+def evaluate_expansion(development, extras, run_dir, build_checks, folds=FOLDS):
     evaluation = read_json(run_dir / "evaluation.json")
-    manifest = read_json(run_dir / "benchmark_manifest.json")
-    if (evaluation["benchmark_fingerprint"] != manifest["fingerprint"]
-            or file_sha256(development) != manifest["provenance"]["data_sha256"]):
+    manifest = check_benchmark(development, run_dir)
+    check_feature_audit(development, extras, build_checks)
+    if evaluation["benchmark_fingerprint"] != manifest["fingerprint"]:
         raise ValueError("The development inputs and core benchmark do not match.")
     reports = evaluation["targets"]["grade"]["configurations"]
     possible = [name for name, row in reports.items() if row["config"]["family"] in {"logistic", "linear_svm"}]
     base_name = min(possible, key=lambda name: (-reports[name]["mean_fold_macro_f1"], name))
     config = Config(**reports[base_name]["config"])
     classes = TARGETS["grade"]
+    expanded_name = f"{base_name}_feature_probe"
+    probe_fingerprint = signature({
+        "benchmark_fingerprint": manifest["fingerprint"],
+        "feature_sha256": build_checks["feature_sha256"],
+        "feature_recipe_sha256": build_checks["feature_recipe_sha256"],
+        "probe_source_sha256": file_sha256(Path(__file__)),
+        "evaluation_source_sha256": evaluation["evaluation_source_sha256"],
+        "configuration": reports[base_name]["config"],
+        "class_order": list(classes),
+    })
+    probe_manifest = {"fingerprint": probe_fingerprint}
     rows = load_development(development)
     with duckdb.connect(config={"threads": THREADS}) as con:
         extra_rows = con.read_parquet(str(extras)).order(", ".join(KEYS)).df()
@@ -165,7 +214,7 @@ def evaluate_expansion(development, extras, run_dir, build_checks):
     expanded_org = base_org.copy()
     summaries = []
     target = "grade"
-    for fold in FOLDS:
+    for fold in folds:
         fit = rows.loc[rows.validation_fold.ne(fold)]
         valid = rows.loc[rows.validation_fold.eq(fold)]
         base_path = database_path(run_dir, target, base_name, fold)
@@ -173,15 +222,54 @@ def evaluate_expansion(development, extras, run_dir, build_checks):
         sampled = sample_fit(fit, target, config)
         if len(sampled) != base_record["fit_rows"] or not set(sampled.OrgId).isdisjoint(valid.OrgId):
             raise ValueError("The matched feature probe does not have the base model training cohort.")
-        model = expanded_classifier(config)
-        start = perf_counter()
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always", ConvergenceWarning)
-            model.fit(sampled[columns], outcome(sampled, target))
-        fit_seconds = perf_counter() - start
-        start = perf_counter()
-        predictions, scores, score_type, _ = score_classifier(model, valid[columns])
-        score_seconds = perf_counter() - start
+        prediction_path = run_dir / "feature_probe_oof" / f"fold{fold}.parquet"
+        metadata_path = prediction_path.with_suffix(".json")
+        cached = metadata_path.is_file() and prediction_path.is_file()
+        if cached:
+            cached = read_json(metadata_path).get("fingerprint") == probe_fingerprint
+        if cached:
+            saved, scores, record = reconcile_fold(
+                prediction_path, valid, probe_manifest, target, expanded_name, fold
+            )
+            predictions = saved.prediction.to_numpy()
+            print(f"Reused feature probe fold {fold} after verifying its keys and digest.", flush=True)
+        else:
+            model = expanded_classifier(config)
+            start = perf_counter()
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", ConvergenceWarning)
+                model.fit(sampled[columns], outcome(sampled, target))
+            fit_seconds = perf_counter() - start
+            start = perf_counter()
+            predictions, scores, score_type, _ = score_classifier(model, valid[columns])
+            score_seconds = perf_counter() - start
+            record = {
+                "fingerprint": probe_fingerprint,
+                "fold": fold,
+                "target": target,
+                "configuration": expanded_name,
+                "class_order": list(classes),
+                "score_type": score_type,
+                "fit_rows": len(sampled),
+                "fit_orgs": int(sampled.OrgId.nunique()),
+                "fit_support": outcome(sampled, target).value_counts().to_dict(),
+                "validation_rows": len(valid),
+                "validation_orgs": int(valid.OrgId.nunique()),
+                "validation_support": outcome(valid, target).value_counts().to_dict(),
+                "fit_seconds": fit_seconds,
+                "score_seconds": score_seconds,
+                "fit_iterations": np.asarray(model["classifier"].n_iter_).tolist(),
+                "convergence_warnings": [str(w.message) for w in caught if issubclass(w.category, ConvergenceWarning)],
+                "other_fit_warnings": [str(w.message) for w in caught if not issubclass(w.category, ConvergenceWarning)],
+            }
+            saved = base.assign(
+                configuration=expanded_name, prediction=predictions, score_type=score_type,
+                **{f"score_{label}": scores[:, i] for i, label in enumerate(classes)},
+            )
+            write_parquet(prediction_path, saved)
+            record["oof_sha256"] = file_sha256(prediction_path)
+            write_json(metadata_path, record)
+            reconcile_fold(prediction_path, valid, probe_manifest, target, expanded_name, fold)
         actual = class_codes(base.truth, classes)
         old_classes = class_codes(base.prediction, classes)
         new_classes = class_codes(predictions, classes)
@@ -191,28 +279,15 @@ def evaluate_expansion(development, extras, run_dir, build_checks):
         base_org += org_confusions(actual, old_classes, groups, len(orgs), classes)
         expanded_org += org_confusions(actual, new_classes, groups, len(orgs), classes)
         summaries.append({
-            "fold": fold,
-            "fit_rows": len(sampled),
-            "fit_orgs": int(sampled.OrgId.nunique()),
-            "fit_support": outcome(sampled, target).value_counts().to_dict(),
-            "validation_rows": len(valid),
-            "validation_orgs": int(valid.OrgId.nunique()),
-            "validation_support": outcome(valid, target).value_counts().to_dict(),
+            **record,
             "base_macro_f1": float(f1_from_confusion(base_matrix)),
             "expanded_macro_f1": float(f1_from_confusion(expanded_matrix)),
-            "fit_seconds": fit_seconds,
-            "score_seconds": score_seconds,
-            "convergence_warnings": [str(w.message) for w in caught if issubclass(w.category, ConvergenceWarning)],
         })
-        saved = base.assign(
-            configuration=f"{base_name}_feature_probe", prediction=predictions, score_type=score_type,
-            **{f"score_{label}": scores[:, i] for i, label in enumerate(classes)},
-        )
-        prediction_path = run_dir / "feature_probe_oof" / f"fold{fold}.parquet"
-        write_parquet(prediction_path, saved)
-        summaries[-1]["oof_sha256"] = file_sha256(prediction_path)
         print(f"Feature probe fold {fold}: {summaries[-1]['base_macro_f1']:.4f} -> "
               f"{summaries[-1]['expanded_macro_f1']:.4f}", flush=True)
+    if tuple(folds) != FOLDS:
+        print("Partial fold execution finished. Run evaluate without --folds for the full comparison.", flush=True)
+        return
     rng = np.random.default_rng(SEED)
     draws = rng.multinomial(len(orgs), np.full(len(orgs), 1 / len(orgs)), size=BOOTSTRAP_DRAWS).astype(np.float32)
     size = len(classes)
@@ -229,6 +304,7 @@ def evaluate_expansion(development, extras, run_dir, build_checks):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always", ConvergenceWarning)
             candidate.fit(sampled[columns], outcome(sampled, target))
+        fit_seconds = perf_counter() - start
         check_inputs = rows.sample(n=512, random_state=SEED)[columns]
         path = run_dir / "bundles/grading_feature_probe.joblib"
         payload = {
@@ -237,6 +313,8 @@ def evaluate_expansion(development, extras, run_dir, build_checks):
             "class_order": list(candidate.classes_), "configuration": reports[base_name]["config"],
             "provenance": evaluation["provenance"], "probe_source_sha256": file_sha256(Path(__file__)),
             "feature_data_sha256": file_sha256(extras),
+            "feature_recipe_sha256": build_checks["feature_recipe_sha256"],
+            "benchmark_fingerprint": manifest["fingerprint"],
         }
 
         def check(before, after):
@@ -249,10 +327,12 @@ def evaluate_expansion(development, extras, run_dir, build_checks):
         bundle_record = {
             "path": path.relative_to(run_dir).as_posix(), "sha256": file_sha256(path),
             "reload_check_rows": len(check_inputs), "fit_rows": len(sampled),
-            "fit_seconds": perf_counter() - start, "class_order": payload["class_order"],
+            "fit_seconds": fit_seconds, "class_order": payload["class_order"],
             "fit_warnings": [str(w.message) for w in caught],
         }
     write_json(run_dir / "feature_probe.json", {
+        "probe_fingerprint": probe_fingerprint,
+        "evaluation_source_sha256": evaluation["evaluation_source_sha256"],
         "benchmark_fingerprint": manifest["fingerprint"],
         "data_sha256": file_sha256(development),
         "development_feature_sha256": file_sha256(extras),
@@ -280,13 +360,17 @@ def main():
     parser.add_argument("--raw-dir", type=Path, default=ROOT / "data/raw")
     parser.add_argument("--data", type=Path, default=DEVELOPMENT)
     parser.add_argument("--output-dir", type=Path, default=RUN_DIR)
+    parser.add_argument("--folds", type=int, nargs="+", choices=FOLDS, default=list(FOLDS))
     args = parser.parse_args()
+    folds = tuple(sorted(set(args.folds)))
     with threadpool_limits(limits=THREADS):
+        check_benchmark(args.data, args.output_dir)
         if args.stage in ("build", "all"):
             audit = build_features(args.raw_dir, args.data, FEATURE_PROBE)
             write_json(FEATURE_AUDIT, {
                 "data_sha256": file_sha256(args.data),
                 "feature_sha256": file_sha256(FEATURE_PROBE),
+                "feature_recipe_sha256": feature_recipe_digest(),
                 "preparation_source_sha256": file_sha256(ROOT / "scripts/prepare_guide.py"),
                 "raw_source_sha256": {name: file_sha256(args.raw_dir / name) for name in RAW_FILES.values()},
                 "checks": audit,
@@ -294,11 +378,8 @@ def main():
             print(f"Built {audit['incidents']:,} development feature rows with matching evidence counts.", flush=True)
         if args.stage in ("evaluate", "all"):
             audit = read_json(FEATURE_AUDIT)
-            if (audit["data_sha256"] != file_sha256(args.data)
-                    or audit["feature_sha256"] != file_sha256(FEATURE_PROBE)
-                    or audit["preparation_source_sha256"] != file_sha256(ROOT / "scripts/prepare_guide.py")):
-                raise ValueError("The feature probe inputs or preparation code changed.")
-            evaluate_expansion(args.data, FEATURE_PROBE, args.output_dir, audit)
+            check_feature_audit(args.data, FEATURE_PROBE, audit)
+            evaluate_expansion(args.data, FEATURE_PROBE, args.output_dir, audit, folds)
 
 
 if __name__ == "__main__":
