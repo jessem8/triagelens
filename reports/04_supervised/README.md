@@ -1,6 +1,6 @@
 # TriageLens | Supervised development
 
-On the same five development folds, detector lookup reached 0.5050 mean fold macro-F1 and the selected grade model reached 0.5369. The project target is 0.60 on the reserved final unseen-organisation evaluation, which is pending. Macro-F1 averages each grade's F1, which balances precision (how often a predicted grade is correct) and recall (how many incidents of that grade the model finds).
+On the same five development folds, detector lookup reached 0.5050 mean fold macro-F1 and the selected grade model reached 0.5369. The project target is 0.60 on the reserved final unseen-organisation evaluation. Macro-F1 averages each grade's F1, which balances precision (how often a predicted grade is correct) and recall (how many incidents of that grade the model finds). The [final holdout report](final_holdout.md) compares the frozen models on the reserved organisations.
 
 The binary classifier missed an attack in the explanation fold. It predicted Other with a decision margin of -0.2010, where zero separates the two classes. The incident's dominant detector had appeared in the fitting data.
 
@@ -12,7 +12,7 @@ The [development queue comparison](queue_check.md) measures agreement with exper
 
 ## Grade and attack classification
 
-The selected core grade recipe is linear_svm_balanced, with mean fold macro-F1 0.5369 and pooled macro-F1 0.5571. Its development difference from the 0.60 target is -0.0631. The separately fitted attack recipe is linear_svm_undersampled, with mean fold macro-F1 0.5905. Final target attainment is unverified.
+The selected core grade recipe is linear_svm_balanced, with mean fold macro-F1 0.5369 and pooled macro-F1 0.5571. Its development difference from the 0.60 target is -0.0631. The separately fitted attack recipe is linear_svm_undersampled, with mean fold macro-F1 0.5905.
 
 ### Three-class grade
 
@@ -101,7 +101,7 @@ The distinct safety model uses separate fit/inner selection, probability calibra
 
 No cutoff qualified. The fixed risk-check cutoff 0.01 proposed 260/98,537 closures (0.264%), including 26 true positives, across 42 closing organisations. The upper estimate was withheld because the closure count was below 300. Analyst review remains active.
 
-The support rules require 300 closures, 30 closing organisations and five organisations with errors before the one-sided 95% whole-organisation bootstrap estimate. Zero observed errors alone cannot establish risk below 1%. Final safety confirmation is pending.
+The support rules require 300 closures, 30 closing organisations and five organisations with errors before the one-sided 95% whole-organisation bootstrap estimate. Zero observed errors alone cannot establish risk below 1%. The development thresholds produced no eligible policy for confirmation.
 
 ## Reproduce results
 
@@ -119,8 +119,8 @@ The feature probe applies when core grade mean fold macro-F1 is below 0.60. Set 
 
 Candidate grading bundles and the distinct safety bundle stay in ignored data/part4/development/bundles/. Each grading bundle passed identical prediction and score reload checks on 512 development examples. The safety bundle passed 512 calibration-example checks. Bundles include fitted preprocessing, schema, class order, versions and provenance.
 
-## Limitations and pending evaluation
+## Limitations
 
-These scores support development selection. Bootstrap intervals are conditional on fitted models and omit selection uncertainty. Snapshot availability at the first alert is unverified even for single-alert incidents. The final holdout, Parts 5-8, deployment and Tinker remain pending outside this scoped work.
+These scores support development selection. Bootstrap intervals are conditional on fitted models and omit selection uncertainty. Snapshot availability at the first alert is unverified even for single-alert incidents. These results describe retrospective snapshots. Clustering, the recommender and the demo are separate project parts.
 
 Workflow guidance used Kassis et al., Scientific Agent Skills (2026). [Reference](https://doi.org/10.48550/arXiv.2609.00065)
