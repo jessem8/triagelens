@@ -1,10 +1,10 @@
 # TriageLens
 
-A queue assistant for a security operations centre (SOC), built on Microsoft's GUIDE dataset and tested on organisations it has never seen. University project for Advanced Machine Learning (4CC2), following CRISP-DM.
+A queue assistant for a security operations centre (SOC), built on Microsoft's GUIDE dataset. Its supervised models were evaluated on reserved organisations. University project for Advanced Machine Learning (4CC2), following CRISP-DM.
 
-[Project brief](triagelens.md) | [Part 4 report](reports/04_supervised/README.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
+[Project brief](triagelens.md) | [Final Part 4 results](reports/04_supervised/final_holdout.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
 
-> Parts 1-3 are done. Part 4 development deliverables are complete. Final evaluation is pending.
+> Parts 1-4 are complete, including the [final supervised evaluation](reports/04_supervised/final_holdout.md).
 
 | Read to... | Start here |
 |---|---|
@@ -46,7 +46,7 @@ flowchart LR
 
 | # | Part | What it does | Status | Where |
 |---|---|---|---|---|
-| 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a separate closure-risk pipeline. | Development deliverables complete; final evaluation pending | [Notebook](notebooks/04_supervised.ipynb), [results](reports/04_supervised/README.md) |
+| 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a separate closure-risk pipeline. | Done | [Notebook](notebooks/04_supervised.ipynb), [development](reports/04_supervised/README.md), [final](reports/04_supervised/final_holdout.md) |
 | 5 | Unsupervised models | K-Means, CAH and DBSCAN on PCA features, cluster profiles and an anomaly check. | Not started | |
 | 6 | Deeper component | Three recommenders that order the queue (content-based, collaborative, hybrid), scored against expert ranks. | Not started | |
 | 7 | Deployment and demo | A Streamlit app, a model card, a monitoring plan and a user guide. | Not started | |
@@ -77,6 +77,7 @@ python -m pip install -r requirements.txt
 | 4 | `python -m scripts.supervised_evaluation` | Reconciled metrics, chronological experiment, explanations and local reload-checked grading bundles. |
 | 4 | `python -m scripts.supervised_feature_probe` | One matched development comparison with extra snapshot features when the core comparison stays below 0.60. |
 | 4 | `jupyter execute --timeout=7200 --inplace notebooks/04_supervised.ipynb` | Reads the evaluated development run and writes the report, aggregate metrics and figures. |
+| 4 | `python -m scripts.evaluate_supervised_holdout --preflight` | Verifies and freezes the inputs using development labels only. Use `--evaluate` for the reserved organisation run. See the [final report](reports/04_supervised/final_holdout.md) for exact runtime versions. |
 
 If the raw files are somewhere else, pass `--raw-dir PATH` to the script and set the `GUIDE_RAW_DIR` environment variable for the Part 3 notebooks.
 
@@ -100,7 +101,7 @@ The script needs no Kaggle account. It saves the files to `data/raw/`, skips fil
 
 ## Current results
 
-The Part 4 models use development organisations only. The separate final holdout evaluation is pending. Read the [supervised notebook](notebooks/04_supervised.ipynb) and [development results](reports/04_supervised/README.md) for the full comparison, class metrics, slices and limitations.
+The Part 4 models were fitted on development organisations. On 188,378 incidents from 1,144 reserved organisations, the grade SVM scored 0.4261 macro-F1 against 0.4324 for matched detector lookup and a target of 0.60. The [final report](reports/04_supervised/final_holdout.md) gives the uncertainty interval, attack recall and closure diagnostic. The [supervised notebook](notebooks/04_supervised.ipynb) and [development results](reports/04_supervised/README.md) cover training and model selection.
 
 | Result | Value | Source |
 |---|---|---|
@@ -190,8 +191,8 @@ One limit remains: the features describe each incident as released, with all its
 - **Label timing.** When analysts assigned the grades is unverified, so the time split measures drift across evidence dates, not a live deployment.
 - **Timestamps.** The GUIDE authors added noise to timestamps during anonymisation. Recorded dates describe the supplied evidence, and original event dates are unverified. [GUIDE paper, Appendix C](https://arxiv.org/html/2407.09017v4#A3)
 - **`impacted_evidence_count`.** When `EvidenceRole` is set is unverified. Part 4 measures matched models with and without the feature.
-- **Development performance.** The best core grade mean fold macro-F1 is 0.0631 below 0.60. On unseen or missing dominant detectors, grade-model TP recall is 1.23% and binary-model TP recall is 2.33%. Final target attainment is unverified.
-- **Closure risk.** No safety cutoff qualifies. The prespecified 0.01 diagnostic cutoff would close 260 incidents, including 26 true positives. Every incident stays with the analyst.
+- **Development performance.** The best core grade mean fold macro-F1 is 0.0631 below 0.60. On unseen or missing dominant detectors, grade-model TP recall is 1.23% and binary-model TP recall is 2.33%. See the [final report](reports/04_supervised/final_holdout.md) for the reserved-organisation results.
+- **Closure risk.** No development cutoff qualifies. The prespecified 0.01 diagnostic would have closed 260 incidents, including 26 true positives, on the development risk-check cohort. On the reserved organisations it would have closed 1,256 incidents, including 59 true positives. Every incident stays with the analyst.
 - **New detectors.** 29% of holdout incidents come from a detector that never appears in development.
 - **Expert ranks.** The ranking paper describes a full sweep of eligible incidents per queue, followed by expert selection of the top 20. Exact equivalence between their eligibility set and the local graded candidate set is unverified. [Ranking paper, section 5.5](https://arxiv.org/html/2607.16963#S5.SS5)
 - **Backup dataset.** The KEV and EPSS counts in the project description have no code in this repository and are unverified.
@@ -232,6 +233,7 @@ scripts/
   dbscan_novelty.py           Part 3: the rule Part 5 uses for its anomaly check
   train_supervised.py         Part 4: fit and score development models
   supervised_evaluation.py   Part 4: reconcile predictions and evaluate development results
+  evaluate_supervised_holdout.py  Part 4: preflight and score the reserved organisations
   supervised_feature_probe.py Part 4: compare one expanded feature set
   export_supervised_report.py Part 4: write the report and aggregate JSON
 data/, splits/                generated locally, never committed

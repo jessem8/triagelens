@@ -11,6 +11,11 @@ def export_report(root):
     report_dir = root / "reports/04_supervised"
     report_dir.mkdir(parents=True, exist_ok=True)
     target_f1 = 0.60
+    final_link = (
+        "The [final holdout report](final_holdout.md) compares the frozen models on the reserved organisations."
+        if (report_dir / "final_holdout.md").is_file() and (report_dir / "final_holdout.json").is_file()
+        else "The final unseen-organisation evaluation is pending."
+    )
 
     def load(name):
         return json.loads((run / (name + ".json")).read_text(encoding="utf-8"))
@@ -58,9 +63,9 @@ def export_report(root):
         f"On the same five development folds, detector lookup reached "
         f"{lookup['mean_fold_macro_f1']:.4f} mean fold macro-F1 and the selected grade model reached "
         f"{grade['mean_fold_macro_f1']:.4f}. The project target is 0.60 on the reserved final "
-        "unseen-organisation evaluation, which is pending. Macro-F1 averages each grade's F1, "
+        "unseen-organisation evaluation. Macro-F1 averages each grade's F1, "
         "which balances precision (how often a predicted grade is correct) and recall "
-        "(how many incidents of that grade the model finds).",
+        "(how many incidents of that grade the model finds). " + final_link,
         f"The binary classifier missed an attack in the explanation fold. It predicted Other with a "
         f"decision margin of {missed['true_positive_score']:.4f}, where zero separates the two classes. "
         "The incident's dominant detector had appeared in the fitting data.",
@@ -77,7 +82,7 @@ def export_report(root):
         f"{grade['mean_fold_macro_f1']:.4f} and pooled macro-F1 {grade['pooled']['macro_f1']:.4f}. "
         f"Its development difference from the 0.60 target is {grade['mean_fold_macro_f1'] - target_f1:+.4f}. "
         f"The separately fitted attack recipe is {selected['attack']}, with mean fold macro-F1 "
-        f"{attack['mean_fold_macro_f1']:.4f}. Final target attainment is unverified.",
+        f"{attack['mean_fold_macro_f1']:.4f}.",
         "### Three-class grade", markdown_table(report_tables["grade"]),
         "### True-positive versus other", markdown_table(report_tables["attack"]),
         "KNN uses up to 16,000 fitting rows and RBF SVM up to 6,000. Every validation population keeps its real "
@@ -141,7 +146,7 @@ def export_report(root):
         "Analyst review remains active.",
         "The support rules require 300 closures, 30 closing organisations and five organisations with errors "
         "before the one-sided 95% whole-organisation bootstrap estimate. Zero observed errors alone cannot "
-        "establish risk below 1%. Final safety confirmation is pending.",
+        "establish risk below 1%. The development thresholds produced no eligible policy for confirmation.",
         "## Reproduce results",
         "From the repository root, use Python 3.13 and requirements.txt.",
         fence + "sh\npython scripts/prepare_guide.py\npython -m scripts.train_supervised all\n"
@@ -154,10 +159,11 @@ def export_report(root):
         "Each grading bundle passed identical prediction and score reload checks on 512 development examples. "
         f"The safety bundle passed {safety['reload_check_rows']} calibration-example checks. Bundles include "
         "fitted preprocessing, schema, class order, versions and provenance.",
-        "## Limitations and pending evaluation",
+        "## Limitations",
         "These scores support development selection. Bootstrap intervals are conditional on fitted models and "
         "omit selection uncertainty. Snapshot availability at the first alert is unverified even for single-alert "
-        "incidents. The final holdout, Parts 5-8, deployment and Tinker remain pending outside this scoped work.",
+        "incidents. These results describe retrospective snapshots. Clustering, the recommender and the demo "
+        "are separate project parts.",
         ""
         "Workflow guidance used Kassis et al., Scientific Agent Skills (2026). "
         "[Reference](https://doi.org/10.48550/arXiv.2609.00065)",

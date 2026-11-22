@@ -1,6 +1,6 @@
 # TriageLens
 
-**A SOC queue assistant tested on organisations it has never seen, built on Microsoft GUIDE.**
+**A SOC queue assistant built on Microsoft GUIDE, with supervised models evaluated on reserved organisations.**
 
 Advanced Machine Learning course project - CRISP-DM - Cloud computing and cybersecurity track.
 This file is the single source of truth for what the project is. Every part and every agent works from it. Figures were computed from the downloaded files on 15 November 2026 unless marked "unverified".
@@ -17,7 +17,7 @@ A security operations centre (SOC) receives more incidents than its analysts can
 
 **User:** a tier-1 SOC analyst.
 
-**Demo:** a held-out organisation's ranked queue beside the expert top 20. Show the grade, confidence, contributing model inputs and ATT&CK annotations as incident context. Scores use the supplied incident snapshot. First-alert performance is unverified.
+**Planned demo:** a held-out organisation's ranked queue beside the expert top 20. Show the grade, model score, contributing inputs and ATT&CK annotations as incident context. The selected SVM outputs a decision margin. Scores use the supplied incident snapshot. First-alert performance is unverified.
 
 ## 2. Why this project
 
@@ -62,6 +62,7 @@ The professor has confirmed that students may bring their own idea and dataset.
 **Evaluation**
 - **Main metric:** macro-F1 on unseen organisations. Target >= 0.60. The reproduced detector lookup scores 0.4324.
 - **Final test:** 20% of organisations held out.
+- **Part 4 results:** see the [final supervised evaluation](reports/04_supervised/final_holdout.md). Final expert ranks stay reserved for the recommender evaluation.
 - **Tuning:** 5-fold GroupKFold on `OrgId`.
 - **Drift test:** time-based, train before 10 June 2024, test after.
 - The official split is only the optimistic reference: 4,054 of its 4,400 test organisations also appear in training.
