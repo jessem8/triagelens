@@ -26,6 +26,7 @@ from threadpoolctl import threadpool_limits
 
 from scripts.prepare_guide import BUCKETS, RAW_FILES, RAW_SOURCE, ROOT, SEED, WORKFLOW_FIELDS
 from scripts.preprocessing import feature_columns
+from scripts.reproducibility import source_sha256
 from scripts.supervised_evaluation import BOOTSTRAP_DRAWS, class_codes, confusion, f1_from_confusion, reconcile_fold
 
 FEATURE_PROBE = ROOT / "data/development/feature_probe.parquet"
@@ -43,7 +44,7 @@ def check_benchmark(development, run_dir):
         if current[field] != manifest["provenance"][field]:
             raise ValueError(f"Current {field} differs from the recorded benchmark.")
     evaluation = read_json(run_dir / "evaluation.json")
-    if evaluation["evaluation_source_sha256"] != file_sha256(ROOT / "scripts/supervised_evaluation.py"):
+    if evaluation["evaluation_source_sha256"] != source_sha256(ROOT / "scripts/supervised_evaluation.py"):
         raise ValueError("Current evaluation helpers differ from the recorded benchmark evaluation.")
     return manifest
 
@@ -56,7 +57,7 @@ def feature_recipe_digest():
         "raw_files": RAW_FILES,
         "workflow_fields": WORKFLOW_FIELDS,
         "buckets": BUCKETS,
-        "preparation_source_sha256": file_sha256(ROOT / "scripts/prepare_guide.py"),
+        "preparation_source_sha256": source_sha256(ROOT / "scripts/prepare_guide.py"),
         "duckdb_version": duckdb.__version__,
     })
 
@@ -195,7 +196,7 @@ def evaluate_expansion(development, extras, run_dir, build_checks, folds=FOLDS):
         "benchmark_fingerprint": manifest["fingerprint"],
         "feature_sha256": build_checks["feature_sha256"],
         "feature_recipe_sha256": build_checks["feature_recipe_sha256"],
-        "probe_source_sha256": file_sha256(Path(__file__)),
+        "probe_source_sha256": source_sha256(Path(__file__)),
         "evaluation_source_sha256": evaluation["evaluation_source_sha256"],
         "configuration": reports[base_name]["config"],
         "class_order": list(classes),
@@ -311,7 +312,7 @@ def evaluate_expansion(development, extras, run_dir, build_checks, folds=FOLDS):
             "model": candidate, "target": target, "feature_columns": columns,
             "feature_dtypes": {name: str(rows[name].dtype) for name in columns},
             "class_order": list(candidate.classes_), "configuration": reports[base_name]["config"],
-            "provenance": evaluation["provenance"], "probe_source_sha256": file_sha256(Path(__file__)),
+            "provenance": evaluation["provenance"], "probe_source_sha256": source_sha256(Path(__file__)),
             "feature_data_sha256": file_sha256(extras),
             "feature_recipe_sha256": build_checks["feature_recipe_sha256"],
             "benchmark_fingerprint": manifest["fingerprint"],
@@ -336,7 +337,7 @@ def evaluate_expansion(development, extras, run_dir, build_checks, folds=FOLDS):
         "benchmark_fingerprint": manifest["fingerprint"],
         "data_sha256": file_sha256(development),
         "development_feature_sha256": file_sha256(extras),
-        "probe_source_sha256": file_sha256(Path(__file__)),
+        "probe_source_sha256": source_sha256(Path(__file__)),
         "provenance": evaluation["provenance"],
         "class_order": list(classes),
         "retained_features": EXTRA_COLUMNS,
@@ -371,7 +372,7 @@ def main():
                 "data_sha256": file_sha256(args.data),
                 "feature_sha256": file_sha256(FEATURE_PROBE),
                 "feature_recipe_sha256": feature_recipe_digest(),
-                "preparation_source_sha256": file_sha256(ROOT / "scripts/prepare_guide.py"),
+                "preparation_source_sha256": source_sha256(ROOT / "scripts/prepare_guide.py"),
                 "raw_source_sha256": {name: file_sha256(args.raw_dir / name) for name in RAW_FILES.values()},
                 "checks": audit,
             })

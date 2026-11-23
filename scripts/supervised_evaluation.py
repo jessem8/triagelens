@@ -36,6 +36,7 @@ from threadpoolctl import threadpool_limits
 
 from scripts.prepare_guide import ROOT, SEED, TIME_CUTOFF
 from scripts.preprocessing import feature_columns
+from scripts.reproducibility import source_sha256
 
 BOOTSTRAP_DRAWS = 2_000
 PLOT_POINTS = 201
@@ -234,7 +235,7 @@ def evaluate_benchmark(rows, directory, manifest):
     write_json(directory / "curves.json", {"benchmark_fingerprint": manifest["fingerprint"], "targets": curves})
     result = {
         "benchmark_fingerprint": manifest["fingerprint"],
-        "evaluation_source_sha256": file_sha256(ROOT / "scripts/supervised_evaluation.py"),
+        "evaluation_source_sha256": source_sha256(ROOT / "scripts/supervised_evaluation.py"),
         "provenance": manifest["provenance"],
         "oof_population": {"rows": len(rows), "organisations": len(org_ids)},
         "absent_class": "Fixed target class set; undefined precision, recall and F1 contribute zero.",

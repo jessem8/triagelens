@@ -27,6 +27,7 @@ from scripts.development_diagnostics import MIN_CLOSED, MIN_CLOSING_ORGS, MIN_ER
 from scripts.evaluation_data import RIDGE_PREDICTORS, pair_evidence
 from scripts.prepare_guide import GRADES, OUTPUTS, REFERENCE_AUDIT, ROOT, SEED, split_fingerprints
 from scripts.preprocessing import feature_columns
+from scripts.reproducibility import recorded_versions, source_sha256, warn_version_drift
 from scripts.supervised_evaluation import (
     BOOTSTRAP_DRAWS, class_codes, confusion, confusion_summary, f1_from_confusion, fold_curves,
 )
@@ -68,6 +69,7 @@ def prepare_run(con):
     current = provenance(DEVELOPMENT)
     for field in ("data_sha256", "source_sha256", "seed"):
         require(current[field] == recorded[field], f"Development {field} differs from the benchmark.")
+    warn_version_drift(recorded_versions(recorded["environment"]), "the recorded benchmark")
     for field, value in recorded["environment"].items():
         if field != "platform":
             require(current["environment"][field] == value, f"Development runtime differs for {field}.")
@@ -129,10 +131,10 @@ def prepare_run(con):
         "benchmark_fingerprint": fingerprint,
         "development": {**current, "git_head": recorded["git_head"]},
         "scoring_source_sha256": {
-            name: file_sha256(ROOT / "scripts" / name)
+            name: source_sha256(ROOT / "scripts" / name)
             for name in ("evaluate_supervised_holdout.py", "supervised_evaluation.py")
         },
-        "preparation_audit_sha256": file_sha256(audit_path),
+        "preparation_audit_sha256": source_sha256(audit_path),
         "prepared_incidents_sha256": file_sha256(ROOT / OUTPUTS["incidents"]),
         "split_sha256": assignments,
         "bundle_sha256": hashes,

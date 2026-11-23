@@ -43,6 +43,7 @@ from scripts.development_diagnostics import (
 from scripts.evaluation_data import RIDGE_PREDICTORS, pair_evidence
 from scripts.prepare_guide import GRADES, ROOT, SEED
 from scripts.preprocessing import feature_columns, make_preprocessor, undersample
+from scripts.reproducibility import pinned_versions, source_sha256, warn_version_drift
 
 DEVELOPMENT = ROOT / "data/development/incidents.parquet"
 RUN_DIR = ROOT / "data/part4/development"
@@ -151,12 +152,13 @@ def provenance(path):
         "scripts/train_supervised.py", "scripts/preprocessing.py", "scripts/prepare_guide.py",
         "scripts/evaluation_data.py", "scripts/development_diagnostics.py", "requirements.txt",
     ]
+    warn_version_drift(pinned_versions(ROOT / "requirements.txt"), "requirements.txt")
     revision = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=False,
     )
     return {
         "git_head": revision.stdout.strip() if revision.returncode == 0 else None,
-        "source_sha256": {name: file_sha256(ROOT / name) for name in paths},
+        "source_sha256": {name: source_sha256(ROOT / name) for name in paths},
         "data_sha256": file_sha256(path),
         "environment": {
             "python": platform.python_version(), "platform": platform.platform(),
