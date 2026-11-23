@@ -236,7 +236,10 @@ def run_grade(rows, evidence, run_dir, threads, part4_dir):
 
 
 def summarise_grade(run_dir, records, key, threads):
-    oof = pd.concat([pd.read_parquet(run_dir / "oof" / f"fold_{fold}.parquet") for fold in FOLDS], ignore_index=True)
+    # duckdb reads parquet; the project environment has no pyarrow, so pandas.read_parquet would fail.
+    with duckdb.connect(config={"threads": 2}) as connection:
+        oof = pd.concat([connection.read_parquet(str(run_dir / "oof" / f"fold_{fold}.parquet")).df()
+                         for fold in FOLDS], ignore_index=True)
     models = {}
     for name in (*REFERENCES, *CANDIDATES):
         folds = [macro_f1(part.truth, part[name]) for _, part in oof.groupby("fold", sort=True)]
@@ -278,6 +281,23 @@ def summarise_grade(run_dir, records, key, threads):
         "folds": [{k: v for k, v in r.items() if k != "models"} for r in records],
         "models": models,
     }
+
+
+def summarise_saved_grade(run_dir, threads):
+    """Rebuild the grade summary from saved folds, without retraining.
+
+    All five folds must share one fingerprint and their predictions must match the saved hashes.
+    """
+    saved = [read_json(run_dir / "oof" / f"fold_{fold}.json") for fold in FOLDS]
+    keys = {item["fingerprint"] for item in saved}
+    if len(keys) != 1:
+        raise ValueError("Saved folds come from different runs. Stop.")
+    for fold, item in zip(FOLDS, saved, strict=True):
+        if item["oof_sha256"] != file_sha256(run_dir / "oof" / f"fold_{fold}.parquet"):
+            raise ValueError(f"Fold {fold}: saved predictions changed. Stop.")
+    summary = summarise_grade(run_dir, [item["record"] for item in saved], keys.pop(), threads)
+    summary["summary_from_saved_folds"] = True
+    return summary
 
 
 def run_regression(rows, data_path, part4_dir):
@@ -331,7 +351,7 @@ def run_regression(rows, data_path, part4_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("grade", "regression", "all"))
+    parser.add_argument("stage", choices=("grade", "summary", "regression", "all"))
     parser.add_argument("--data", type=Path, default=DEVELOPMENT)
     parser.add_argument("--part4-dir", type=Path, default=PART4_DIR)
     parser.add_argument("--output-dir", type=Path, default=RUN_DIR)
@@ -356,6 +376,8 @@ def main():
     with threadpool_limits(limits=args.threads):
         if args.stage in ("grade", "all"):
             metrics["grade"] = run_grade(rows, evidence, args.output_dir, args.threads, args.part4_dir)
+        if args.stage == "summary":
+            metrics["grade"] = summarise_saved_grade(args.output_dir, args.threads)
         if args.stage in ("regression", "all"):
             metrics["regression"], pooled = run_regression(rows, args.data, args.part4_dir)
             write_parquet(args.output_dir / "regression_oof.parquet", pooled)
