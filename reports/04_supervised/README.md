@@ -1,6 +1,8 @@
 # TriageLens | Supervised development
 
-On the same five development folds, detector lookup reached 0.5050 mean fold macro-F1 and the selected grade model reached 0.5369. The project target is 0.60 on the reserved final unseen-organisation evaluation. Macro-F1 averages each grade's F1, which balances precision (how often a predicted grade is correct) and recall (how many incidents of that grade the model finds). The [final holdout report](final_holdout.md) compares the frozen models on the reserved organisations.
+On the same five development folds, detector lookup reached 0.5050 mean fold macro-F1 and the selected grade model reached 0.5369. The project target is 0.60 on the reserved final unseen-organisation evaluation. Macro-F1 averages each grade's F1, which balances precision (how often a predicted grade is correct) and recall (how many incidents of that grade the model finds). The selected model beat detector lookup in 1 of 5 folds. Its mean advantage of +0.0319 macro-F1 comes from fold 2 alone (+0.1769); the other folds are at or below zero. The [final holdout report](final_holdout.md) compares the frozen models on the reserved organisations.
+
+On 188,378 incidents from 1,144 reserved organisations, the grade model scored 0.4261 pooled macro-F1 against 0.4324 for detector lookup, so it does not beat the lookup (paired difference -0.0063, 95% interval [-0.0173, +0.0034]). The 0.60 target was missed. Pooled macro-F1 fell from 0.5571 in development to 0.4261 on the reserved organisations.
 
 The binary classifier missed an attack in the explanation fold. It predicted Other with a decision margin of -0.2010, where zero separates the two classes. The incident's dominant detector had appeared in the fitting data.
 
@@ -92,6 +94,8 @@ Ridge evaluated 10,548 supported organisation-detector pairs, each with at least
 | --- | --- | --- | --- |
 | ridge | 0.3789 | 0.4283 | -0.0466 |
 | fit_mean_baseline | 0.3778 | 0.4193 | -0.0028 |
+
+Ridge is a negative result. Its pooled RMSE 0.4283 is worse than 0.4193 for the fit-mean baseline, and its R2 is -0.0466. The five evidence averages do not predict the false-positive share.
 
 The frozen chronological run fitted 424,576 pre-cutoff incidents and evaluated 395,085 post-cutoff incidents at 2024-06-10 00:00:00 UTC. Macro-F1 was 0.6483, with 2,701 organisations on both sides. Crossing and missing-time cases were excluded. Analyst grade availability at the cutoff is unverified. Timestamps include anonymisation noise.
 

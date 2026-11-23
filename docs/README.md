@@ -97,7 +97,7 @@ Run `python scripts/generate_part1_figures.py` from the repository root to regen
 <details>
 <summary>Inspect the palette, assets and journey behaviour</summary>
 
-- **Palette "Carbon Ops"** (IBM Carbon colours, `@carbon/colors` 11.62.0). Light (Carbon White) is the default and is always used for print and the poster; dark (Carbon Gray 100) is the alternate web theme (system preference or the toggle). Tool = teal-60 `#007d79` (text teal-70 `#005d5d`); analyst = yellow-30 `#f1c21b` fill, yellow-70 `#684e00` text/lines; grades TP red-60 `#da1e28`, BP orange-40 `#ff832b` (dark text; BP as text orange-70 `#8a3800`), FP gray-70 `#525252`; severity Critical red, High dashed red outline, Medium orange, Low gray, Correct green-60 `#198038` (green only for Correct and the safe auto-close proposal). Tokens: `assets/tokens.css`, generated with `assets/visuals/palette.json` and `palette.md` by `src/palette.py`; every text pair passes 4.5:1 (table in `palette.md`).
+- **Palette "Carbon Ops"** (IBM Carbon colours, `@carbon/colors` 11.62.0). Light (Carbon White) is the default and is always used for print and the poster; dark (Carbon Gray 100) is the alternate web theme (system preference or the toggle). Tool = teal-60 `#007d79` (text teal-70 `#005d5d`); analyst = yellow-30 `#f1c21b` fill, yellow-70 `#684e00` text/lines; grades TP red-60 `#da1e28`, BP orange-40 `#ff832b` (dark text; BP as text orange-70 `#8a3800`), FP gray-70 `#525252`; severity Critical red, High dashed red outline, Medium orange, Low gray, Correct green-60 `#198038` (green only for Correct and the safe auto-close proposal). Tokens: `assets/tokens.css`, with the palette recorded in `assets/visuals/palette.json` and `palette.md`; every text pair passes 4.5:1 (table in `palette.md`). The script that generated these files is not in the repository.
 - **Icons:** IBM Carbon icons, Apache-2.0, only the ones used, in `assets/icons/` with `LICENSE`. **Illustrations:** IBM Carbon pictograms, Apache-2.0, in `assets/pictograms/` with `LICENSE`. `build.js` inlines both as one hidden SVG sprite (`<use href="#i-...">` / `#p-...`), coloured with `currentColor`; it warns if a referenced file is missing.
 - **Journey graphic:** one SVG (`stageSvg` in `build/components.js`) with six full states (`st-1` ... `st-6`) written to `assets/stage.css` by `build.js`. `assets/journey.js` only picks the step on the trigger line and calls `render(n)`, which sets the whole state; layout is CSS (`position: sticky`, `svh` units, `isolation: isolate`, no overflow on ancestors). Mobile keeps the graphic stuck in a compact band at the top. JavaScript off or reduced motion: every step is a static card with its own picture. The reading progress bar uses `animation-timeline: scroll()` inside `@supports`, with a tiny JS fallback.
 
@@ -119,14 +119,9 @@ IBM Plex Sans (variable) and IBM Plex Mono (Regular, Medium, SemiBold) ship unmo
 ## QA
 
 <details>
-<summary>Inspect the existing QA scripts and checks</summary>
+<summary>Inspect the QA checks</summary>
 
-Scripts in `/workspace/part1/stage-qa/` (outside the site folder):
-- `shots.js <out> [light|dark]`: brief, poster and every half-viewport of the journey at 1440x900 and 390x844, plus the PDF page; logs every non-`file://` request.
-- `jsteps.js <out>`: one shot per journey step, plus fast-scroll, deep-link (`#step-5`) and resize-across-breakpoint checks of the graphic state.
-- `variants.js <out>`: JavaScript-off and reduced-motion renders.
-- `qa.js`: text contrast against the real background (light and dark, both sizes), horizontal overflow, headings, alt text, JS errors, keyboard focus.
-- `compare.py`: before/after JPGs in `compare/`.
+The QA scripts used for these pages are not in the repository. They took screenshots at 1440x900 and 390x844 (light and dark) and one per journey step, rendered the JavaScript-off and reduced-motion variants, and checked text contrast, overflow, headings, alt text and keyboard focus.
 
 </details>
 

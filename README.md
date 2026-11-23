@@ -101,7 +101,9 @@ The script needs no Kaggle account. It saves the files to `data/raw/`, skips fil
 
 ## Current results
 
-The Part 4 models were fitted on development organisations. On 188,378 incidents from 1,144 reserved organisations, the grade SVM scored 0.4261 macro-F1 against 0.4324 for matched detector lookup and a target of 0.60. The [final report](reports/04_supervised/final_holdout.md) gives the uncertainty interval, attack recall and closure diagnostic. The [supervised notebook](notebooks/04_supervised.ipynb) and [development results](reports/04_supervised/README.md) cover training and model selection.
+**Headline.** On 188,378 incidents from 1,144 organisations never used in development, the grade SVM scored 0.4261 macro-F1. Detector lookup scored 0.4324 on the same incidents. The model does not beat the lookup: the paired difference is -0.0063 (95% interval -0.0173 to +0.0034, resampling organisations). The 0.60 target was missed. In development the model beat the lookup in only 1 of 5 folds (per-fold differences -0.0009, -0.0018, +0.1769, -0.0085, -0.0061), so its mean development advantage of +0.0319 comes from fold 2 alone.
+
+The Part 4 models were fitted on development organisations only. The [final report](reports/04_supervised/final_holdout.md) gives the uncertainty interval, attack recall and closure diagnostic. The [supervised notebook](notebooks/04_supervised.ipynb) and [development results](reports/04_supervised/README.md) cover training and model selection.
 
 | Result | Value | Source |
 |---|---|---|
@@ -120,9 +122,12 @@ The Part 4 models were fitted on development organisations. On 188,378 incidents
 | Auto-close threshold meeting the 1% rule with the probe | None | Part 3 diagnostics |
 | Detector lookup, mean fold macro-F1 on the five development folds | 0.5050 | Part 4 |
 | Best core grade model, mean fold / pooled development macro-F1 | 0.5369 / 0.5571, balanced linear SVM | Part 4 |
+| Grade model minus detector lookup, per development fold | -0.0009, -0.0018, +0.1769, -0.0085, -0.0061 (better in 1 of 5 folds) | Part 4 |
+| **Final holdout, grade SVM pooled macro-F1 on 1,144 unseen organisations** | **0.4261** against 0.4324 for detector lookup; target 0.60 missed. Pooled development was 0.5571. | Part 4 final |
 | Separately trained attack classifier, mean fold / pooled macro-F1 | 0.5905 / 0.5922, undersampled linear SVM | Part 4 |
-| Ridge versus fit-mean baseline, pooled RMSE on 10,548 validation pairs | 0.4283 / 0.4193 | Part 4 |
-| Chronological development macro-F1, with 2,701 overlapping organisations | 0.6483 on 395,085 post-cutoff incidents | Part 4 |
+| Ridge versus fit-mean baseline, pooled RMSE on 10,548 validation pairs | 0.4283 / 0.4193, R2 -0.0466: a negative result | Part 4 |
+| Ridge on the reserved organisations, R2 on 3,068 pairs | 0.0131, close to zero (RMSE 0.4237 against 0.4270 for the fit mean) | Part 4 final |
+| Chronological development macro-F1, known organisations (2,701 on both sides), no reference point | 0.6483 on 395,085 post-cutoff incidents; not comparable with the unseen-organisation result | Part 4 |
 | Auto-close threshold qualifying in the separate safety pipeline | None; analyst review for every incident | Part 4 |
 
 Targets from the project description: macro-F1 of at least 0.60 on the organisation holdout, and Precision@10 above 0.38 on the held-out queues.
@@ -180,7 +185,7 @@ The split uses seed 42. The build stops with an error if an organisation sits on
 - **Fitted on training folds only:** medians, scaling and category lists live in an unfitted transformer that goes inside each model pipeline. Detector rates are rebuilt from the training rows of each fold.
 - **Organisations:** no organisation is on both sides of the holdout or of a fold. The build checks it on every run.
 - **Time:** a time-split training incident has all its evidence before the cutoff. Incidents with evidence on both sides are left out.
-- **Holdout:** the earlier audits recorded counts, grade mix and two frozen reference scores. Development code reads separate Parquets containing only development organisations.
+- **Holdout:** Part 2 published holdout counts and reference baselines: detector lookup 0.4324, 54,656 incidents with a detector unseen in development, and detector rarity 0.3189 on 111 cold queues. No model, feature or threshold choice used holdout labels. Development code reads separate Parquets containing only development organisations.
 - **Labels:** incidents without a grade are dropped, never imputed. The build stops if an incident has two different grades.
 
 One limit remains: the features describe each incident as released, with all its evidence. See the known limitations.
