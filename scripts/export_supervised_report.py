@@ -49,7 +49,26 @@ def export_report(root):
                 "explanations": explain, "bundles": bundles, "smoke": smoke, "manifest": manifest}
     if (run / "feature_probe.json").is_file():
         snapshot["feature_probe"] = load("feature_probe")
-    for name, content in [("metrics", snapshot), ("curves", curves)]:
+    # The committed curves keep only the configurations the notebook plots (the best of each family)
+    # plus detector lookup as the reference. The full set stays in data/part4/development/curves.json.
+    families = ("logistic", "linear_svm", "knn", "rbf_svm")
+    plotted = {}
+    for target, result in evaluation["targets"].items():
+        configs = result["configurations"]
+        best = [
+            min((name for name, row in configs.items() if row["config"]["family"] == family),
+                key=lambda name: (-configs[name]["mean_fold_macro_f1"], name))
+            for family in families
+        ]
+        plotted[target] = sorted({*best, "detector_lookup"})
+    report_curves = {
+        "benchmark_fingerprint": curves["benchmark_fingerprint"],
+        "kept": "Best configuration of each model family by mean fold macro-F1, plus detector lookup. "
+                "All folds and classes for those configurations. The full set is in the local development run.",
+        "targets": {target: {name: curves["targets"][target][name] for name in names}
+                    for target, names in plotted.items()},
+    }
+    for name, content in [("metrics", snapshot), ("curves", report_curves)]:
         (report_dir / (name + ".json")).write_text(
             json.dumps(content, ensure_ascii=True, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
@@ -58,6 +77,35 @@ def export_report(root):
     lookup = evaluation["targets"]["grade"]["configurations"]["detector_lookup"]
     missed = explain["targets"]["attack"]["examples"]["false_negative"]
     attack = evaluation["targets"]["attack"]["configurations"][selected["attack"]]
+    fold_gains = [model["macro_f1"] - reference["macro_f1"]
+                  for model, reference in zip(grade["folds"], lookup["folds"], strict=True)]
+    wins = sum(gain > 0 for gain in fold_gains)
+    largest = max(range(len(fold_gains)), key=lambda fold: fold_gains[fold])
+    others_not_positive = all(gain <= 0 for fold, gain in enumerate(fold_gains) if fold != largest)
+    development_gain = (
+        f"The selected model beat detector lookup in {wins} of {len(fold_gains)} folds. Its mean advantage of "
+        f"{sum(fold_gains) / len(fold_gains):+.4f} macro-F1 "
+        + (f"comes from fold {largest} alone ({fold_gains[largest]:+.4f}); the other folds are at or below zero."
+           if others_not_positive else f"is largest in fold {largest} ({fold_gains[largest]:+.4f}).")
+    )
+    final_result = ""
+    final_path = report_dir / "final_holdout.json"
+    if final_path.is_file():
+        final = json.loads(final_path.read_text(encoding="utf-8"))
+        final_f1 = final["grade"]["grade"]["macro_f1"]
+        final_lookup = final["grade"]["lookup"]["macro_f1"]
+        difference = final["grade"]["grade_minus_lookup"]
+        low, high = difference["paired_95"]
+        comparison = ("beats" if low > 0 else "is below" if high < 0 else "does not beat")
+        final_result = (
+            f"On {final['population']['incidents']:,} incidents from {final['population']['organisations']:,} "
+            f"reserved organisations, the grade model scored {final_f1:.4f} pooled macro-F1 against "
+            f"{final_lookup:.4f} for detector lookup, so it {comparison} the lookup (paired difference "
+            f"{difference['macro_f1']:+.4f}, 95% interval [{low:+.4f}, {high:+.4f}]). The {target_f1:.2f} target was "
+            + ("met. " if final_f1 >= target_f1 else "missed. ")
+            + f"Pooled macro-F1 fell from {grade['pooled']['macro_f1']:.4f} in development to "
+            f"{final_f1:.4f} on the reserved organisations."
+        )
     parts = [
         "# TriageLens | Supervised development",
         f"On the same five development folds, detector lookup reached "
@@ -65,7 +113,8 @@ def export_report(root):
         f"{grade['mean_fold_macro_f1']:.4f}. The project target is 0.60 on the reserved final "
         "unseen-organisation evaluation. Macro-F1 averages each grade's F1, "
         "which balances precision (how often a predicted grade is correct) and recall "
-        "(how many incidents of that grade the model finds). " + final_link,
+        "(how many incidents of that grade the model finds). " + development_gain + " " + final_link,
+        *([final_result] if final_result else []),
         f"The binary classifier missed an attack in the explanation fold. It predicted Other with a "
         f"decision margin of {missed['true_positive_score']:.4f}, where zero separates the two classes. "
         "The incident's dominant detector had appeared in the fitting data.",
@@ -93,8 +142,8 @@ def export_report(root):
         "![Attack confusion matrices](attack_confusion.png)",
         "![Fold 0 attack curves](attack_curves.png)",
         "ROC/AUC and attack precision-recall metrics are computed within each fold. SVM scores are uncalibrated. "
-        "metrics.json contains every class, fold, support, timing and pooled result. curves.json contains all "
-        "model/fold curve coordinates.",
+        "metrics.json contains every class, fold, support, timing and pooled result. curves.json contains the "
+        "fold curve coordinates of the plotted configurations and detector lookup.",
         "## Organisation variation and errors",
         "![Per-organisation macro-F1](organisation_f1.png)",
         f"On unseen or missing dominant detectors, the core grade model recovered "
@@ -128,6 +177,12 @@ def export_report(root):
         "graded incidents. It uses five evidence averages. Pair grade counts and rates supply targets and audit "
         "fields, with separate fit and validation cohorts.",
         markdown_table(pd.DataFrame(ridge["pooled"]).T.rename_axis("method").reset_index()),
+        (f"Ridge is a negative result. Its pooled RMSE {ridge['pooled']['ridge']['rmse']:.4f} is worse than "
+         f"{ridge['pooled']['fit_mean_baseline']['rmse']:.4f} for the fit-mean baseline, and its R2 is "
+         f"{ridge['pooled']['ridge']['r2']:.4f}. The five evidence averages do not predict the false-positive share."
+         if ridge["pooled"]["ridge"]["rmse"] >= ridge["pooled"]["fit_mean_baseline"]["rmse"] else
+         f"Ridge pooled RMSE {ridge['pooled']['ridge']['rmse']:.4f} against "
+         f"{ridge['pooled']['fit_mean_baseline']['rmse']:.4f} for the fit-mean baseline."),
         f"The frozen chronological run fitted {drift['partition_counts']['train']:,} pre-cutoff incidents and "
         f"evaluated {drift['partition_counts']['test']:,} post-cutoff incidents at {drift['cutoff_utc']} UTC. "
         f"Macro-F1 was {drift['macro_f1']:.4f}, with {drift['fit_validation_org_overlap']:,} organisations on "
