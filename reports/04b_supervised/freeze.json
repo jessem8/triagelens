@@ -1,0 +1,49 @@
+{
+  "status": "Prepared from development only. Holdout not opened; opening needs Jessem's explicit yes.",
+  "selected": "forest",
+  "recipe": {
+    "inputs": "rates",
+    "model": "RandomForestClassifier",
+    "params": {
+      "bootstrap": "True",
+      "ccp_alpha": "0.0",
+      "class_weight": "'balanced'",
+      "criterion": "'gini'",
+      "max_depth": "16",
+      "max_features": "'sqrt'",
+      "max_leaf_nodes": "None",
+      "max_samples": "0.25",
+      "min_impurity_decrease": "0.0",
+      "min_samples_leaf": "20",
+      "min_samples_split": "2",
+      "min_weight_fraction_leaf": "0.0",
+      "monotonic_cst": "None",
+      "n_estimators": "100",
+      "oob_score": "False",
+      "random_state": "42",
+      "verbose": "0",
+      "warm_start": "False"
+    }
+  },
+  "stop_rule": {
+    "rule": "Selected candidate must beat detector lookup on at least 4 of 5 folds.",
+    "folds_beating_lookup": 4,
+    "passed": true,
+    "decision": "prepare_freeze_holdout_needs_explicit_yes"
+  },
+  "development_pooled_macro_f1": 0.5777930730707479,
+  "grade_fingerprint": "bd76afe613c852a943573674f2d450e9734edabec1fbf7ae2788fdf303ecb452",
+  "development_data_sha256": "01b16c01a995268467344bd0b0937e8bae27355ed544bbfba7a11a21417d5a0c",
+  "hash_rule": "SHA-256 of each text source after CRLF -> LF.",
+  "source_sha256": {
+    "docs/part4b_protocol.md": "8f1b070ac6752f7f5f6882da4e842082491902672e3ebd875af1858b9957cae0",
+    "scripts/part4b_experiment.py": "5c23e686b4ced2355fed54830bba2809288be9fb33ab96337298500ac7f6cb9e",
+    "scripts/part4b_features.py": "5e2909a2401cb0354db93db8767849e83c8c4558c1f66d20d80276ecad986556",
+    "scripts/part4b_report.py": "157718bc3b97c54c96f1c482da97f8d954719c71e55c107ad04877ba2c88be4a",
+    "scripts/train_supervised.py": "1cf177c84264f40eb2c3e316a828535266e7907bea20395ea9b652936d6fef73",
+    "scripts/preprocessing.py": "2c06c4f391185c534d77f8e7a14c75c5ec998314371d7935f06a61632190044b",
+    "scripts/evaluation_data.py": "d910f132204ee7acf501818050137e22a5389abb3c0d6c7257edcf8eead2bc82",
+    "scripts/reproducibility.py": "e1f454786973ebcb4af46585a4ac2b5f253212c9b03504376fe959cb0eb2f976",
+    "requirements.txt": "1f5f8236fca23b1df632f2b4b7d1f4f0a27807b162e4ec9ffd7df632d2d2b3f0"
+  }
+}
