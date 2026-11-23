@@ -68,7 +68,7 @@ KNN uses up to 16,000 fitting rows and RBF SVM up to 6,000. Every validation pop
 
 ![Fold 0 attack curves](attack_curves.png)
 
-ROC/AUC and attack precision-recall metrics are computed within each fold. SVM scores are uncalibrated. metrics.json contains every class, fold, support, timing and pooled result. curves.json contains all model/fold curve coordinates.
+ROC/AUC and attack precision-recall metrics are computed within each fold. SVM scores are uncalibrated. metrics.json contains every class, fold, support, timing and pooled result. curves.json contains the fold curve coordinates of the plotted configurations and detector lookup.
 
 ## Organisation variation and errors
 

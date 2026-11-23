@@ -49,7 +49,26 @@ def export_report(root):
                 "explanations": explain, "bundles": bundles, "smoke": smoke, "manifest": manifest}
     if (run / "feature_probe.json").is_file():
         snapshot["feature_probe"] = load("feature_probe")
-    for name, content in [("metrics", snapshot), ("curves", curves)]:
+    # The committed curves keep only the configurations the notebook plots (the best of each family)
+    # plus detector lookup as the reference. The full set stays in data/part4/development/curves.json.
+    families = ("logistic", "linear_svm", "knn", "rbf_svm")
+    plotted = {}
+    for target, result in evaluation["targets"].items():
+        configs = result["configurations"]
+        best = [
+            min((name for name, row in configs.items() if row["config"]["family"] == family),
+                key=lambda name: (-configs[name]["mean_fold_macro_f1"], name))
+            for family in families
+        ]
+        plotted[target] = sorted({*best, "detector_lookup"})
+    report_curves = {
+        "benchmark_fingerprint": curves["benchmark_fingerprint"],
+        "kept": "Best configuration of each model family by mean fold macro-F1, plus detector lookup. "
+                "All folds and classes for those configurations. The full set is in the local development run.",
+        "targets": {target: {name: curves["targets"][target][name] for name in names}
+                    for target, names in plotted.items()},
+    }
+    for name, content in [("metrics", snapshot), ("curves", report_curves)]:
         (report_dir / (name + ".json")).write_text(
             json.dumps(content, ensure_ascii=True, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
@@ -123,8 +142,8 @@ def export_report(root):
         "![Attack confusion matrices](attack_confusion.png)",
         "![Fold 0 attack curves](attack_curves.png)",
         "ROC/AUC and attack precision-recall metrics are computed within each fold. SVM scores are uncalibrated. "
-        "metrics.json contains every class, fold, support, timing and pooled result. curves.json contains all "
-        "model/fold curve coordinates.",
+        "metrics.json contains every class, fold, support, timing and pooled result. curves.json contains the "
+        "fold curve coordinates of the plotted configurations and detector lookup.",
         "## Organisation variation and errors",
         "![Per-organisation macro-F1](organisation_f1.png)",
         f"On unseen or missing dominant detectors, the core grade model recovered "
