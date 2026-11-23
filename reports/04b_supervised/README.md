@@ -56,3 +56,59 @@ python -m scripts.part4b_report
 ```
 
 Les prédictions hors pli restent dans `data/part4b/` (ignoré par git). Tous les chiffres viennent de [metrics.json](metrics.json).
+
+<!-- part4b-holdout:start -->
+## Holdout (organisations réservées) : une seule ouverture
+
+Ouvert une seule fois, avec le « oui » explicite de Jessem, pour le gel [freeze.json](freeze.json). La forêt (forest) est réentraînée avec la recette gelée sur tout le développement ; tous les taux (target rates) viennent du développement seulement. Population : 188 378 incidents de 1 144 organisations jamais vues. Les sections ci-dessus décrivent la phase de développement, avant cette ouverture.
+
+IC 95 % = intervalle de confiance (confidence interval) par bootstrap sur les organisations.
+
+| méthode | macro-F1 poolée | IC 95 % | macro-F1 moyenne / médiane par organisation |
+| --- | --- | --- | --- |
+| **forest (4b)** | 0.4734 | [0.3896, 0.5666] | 0.3124 / 0.3333 |
+| référence détecteur (detector lookup) | 0.4324 | [0.3419, 0.5327] | 0.2876 / 0.3333 |
+| SVM linéaire de la partie 4 (linear SVM) | 0.4261 | [0.3383, 0.5241] | 0.2853 / 0.3333 |
+
+- forest − lookup : +0.0410, IC 95 % apparié (paired) [+0.0012, +0.0803] → forest meilleure (intervalle entièrement au-dessus de 0).
+- forest − SVM partie 4 : +0.0473, IC 95 % apparié [+0.0124, +0.0839] → forest meilleure (intervalle entièrement au-dessus de 0).
+- Rappel des vrais positifs (TruePositive recall) : forest 0.5009, lookup 0.1972, SVM partie 4 0.2198.
+- Objectif 0,60 : **non atteint** (0.4734).
+- Développement 0.5778 → holdout 0.4734 (baisse de 0.1044).
+
+Par classe, forest sur le holdout :
+
+| classe | support | précision (precision) | rappel (recall) | F1 |
+| --- | --- | --- | --- | --- |
+| BenignPositive | 77 221 | 0.4766 | 0.5809 | 0.5236 |
+| FalsePositive | 74 064 | 0.7565 | 0.3770 | 0.5032 |
+| TruePositive | 37 093 | 0.3240 | 0.5009 | 0.3935 |
+
+Matrice de confusion (confusion matrix) de forest : lignes = vrai grade, colonnes = grade prédit.
+
+| vrai \ prédit | BenignPositive | FalsePositive | TruePositive |
+| --- | --- | --- | --- |
+| BenignPositive | 44 856 | 6 518 | 25 847 |
+| FalsePositive | 33 216 | 27 924 | 12 924 |
+| TruePositive | 16 041 | 2 472 | 18 580 |
+
+Régression sur 3 068 paires organisation × détecteur du holdout (au moins 5 incidents), modèles ajustés sur les 10 548 paires du développement :
+
+| méthode | MAE | RMSE | R² |
+| --- | --- | --- | --- |
+| fit_mean | 0.3857 | 0.4270 | -0.0025 |
+| ridge | 0.3816 | 0.4237 | 0.0131 |
+| linear | 0.3816 | 0.4237 | 0.0131 |
+| polynomial_d2 | 0.3693 | 0.4179 | 0.0398 |
+| linear_detector_rate | 0.3141 | 0.3782 | 0.2137 |
+
+Contrôles : la référence détecteur refait les prédictions de la partie 4 (0 ligne(s) différente(s), écart de macro-F1 0.0e+00) ; le SVM de la partie 4 est relu depuis ses prédictions sauvegardées (écart 0.0e+00, intervalle SVM − lookup refait à 0.0e+00 près) ; Ridge et fit_mean refont les scores holdout de la partie 4 (écart max 0.0e+00). Mêmes tirages bootstrap qu'en partie 4 (2 000 tirages d'organisations, graine 42).
+
+Ce chiffre est définitif pour ce gel : le holdout ne sert plus à choisir un modèle. Tous les chiffres viennent de [holdout.json](holdout.json) ; les prédictions restent dans `data/part4b/final/` (ignoré par git).
+
+```sh
+python -m scripts.part4b_holdout check --data-root <dossier des données>
+python -m scripts.part4b_holdout evaluate --data-root <dossier des données> --threads 4
+python -m scripts.part4b_holdout readme
+```
+<!-- part4b-holdout:end -->

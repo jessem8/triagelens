@@ -427,10 +427,10 @@ def interval(values, sign=False):
 def verdict(diff):
     low, high = diff["paired_95"]
     if low > 0:
-        return "meilleure : l'intervalle est entièrement au-dessus de 0"
+        return "forest meilleure (intervalle entièrement au-dessus de 0)"
     if high < 0:
-        return "moins bonne : l'intervalle est entièrement au-dessous de 0"
-    return "pas de différence nette : l'intervalle contient 0"
+        return "forest moins bonne (intervalle entièrement au-dessous de 0)"
+    return "pas de différence nette (l'intervalle contient 0)"
 
 
 def readme_section(m):
@@ -443,9 +443,12 @@ def readme_section(m):
         f"Ouvert une seule fois, avec le « oui » explicite de Jessem, pour le gel [freeze.json](freeze.json). "
         f"La forêt (forest) est réentraînée avec la recette gelée sur tout le développement ; tous les taux "
         f"(target rates) viennent du développement seulement. Population : {count(population['incidents'])} incidents "
-        f"de {count(population['organisations'])} organisations jamais vues.",
+        f"de {count(population['organisations'])} organisations jamais vues. Les sections ci-dessus décrivent la phase "
+        "de développement, avant cette ouverture.",
         "",
-        "| méthode | macro-F1 poolée | IC 95 % (bootstrap par organisation) | macro-F1 moyenne / médiane par organisation |",
+        "IC 95 % = intervalle de confiance (confidence interval) par bootstrap sur les organisations.",
+        "",
+        "| méthode | macro-F1 poolée | IC 95 % | macro-F1 moyenne / médiane par organisation |",
         "| --- | --- | --- | --- |",
     ]
     for name, label in (("forest", "**forest (4b)**"), ("lookup", "référence détecteur (detector lookup)"),
@@ -457,10 +460,14 @@ def readme_section(m):
     reached = "atteint" if m["forest_reaches_target"] else "non atteint"
     lines += [
         "",
-        f"- forest − lookup : {signed(fl['macro_f1'])}, IC 95 % apparié (paired) {interval(fl['paired_95'], True)} : "
+        f"- forest − lookup : {signed(fl['macro_f1'])}, IC 95 % apparié (paired) {interval(fl['paired_95'], True)} → "
         f"{verdict(fl)}.",
-        f"- forest − SVM partie 4 : {signed(fp['macro_f1'])}, IC 95 % apparié {interval(fp['paired_95'], True)} : "
+        f"- forest − SVM partie 4 : {signed(fp['macro_f1'])}, IC 95 % apparié {interval(fp['paired_95'], True)} → "
         f"{verdict(fp)}.",
+        "- Rappel des vrais positifs (TruePositive recall) : forest "
+        f"{f4(forest['per_class']['TruePositive']['recall'])}, lookup "
+        f"{f4(grade['lookup']['per_class']['TruePositive']['recall'])}, SVM partie 4 "
+        f"{f4(grade['p4_svm']['per_class']['TruePositive']['recall'])}.",
         f"- Objectif 0,60 : **{reached}** ({f4(forest['macro_f1'])}).",
         f"- Développement {f4(m['development_pooled_macro_f1'])} → holdout {f4(forest['macro_f1'])} "
         f"(baisse de {f4(m['development_minus_holdout'])}).",
