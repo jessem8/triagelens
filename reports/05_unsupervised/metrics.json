@@ -1,0 +1,2108 @@
+{
+  "provenance": {
+    "seed": 42,
+    "thread_limit": 2,
+    "python": "3.13.14",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "packages": {
+      "duckdb": "2.0.0",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "joblib": "1.6.0"
+    },
+    "source_sha256": {
+      "scripts/run_unsupervised.py": "d44fa01204d6c51d296961c78ac0247ee9f815711e6c40cfce9080ab60e7bc00",
+      "scripts/unsupervised_report.py": "52a307e0f48b44c0553f27c315efc604032410db2cc3219147073846b3fd063a",
+      "scripts/preprocessing.py": "2c06c4f391185c534d77f8e7a14c75c5ec998314371d7935f06a61632190044b",
+      "scripts/dbscan_novelty.py": "eddb786748f9b060e8b4eea26459211dd411ea157057cf89bc56b8c50df160e5",
+      "scripts/evaluation_data.py": "d910f132204ee7acf501818050137e22a5389abb3c0d6c7257edcf8eead2bc82",
+      "scripts/prepare_guide.py": "8bbc5f55f51cd987300471b83372bc97952331cbf0ba00fc639164899c1d58de",
+      "requirements.txt": "1f5f8236fca23b1df632f2b4b7d1f4f0a27807b162e4ec9ffd7df632d2d2b3f0"
+    },
+    "incidents_sha256": "01b16c01a995268467344bd0b0937e8bae27355ed544bbfba7a11a21417d5a0c",
+    "development_ranks_sha256": "463cf6924d954241b641c078452660c73a1f5e417ba4b7671d4e2dea748dcfad"
+  },
+  "clustering": {
+    "training_folds": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "sample_incidents": 8000,
+    "sample_organisations": 1008,
+    "pca_components": 10,
+    "pca_variance": [
+      0.42156356003354656,
+      0.16432352536235253,
+      0.08829676261175248,
+      0.0662087573751433,
+      0.0535319008807585,
+      0.034407107150017005,
+      0.029364409425104435,
+      0.020045276171388442,
+      0.016659522906749977,
+      0.014441885180127303
+    ],
+    "silhouette_sample": 2000,
+    "kmeans_grid": [
+      {
+        "k": 2,
+        "inertia": 31406.118091780765,
+        "silhouette": 0.5897983038819146
+      },
+      {
+        "k": 3,
+        "inertia": 25861.845157364183,
+        "silhouette": 0.2818844565407652
+      },
+      {
+        "k": 4,
+        "inertia": 21412.708446595105,
+        "silhouette": 0.3048870517597454
+      },
+      {
+        "k": 5,
+        "inertia": 19073.399014839826,
+        "silhouette": 0.2970066961121227
+      },
+      {
+        "k": 6,
+        "inertia": 16950.11494998731,
+        "silhouette": 0.3098606422640039
+      },
+      {
+        "k": 7,
+        "inertia": 15054.778026936274,
+        "silhouette": 0.34498381571553605
+      },
+      {
+        "k": 8,
+        "inertia": 13509.216040114836,
+        "silhouette": 0.39429061771899643
+      },
+      {
+        "k": 9,
+        "inertia": 12005.447886880696,
+        "silhouette": 0.42531968404003206
+      },
+      {
+        "k": 10,
+        "inertia": 11075.421028736742,
+        "silhouette": 0.42686726169612305
+      }
+    ],
+    "ward_grid": [
+      {
+        "k": 2,
+        "silhouette": 0.5882025003857182
+      },
+      {
+        "k": 3,
+        "silhouette": 0.2747960672168706
+      },
+      {
+        "k": 4,
+        "silhouette": 0.29532262770041356
+      },
+      {
+        "k": 5,
+        "silhouette": 0.30709109205307733
+      },
+      {
+        "k": 6,
+        "silhouette": 0.27909558671014006
+      },
+      {
+        "k": 7,
+        "silhouette": 0.36314693622074656
+      },
+      {
+        "k": 8,
+        "silhouette": 0.3657991098198679
+      },
+      {
+        "k": 9,
+        "silhouette": 0.41658079474039594
+      },
+      {
+        "k": 10,
+        "silhouette": 0.4171531250422891
+      }
+    ],
+    "selected_k": {
+      "K-Means": 2,
+      "Ward CAH": 2
+    },
+    "dbscan": {
+      "selected": {
+        "min_samples": 5,
+        "eps": 0.640715478,
+        "clusters": 81,
+        "coverage": 0.951125,
+        "core_points": 7546,
+        "silhouette": 0.6972527829416086,
+        "zero_distance_share": 0.773375
+      },
+      "selection": "silhouette",
+      "grid": [
+        {
+          "min_samples": 5,
+          "eps": 0.640715478,
+          "clusters": 81,
+          "coverage": 0.951125,
+          "core_points": 7546,
+          "silhouette": 0.6972527829416086,
+          "zero_distance_share": 0.773375
+        },
+        {
+          "min_samples": 5,
+          "eps": 1.1551444081,
+          "clusters": 12,
+          "coverage": 0.98425,
+          "core_points": 7818,
+          "silhouette": 0.4133375301036578,
+          "zero_distance_share": 0.773375
+        },
+        {
+          "min_samples": 10,
+          "eps": 0.7131861551,
+          "clusters": 51,
+          "coverage": 0.94025,
+          "core_points": 7412,
+          "silhouette": 0.6023615130723596,
+          "zero_distance_share": 0.7055
+        },
+        {
+          "min_samples": 10,
+          "eps": 1.2722517482,
+          "clusters": 6,
+          "coverage": 0.980125,
+          "core_points": 7764,
+          "silhouette": 0.42266227768157755,
+          "zero_distance_share": 0.7055
+        },
+        {
+          "min_samples": 20,
+          "eps": 0.8360146876,
+          "clusters": 14,
+          "coverage": 0.923875,
+          "core_points": 7231,
+          "silhouette": 0.2271401153924058,
+          "zero_distance_share": 0.615375
+        },
+        {
+          "min_samples": 20,
+          "eps": 1.4185751886,
+          "clusters": 5,
+          "coverage": 0.97975,
+          "core_points": 7692,
+          "silhouette": 0.5411687985278724,
+          "zero_distance_share": 0.615375
+        }
+      ]
+    },
+    "profiles": {
+      "K-Means": [
+        {
+          "cluster": 0,
+          "incidents": 7086,
+          "organisations": 948,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 0.4662715213096246,
+          "grade_counts": {
+            "TruePositive": 1378,
+            "BenignPositive": 3745,
+            "FalsePositive": 1963
+          }
+        },
+        {
+          "cluster": 1,
+          "incidents": 914,
+          "organisations": 313,
+          "median_alerts": 2.0,
+          "median_evidence": 12.0,
+          "median_duration_seconds": 16370.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 0.31838074398249455,
+          "grade_counts": {
+            "TruePositive": 212,
+            "BenignPositive": 561,
+            "FalsePositive": 141
+          }
+        }
+      ],
+      "Ward CAH": [
+        {
+          "cluster": 1,
+          "incidents": 7083,
+          "organisations": 948,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 0.4661866440773684,
+          "grade_counts": {
+            "TruePositive": 1375,
+            "BenignPositive": 3743,
+            "FalsePositive": 1965
+          }
+        },
+        {
+          "cluster": 0,
+          "incidents": 917,
+          "organisations": 316,
+          "median_alerts": 2.0,
+          "median_evidence": 12.0,
+          "median_duration_seconds": 16195.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 0.31515812431842966,
+          "grade_counts": {
+            "TruePositive": 215,
+            "BenignPositive": 563,
+            "FalsePositive": 139
+          }
+        }
+      ],
+      "DBSCAN": [
+        {
+          "cluster": 1,
+          "incidents": 1044,
+          "organisations": 215,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 41,
+            "BenignPositive": 38,
+            "FalsePositive": 965
+          }
+        },
+        {
+          "cluster": 2,
+          "incidents": 955,
+          "organisations": 276,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 279,
+            "BenignPositive": 439,
+            "FalsePositive": 237
+          }
+        },
+        {
+          "cluster": 3,
+          "incidents": 792,
+          "organisations": 285,
+          "median_alerts": 1.0,
+          "median_evidence": 7.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 174,
+            "BenignPositive": 403,
+            "FalsePositive": 215
+          }
+        },
+        {
+          "cluster": 24,
+          "incidents": 707,
+          "organisations": 63,
+          "median_alerts": 1.0,
+          "median_evidence": 5.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 102,
+            "BenignPositive": 540,
+            "FalsePositive": 65
+          }
+        },
+        {
+          "cluster": 43,
+          "incidents": 493,
+          "organisations": 131,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 258,
+            "BenignPositive": 176,
+            "FalsePositive": 59
+          }
+        },
+        {
+          "cluster": 8,
+          "incidents": 413,
+          "organisations": 8,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 365,
+            "FalsePositive": 48
+          }
+        },
+        {
+          "cluster": -1,
+          "incidents": 391,
+          "organisations": 219,
+          "median_alerts": 3.0,
+          "median_evidence": 18.0,
+          "median_duration_seconds": 17946.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 0.3248081841432225,
+          "grade_counts": {
+            "TruePositive": 91,
+            "BenignPositive": 222,
+            "FalsePositive": 78
+          }
+        },
+        {
+          "cluster": 23,
+          "incidents": 375,
+          "organisations": 45,
+          "median_alerts": 1.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 0.7866666666666666,
+          "grade_counts": {
+            "TruePositive": 46,
+            "BenignPositive": 311,
+            "FalsePositive": 18
+          }
+        },
+        {
+          "cluster": 4,
+          "incidents": 241,
+          "organisations": 67,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Execution",
+          "top_category_share": 0.7012448132780082,
+          "grade_counts": {
+            "TruePositive": 53,
+            "BenignPositive": 161,
+            "FalsePositive": 27
+          }
+        },
+        {
+          "cluster": 32,
+          "incidents": 179,
+          "organisations": 91,
+          "median_alerts": 1.0,
+          "median_evidence": 2.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CredentialAccess",
+          "top_category_share": 0.2681564245810056,
+          "grade_counts": {
+            "TruePositive": 26,
+            "BenignPositive": 123,
+            "FalsePositive": 30
+          }
+        },
+        {
+          "cluster": 50,
+          "incidents": 161,
+          "organisations": 32,
+          "median_alerts": 1.0,
+          "median_evidence": 2.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 111,
+            "BenignPositive": 35,
+            "FalsePositive": 15
+          }
+        },
+        {
+          "cluster": 11,
+          "incidents": 129,
+          "organisations": 77,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CredentialAccess",
+          "top_category_share": 0.3023255813953488,
+          "grade_counts": {
+            "TruePositive": 22,
+            "BenignPositive": 76,
+            "FalsePositive": 31
+          }
+        },
+        {
+          "cluster": 29,
+          "incidents": 125,
+          "organisations": 62,
+          "median_alerts": 1.0,
+          "median_evidence": 2.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Impact",
+          "top_category_share": 0.256,
+          "grade_counts": {
+            "TruePositive": 8,
+            "BenignPositive": 97,
+            "FalsePositive": 20
+          }
+        },
+        {
+          "cluster": 5,
+          "incidents": 122,
+          "organisations": 29,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 70,
+            "BenignPositive": 38,
+            "FalsePositive": 14
+          }
+        },
+        {
+          "cluster": 62,
+          "incidents": 121,
+          "organisations": 4,
+          "median_alerts": 1.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 52,
+            "BenignPositive": 69,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 9,
+          "incidents": 119,
+          "organisations": 42,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 6,
+            "BenignPositive": 90,
+            "FalsePositive": 23
+          }
+        },
+        {
+          "cluster": 44,
+          "incidents": 112,
+          "organisations": 64,
+          "median_alerts": 1.0,
+          "median_evidence": 2.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 28,
+            "BenignPositive": 59,
+            "FalsePositive": 25
+          }
+        },
+        {
+          "cluster": 22,
+          "incidents": 102,
+          "organisations": 22,
+          "median_alerts": 2.0,
+          "median_evidence": 10.0,
+          "median_duration_seconds": 11876.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 19,
+            "BenignPositive": 76,
+            "FalsePositive": 7
+          }
+        },
+        {
+          "cluster": 20,
+          "incidents": 96,
+          "organisations": 26,
+          "median_alerts": 2.0,
+          "median_evidence": 11.0,
+          "median_duration_seconds": 10253.5,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 13,
+            "BenignPositive": 81,
+            "FalsePositive": 2
+          }
+        },
+        {
+          "cluster": 38,
+          "incidents": 86,
+          "organisations": 32,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 5,
+            "BenignPositive": 68,
+            "FalsePositive": 13
+          }
+        },
+        {
+          "cluster": 40,
+          "incidents": 81,
+          "organisations": 21,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 63,
+            "FalsePositive": 17
+          }
+        },
+        {
+          "cluster": 49,
+          "incidents": 74,
+          "organisations": 40,
+          "median_alerts": 2.0,
+          "median_evidence": 16.0,
+          "median_duration_seconds": 10704.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 13,
+            "BenignPositive": 40,
+            "FalsePositive": 21
+          }
+        },
+        {
+          "cluster": 28,
+          "incidents": 72,
+          "organisations": 37,
+          "median_alerts": 1.0,
+          "median_evidence": 2.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 44,
+            "FalsePositive": 25
+          }
+        },
+        {
+          "cluster": 37,
+          "incidents": 63,
+          "organisations": 5,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 50,
+            "FalsePositive": 13
+          }
+        },
+        {
+          "cluster": 74,
+          "incidents": 56,
+          "organisations": 2,
+          "median_alerts": 1.0,
+          "median_evidence": 1.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Impact",
+          "top_category_share": 0.7857142857142857,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 56,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 12,
+          "incidents": 55,
+          "organisations": 28,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 10,
+            "BenignPositive": 31,
+            "FalsePositive": 14
+          }
+        },
+        {
+          "cluster": 53,
+          "incidents": 53,
+          "organisations": 25,
+          "median_alerts": 1.0,
+          "median_evidence": 2.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Malware",
+          "top_category_share": 0.41509433962264153,
+          "grade_counts": {
+            "TruePositive": 9,
+            "BenignPositive": 36,
+            "FalsePositive": 8
+          }
+        },
+        {
+          "cluster": 58,
+          "incidents": 47,
+          "organisations": 38,
+          "median_alerts": 1.0,
+          "median_evidence": 1.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 10,
+            "BenignPositive": 28,
+            "FalsePositive": 9
+          }
+        },
+        {
+          "cluster": 27,
+          "incidents": 44,
+          "organisations": 9,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 41,
+            "FalsePositive": 3
+          }
+        },
+        {
+          "cluster": 51,
+          "incidents": 40,
+          "organisations": 25,
+          "median_alerts": 1.0,
+          "median_evidence": 5.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Execution",
+          "top_category_share": 0.325,
+          "grade_counts": {
+            "TruePositive": 4,
+            "BenignPositive": 29,
+            "FalsePositive": 7
+          }
+        },
+        {
+          "cluster": 48,
+          "incidents": 39,
+          "organisations": 25,
+          "median_alerts": 1.0,
+          "median_evidence": 1.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 6,
+            "BenignPositive": 29,
+            "FalsePositive": 4
+          }
+        },
+        {
+          "cluster": 7,
+          "incidents": 36,
+          "organisations": 2,
+          "median_alerts": 1.0,
+          "median_evidence": 83.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 36,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 34,
+          "incidents": 36,
+          "organisations": 25,
+          "median_alerts": 1.0,
+          "median_evidence": 1.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 4,
+            "BenignPositive": 25,
+            "FalsePositive": 7
+          }
+        },
+        {
+          "cluster": 72,
+          "incidents": 29,
+          "organisations": 26,
+          "median_alerts": 1.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 10,
+            "BenignPositive": 15,
+            "FalsePositive": 4
+          }
+        },
+        {
+          "cluster": 18,
+          "incidents": 27,
+          "organisations": 13,
+          "median_alerts": 3.0,
+          "median_evidence": 15.0,
+          "median_duration_seconds": 19135.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 5,
+            "BenignPositive": 19,
+            "FalsePositive": 3
+          }
+        },
+        {
+          "cluster": 31,
+          "incidents": 27,
+          "organisations": 18,
+          "median_alerts": 1.0,
+          "median_evidence": 2.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 7,
+            "BenignPositive": 14,
+            "FalsePositive": 6
+          }
+        },
+        {
+          "cluster": 67,
+          "incidents": 27,
+          "organisations": 16,
+          "median_alerts": 2.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 11668.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 6,
+            "BenignPositive": 17,
+            "FalsePositive": 4
+          }
+        },
+        {
+          "cluster": 54,
+          "incidents": 24,
+          "organisations": 15,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 4,
+            "BenignPositive": 15,
+            "FalsePositive": 5
+          }
+        },
+        {
+          "cluster": 21,
+          "incidents": 18,
+          "organisations": 11,
+          "median_alerts": 2.0,
+          "median_evidence": 12.0,
+          "median_duration_seconds": 7099.5,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 4,
+            "BenignPositive": 13,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 70,
+          "incidents": 18,
+          "organisations": 1,
+          "median_alerts": 1.0,
+          "median_evidence": 1.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 18,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 16,
+          "incidents": 16,
+          "organisations": 9,
+          "median_alerts": 3.0,
+          "median_evidence": 17.0,
+          "median_duration_seconds": 13040.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 2,
+            "BenignPositive": 14,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 66,
+          "incidents": 16,
+          "organisations": 12,
+          "median_alerts": 3.0,
+          "median_evidence": 9.0,
+          "median_duration_seconds": 18202.5,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 7,
+            "FalsePositive": 6
+          }
+        },
+        {
+          "cluster": 14,
+          "incidents": 15,
+          "organisations": 7,
+          "median_alerts": 4.0,
+          "median_evidence": 20.0,
+          "median_duration_seconds": 24591.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 2,
+            "BenignPositive": 13,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 26,
+          "incidents": 15,
+          "organisations": 5,
+          "median_alerts": 1.0,
+          "median_evidence": 388.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Impact",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 8,
+            "BenignPositive": 2,
+            "FalsePositive": 5
+          }
+        },
+        {
+          "cluster": 68,
+          "incidents": 15,
+          "organisations": 8,
+          "median_alerts": 2.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 16454.0,
+          "top_category": "Execution",
+          "top_category_share": 0.9333333333333333,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 13,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 19,
+          "incidents": 14,
+          "organisations": 7,
+          "median_alerts": 3.0,
+          "median_evidence": 16.0,
+          "median_duration_seconds": 9479.5,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 4,
+            "BenignPositive": 9,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 45,
+          "incidents": 14,
+          "organisations": 4,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 14,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 64,
+          "incidents": 14,
+          "organisations": 7,
+          "median_alerts": 1.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "LateralMovement",
+          "top_category_share": 0.5714285714285714,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 7,
+            "FalsePositive": 6
+          }
+        },
+        {
+          "cluster": 10,
+          "incidents": 13,
+          "organisations": 8,
+          "median_alerts": 1.0,
+          "median_evidence": 35.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 12,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 0,
+          "incidents": 12,
+          "organisations": 7,
+          "median_alerts": 2.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 11202.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 7,
+            "BenignPositive": 5,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 63,
+          "incidents": 11,
+          "organisations": 9,
+          "median_alerts": 4.0,
+          "median_evidence": 32.0,
+          "median_duration_seconds": 22779.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 4,
+            "BenignPositive": 3,
+            "FalsePositive": 4
+          }
+        },
+        {
+          "cluster": 30,
+          "incidents": 10,
+          "organisations": 7,
+          "median_alerts": 1.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 8,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 42,
+          "incidents": 10,
+          "organisations": 10,
+          "median_alerts": 2.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 11575.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 4,
+            "FalsePositive": 3
+          }
+        },
+        {
+          "cluster": 56,
+          "incidents": 10,
+          "organisations": 8,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 7,
+            "BenignPositive": 3,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 57,
+          "incidents": 10,
+          "organisations": 8,
+          "median_alerts": 1.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 4,
+            "FalsePositive": 5
+          }
+        },
+        {
+          "cluster": 73,
+          "incidents": 9,
+          "organisations": 8,
+          "median_alerts": 5.0,
+          "median_evidence": 15.0,
+          "median_duration_seconds": 21270.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 6,
+            "FalsePositive": 2
+          }
+        },
+        {
+          "cluster": 77,
+          "incidents": 9,
+          "organisations": 7,
+          "median_alerts": 2.0,
+          "median_evidence": 13.0,
+          "median_duration_seconds": 14609.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 6,
+            "BenignPositive": 1,
+            "FalsePositive": 2
+          }
+        },
+        {
+          "cluster": 6,
+          "incidents": 8,
+          "organisations": 1,
+          "median_alerts": 3.0,
+          "median_evidence": 200.0,
+          "median_duration_seconds": 9954.5,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 8,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 13,
+          "incidents": 8,
+          "organisations": 3,
+          "median_alerts": 5.5,
+          "median_evidence": 28.0,
+          "median_duration_seconds": 19956.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 8,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 15,
+          "incidents": 8,
+          "organisations": 7,
+          "median_alerts": 4.0,
+          "median_evidence": 20.5,
+          "median_duration_seconds": 22144.5,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 6,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 35,
+          "incidents": 8,
+          "organisations": 5,
+          "median_alerts": 2.0,
+          "median_evidence": 8.0,
+          "median_duration_seconds": 17117.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 4,
+            "BenignPositive": 2,
+            "FalsePositive": 2
+          }
+        },
+        {
+          "cluster": 36,
+          "incidents": 8,
+          "organisations": 6,
+          "median_alerts": 2.0,
+          "median_evidence": 8.0,
+          "median_duration_seconds": 13869.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 5,
+            "BenignPositive": 0,
+            "FalsePositive": 3
+          }
+        },
+        {
+          "cluster": 52,
+          "incidents": 8,
+          "organisations": 8,
+          "median_alerts": 4.0,
+          "median_evidence": 12.0,
+          "median_duration_seconds": 22337.5,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 5,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 55,
+          "incidents": 8,
+          "organisations": 8,
+          "median_alerts": 2.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 13961.5,
+          "top_category": "CredentialAccess",
+          "top_category_share": 0.375,
+          "grade_counts": {
+            "TruePositive": 2,
+            "BenignPositive": 4,
+            "FalsePositive": 2
+          }
+        },
+        {
+          "cluster": 69,
+          "incidents": 8,
+          "organisations": 7,
+          "median_alerts": 2.0,
+          "median_evidence": 4.0,
+          "median_duration_seconds": 10489.5,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 6,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 17,
+          "incidents": 7,
+          "organisations": 7,
+          "median_alerts": 3.0,
+          "median_evidence": 18.0,
+          "median_duration_seconds": 19408.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 5,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 41,
+          "incidents": 7,
+          "organisations": 5,
+          "median_alerts": 2.0,
+          "median_evidence": 7.0,
+          "median_duration_seconds": 9717.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 6,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 47,
+          "incidents": 7,
+          "organisations": 1,
+          "median_alerts": 1.0,
+          "median_evidence": 52.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 7,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 61,
+          "incidents": 7,
+          "organisations": 6,
+          "median_alerts": 1.0,
+          "median_evidence": 5.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 2,
+            "FalsePositive": 2
+          }
+        },
+        {
+          "cluster": 33,
+          "incidents": 6,
+          "organisations": 4,
+          "median_alerts": 1.0,
+          "median_evidence": 3.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 6,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 59,
+          "incidents": 6,
+          "organisations": 6,
+          "median_alerts": 3.0,
+          "median_evidence": 29.0,
+          "median_duration_seconds": 13016.5,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 2,
+            "BenignPositive": 4,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 71,
+          "incidents": 6,
+          "organisations": 4,
+          "median_alerts": 1.0,
+          "median_evidence": 1.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 5,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 25,
+          "incidents": 5,
+          "organisations": 5,
+          "median_alerts": 3.0,
+          "median_evidence": 9.0,
+          "median_duration_seconds": 16209.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 1,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 46,
+          "incidents": 5,
+          "organisations": 2,
+          "median_alerts": 1.0,
+          "median_evidence": 199.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "CommandAndControl",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 5,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 60,
+          "incidents": 5,
+          "organisations": 4,
+          "median_alerts": 2.0,
+          "median_evidence": 12.0,
+          "median_duration_seconds": 19578.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 1,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 65,
+          "incidents": 5,
+          "organisations": 4,
+          "median_alerts": 5.0,
+          "median_evidence": 15.0,
+          "median_duration_seconds": 23603.0,
+          "top_category": "Execution",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 3,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 75,
+          "incidents": 5,
+          "organisations": 5,
+          "median_alerts": 3.0,
+          "median_evidence": 9.0,
+          "median_duration_seconds": 14896.0,
+          "top_category": "Execution",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 2,
+            "BenignPositive": 2,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 76,
+          "incidents": 5,
+          "organisations": 5,
+          "median_alerts": 4.0,
+          "median_evidence": 14.0,
+          "median_duration_seconds": 27169.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 1,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 78,
+          "incidents": 5,
+          "organisations": 3,
+          "median_alerts": 4.0,
+          "median_evidence": 23.0,
+          "median_duration_seconds": 26729.0,
+          "top_category": "SuspiciousActivity",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 3,
+            "BenignPositive": 2,
+            "FalsePositive": 0
+          }
+        },
+        {
+          "cluster": 79,
+          "incidents": 5,
+          "organisations": 2,
+          "median_alerts": 2.0,
+          "median_evidence": 6.0,
+          "median_duration_seconds": 7633.0,
+          "top_category": "InitialAccess",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 0,
+            "FalsePositive": 4
+          }
+        },
+        {
+          "cluster": 80,
+          "incidents": 5,
+          "organisations": 5,
+          "median_alerts": 2.0,
+          "median_evidence": 5.0,
+          "median_duration_seconds": 14858.0,
+          "top_category": "Malware",
+          "top_category_share": 0.8,
+          "grade_counts": {
+            "TruePositive": 1,
+            "BenignPositive": 3,
+            "FalsePositive": 1
+          }
+        },
+        {
+          "cluster": 39,
+          "incidents": 3,
+          "organisations": 1,
+          "median_alerts": 1.0,
+          "median_evidence": 20.0,
+          "median_duration_seconds": 0.0,
+          "top_category": "Exfiltration",
+          "top_category_share": 1.0,
+          "grade_counts": {
+            "TruePositive": 0,
+            "BenignPositive": 3,
+            "FalsePositive": 0
+          }
+        }
+      ]
+    }
+  },
+  "anomaly": {
+    "incidents": 821950,
+    "organisations": 4575,
+    "attacks": 171033,
+    "other": 650917,
+    "attacks_flagged": 12605,
+    "other_flagged": 46111,
+    "flagged": 58716,
+    "attack_recall": 0.07369922763443312,
+    "false_alarm_rate": 0.07084006102160491,
+    "workload": 0.07143500212908328
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "fit": {
+        "history_incidents": 505342,
+        "history_organisations": 3660,
+        "normal_incidents": 402670,
+        "sample_incidents": 8000,
+        "sample_organisations": 1021,
+        "sample_grades": {
+          "BenignPositive": 5037,
+          "FalsePositive": 2963
+        },
+        "pca_components": 10,
+        "pca_variance": 0.9145426023008906,
+        "dbscan": {
+          "selected": {
+            "min_samples": 5,
+            "eps": 0.6885923455,
+            "clusters": 67,
+            "coverage": 0.9545,
+            "core_points": 7570,
+            "silhouette": 0.5764301333469947,
+            "zero_distance_share": 0.7855
+          },
+          "selection": "silhouette",
+          "grid": [
+            {
+              "min_samples": 5,
+              "eps": 0.6885923455,
+              "clusters": 67,
+              "coverage": 0.9545,
+              "core_points": 7570,
+              "silhouette": 0.5764301333469947,
+              "zero_distance_share": 0.7855
+            },
+            {
+              "min_samples": 5,
+              "eps": 1.2748069339,
+              "clusters": 10,
+              "coverage": 0.985375,
+              "core_points": 7828,
+              "silhouette": 0.4286945309492525,
+              "zero_distance_share": 0.7855
+            },
+            {
+              "min_samples": 10,
+              "eps": 0.7786184566,
+              "clusters": 38,
+              "coverage": 0.940875,
+              "core_points": 7438,
+              "silhouette": 0.5384572012169483,
+              "zero_distance_share": 0.718875
+            },
+            {
+              "min_samples": 10,
+              "eps": 1.4626652171,
+              "clusters": 4,
+              "coverage": 0.982625,
+              "core_points": 7775,
+              "silhouette": 0.5543315499226409,
+              "zero_distance_share": 0.718875
+            },
+            {
+              "min_samples": 20,
+              "eps": 0.8060129836,
+              "clusters": 21,
+              "coverage": 0.92675,
+              "core_points": 7275,
+              "silhouette": 0.4289159828417132,
+              "zero_distance_share": 0.637125
+            },
+            {
+              "min_samples": 20,
+              "eps": 1.6031773339,
+              "clusters": 4,
+              "coverage": 0.98025,
+              "core_points": 7709,
+              "silhouette": 0.5582543537957391,
+              "zero_distance_share": 0.637125
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "incidents": 181211,
+        "organisations": 915,
+        "attacks": 42464,
+        "other": 138747,
+        "attacks_flagged": 3660,
+        "other_flagged": 14868,
+        "flagged": 18528,
+        "attack_recall": 0.08619065561416729,
+        "false_alarm_rate": 0.10715907370970183,
+        "workload": 0.10224544867585302
+      }
+    },
+    {
+      "fold": 1,
+      "fit": {
+        "history_incidents": 544601,
+        "history_organisations": 3660,
+        "normal_incidents": 425970,
+        "sample_incidents": 8000,
+        "sample_organisations": 1032,
+        "sample_grades": {
+          "BenignPositive": 4807,
+          "FalsePositive": 3193
+        },
+        "pca_components": 10,
+        "pca_variance": 0.909219261292551,
+        "dbscan": {
+          "selected": {
+            "min_samples": 10,
+            "eps": 1.4268797849,
+            "clusters": 4,
+            "coverage": 0.982375,
+            "core_points": 7773,
+            "silhouette": 0.5536019850252694,
+            "zero_distance_share": 0.71725
+          },
+          "selection": "silhouette",
+          "grid": [
+            {
+              "min_samples": 5,
+              "eps": 0.6872026139,
+              "clusters": 69,
+              "coverage": 0.953,
+              "core_points": 7549,
+              "silhouette": 0.4585398726370765,
+              "zero_distance_share": 0.774375
+            },
+            {
+              "min_samples": 5,
+              "eps": 1.2029472293,
+              "clusters": 8,
+              "coverage": 0.982875,
+              "core_points": 7819,
+              "silhouette": 0.38304744204626684,
+              "zero_distance_share": 0.774375
+            },
+            {
+              "min_samples": 10,
+              "eps": 0.8233112157,
+              "clusters": 29,
+              "coverage": 0.938875,
+              "core_points": 7434,
+              "silhouette": 0.2981592494773365,
+              "zero_distance_share": 0.71725
+            },
+            {
+              "min_samples": 10,
+              "eps": 1.4268797849,
+              "clusters": 4,
+              "coverage": 0.982375,
+              "core_points": 7773,
+              "silhouette": 0.5536019850252694,
+              "zero_distance_share": 0.71725
+            },
+            {
+              "min_samples": 20,
+              "eps": 0.7978327028,
+              "clusters": 24,
+              "coverage": 0.922125,
+              "core_points": 7234,
+              "silhouette": 0.27983444295147925,
+              "zero_distance_share": 0.617125
+            },
+            {
+              "min_samples": 20,
+              "eps": 1.483218197,
+              "clusters": 4,
+              "coverage": 0.976625,
+              "core_points": 7693,
+              "silhouette": 0.5493760274914814,
+              "zero_distance_share": 0.617125
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "incidents": 143568,
+        "organisations": 915,
+        "attacks": 26391,
+        "other": 117177,
+        "attacks_flagged": 1457,
+        "other_flagged": 2521,
+        "flagged": 3978,
+        "attack_recall": 0.05520821492175363,
+        "false_alarm_rate": 0.021514461029041535,
+        "workload": 0.02770812437311936
+      }
+    },
+    {
+      "fold": 2,
+      "fit": {
+        "history_incidents": 550650,
+        "history_organisations": 3660,
+        "normal_incidents": 444317,
+        "sample_incidents": 8000,
+        "sample_organisations": 1027,
+        "sample_grades": {
+          "BenignPositive": 4897,
+          "FalsePositive": 3103
+        },
+        "pca_components": 10,
+        "pca_variance": 0.9142875279618639,
+        "dbscan": {
+          "selected": {
+            "min_samples": 5,
+            "eps": 0.628951858,
+            "clusters": 84,
+            "coverage": 0.951625,
+            "core_points": 7550,
+            "silhouette": 0.6924394953606127,
+            "zero_distance_share": 0.775625
+          },
+          "selection": "silhouette",
+          "grid": [
+            {
+              "min_samples": 5,
+              "eps": 0.628951858,
+              "clusters": 84,
+              "coverage": 0.951625,
+              "core_points": 7550,
+              "silhouette": 0.6924394953606127,
+              "zero_distance_share": 0.775625
+            },
+            {
+              "min_samples": 5,
+              "eps": 1.0921732535,
+              "clusters": 23,
+              "coverage": 0.98425,
+              "core_points": 7820,
+              "silhouette": 0.17938243519281233,
+              "zero_distance_share": 0.775625
+            },
+            {
+              "min_samples": 10,
+              "eps": 0.7490325935,
+              "clusters": 46,
+              "coverage": 0.942375,
+              "core_points": 7437,
+              "silhouette": 0.5836477362829767,
+              "zero_distance_share": 0.718375
+            },
+            {
+              "min_samples": 10,
+              "eps": 1.3253115403,
+              "clusters": 5,
+              "coverage": 0.982625,
+              "core_points": 7774,
+              "silhouette": 0.4326981437845824,
+              "zero_distance_share": 0.718375
+            },
+            {
+              "min_samples": 20,
+              "eps": 0.7977127923,
+              "clusters": 22,
+              "coverage": 0.9275,
+              "core_points": 7267,
+              "silhouette": 0.4147636949383384,
+              "zero_distance_share": 0.633375
+            },
+            {
+              "min_samples": 20,
+              "eps": 1.4051832169,
+              "clusters": 5,
+              "coverage": 0.9805,
+              "core_points": 7706,
+              "silhouette": 0.4302645067069446,
+              "zero_distance_share": 0.633375
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "incidents": 127128,
+        "organisations": 915,
+        "attacks": 37904,
+        "other": 89224,
+        "attacks_flagged": 2074,
+        "other_flagged": 5320,
+        "flagged": 7394,
+        "attack_recall": 0.05471718024482904,
+        "false_alarm_rate": 0.059625212947189095,
+        "workload": 0.05816185262098043
+      }
+    },
+    {
+      "fold": 3,
+      "fit": {
+        "history_incidents": 486505,
+        "history_organisations": 3660,
+        "normal_incidents": 377031,
+        "sample_incidents": 8000,
+        "sample_organisations": 1086,
+        "sample_grades": {
+          "BenignPositive": 5128,
+          "FalsePositive": 2872
+        },
+        "pca_components": 10,
+        "pca_variance": 0.9082646722503893,
+        "dbscan": {
+          "selected": {
+            "min_samples": 5,
+            "eps": 0.6420203743,
+            "clusters": 68,
+            "coverage": 0.947625,
+            "core_points": 7544,
+            "silhouette": 0.5852307136165538,
+            "zero_distance_share": 0.772125
+          },
+          "selection": "silhouette",
+          "grid": [
+            {
+              "min_samples": 5,
+              "eps": 0.6420203743,
+              "clusters": 68,
+              "coverage": 0.947625,
+              "core_points": 7544,
+              "silhouette": 0.5852307136165538,
+              "zero_distance_share": 0.772125
+            },
+            {
+              "min_samples": 5,
+              "eps": 1.1092716823,
+              "clusters": 10,
+              "coverage": 0.983375,
+              "core_points": 7817,
+              "silhouette": 0.40302519304719087,
+              "zero_distance_share": 0.772125
+            },
+            {
+              "min_samples": 10,
+              "eps": 0.6760483694,
+              "clusters": 52,
+              "coverage": 0.939125,
+              "core_points": 7413,
+              "silhouette": 0.5349962077139085,
+              "zero_distance_share": 0.706375
+            },
+            {
+              "min_samples": 10,
+              "eps": 1.2522751946,
+              "clusters": 6,
+              "coverage": 0.981375,
+              "core_points": 7765,
+              "silhouette": 0.3769433704982798,
+              "zero_distance_share": 0.706375
+            },
+            {
+              "min_samples": 20,
+              "eps": 0.7494852998,
+              "clusters": 32,
+              "coverage": 0.92225,
+              "core_points": 7227,
+              "silhouette": 0.43438472722931937,
+              "zero_distance_share": 0.613375
+            },
+            {
+              "min_samples": 20,
+              "eps": 1.408527601,
+              "clusters": 4,
+              "coverage": 0.9795,
+              "core_points": 7690,
+              "silhouette": 0.5366097144874619,
+              "zero_distance_share": 0.613375
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "incidents": 206810,
+        "organisations": 915,
+        "attacks": 38706,
+        "other": 168104,
+        "attacks_flagged": 2881,
+        "other_flagged": 12937,
+        "flagged": 15818,
+        "attack_recall": 0.07443290445925696,
+        "false_alarm_rate": 0.07695831152143912,
+        "workload": 0.0764856631690924
+      }
+    },
+    {
+      "fold": 4,
+      "fit": {
+        "history_incidents": 528898,
+        "history_organisations": 3660,
+        "normal_incidents": 409696,
+        "sample_incidents": 8000,
+        "sample_organisations": 1015,
+        "sample_grades": {
+          "BenignPositive": 4710,
+          "FalsePositive": 3290
+        },
+        "pca_components": 10,
+        "pca_variance": 0.9107606033958305,
+        "dbscan": {
+          "selected": {
+            "min_samples": 10,
+            "eps": 0.7326022575,
+            "clusters": 48,
+            "coverage": 0.93975,
+            "core_points": 7445,
+            "silhouette": 0.5597571317927417,
+            "zero_distance_share": 0.723375
+          },
+          "selection": "silhouette",
+          "grid": [
+            {
+              "min_samples": 5,
+              "eps": 0.7233025332,
+              "clusters": 63,
+              "coverage": 0.95675,
+              "core_points": 7583,
+              "silhouette": 0.4726305134185139,
+              "zero_distance_share": 0.7915
+            },
+            {
+              "min_samples": 5,
+              "eps": 1.2772054926,
+              "clusters": 7,
+              "coverage": 0.982875,
+              "core_points": 7833,
+              "silhouette": 0.4426933848431952,
+              "zero_distance_share": 0.7915
+            },
+            {
+              "min_samples": 10,
+              "eps": 0.7326022575,
+              "clusters": 48,
+              "coverage": 0.93975,
+              "core_points": 7445,
+              "silhouette": 0.5597571317927417,
+              "zero_distance_share": 0.723375
+            },
+            {
+              "min_samples": 10,
+              "eps": 1.4107464907,
+              "clusters": 4,
+              "coverage": 0.9815,
+              "core_points": 7778,
+              "silhouette": 0.5474366798639376,
+              "zero_distance_share": 0.723375
+            },
+            {
+              "min_samples": 20,
+              "eps": 0.8553786842,
+              "clusters": 21,
+              "coverage": 0.933125,
+              "core_points": 7299,
+              "silhouette": 0.3355840151376918,
+              "zero_distance_share": 0.6495
+            },
+            {
+              "min_samples": 20,
+              "eps": 1.5400776605,
+              "clusters": 3,
+              "coverage": 0.980625,
+              "core_points": 7719,
+              "silhouette": 0.5548391569336509,
+              "zero_distance_share": 0.6495
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "incidents": 163233,
+        "organisations": 915,
+        "attacks": 25568,
+        "other": 137665,
+        "attacks_flagged": 2533,
+        "other_flagged": 10465,
+        "flagged": 12998,
+        "attack_recall": 0.0990691489361702,
+        "false_alarm_rate": 0.07601786946573202,
+        "workload": 0.07962850649072185
+      }
+    }
+  ],
+  "queue_comparison": {
+    "queues": 388,
+    "candidates": 167951,
+    "review_budget": 10,
+    "rank_distance_decimals": 10,
+    "detector_rarity": {
+      "attacks": 847,
+      "non_attacks": 3033,
+      "attacks_per_ten": 2.1829896907216493
+    },
+    "dbscan_novelty": {
+      "attacks": 987,
+      "non_attacks": 2893,
+      "attacks_per_ten": 2.5438144329896906
+    },
+    "paired_gain_per_ten": 0.36082474226804123,
+    "paired_95_interval": [
+      0.12886597938144329,
+      0.603157216494845
+    ],
+    "recommend_novelty": true
+  },
+  "bundle": {
+    "fit": {
+      "history_incidents": 653999,
+      "history_organisations": 4575,
+      "normal_incidents": 514921,
+      "sample_incidents": 8000,
+      "sample_organisations": 1150,
+      "sample_grades": {
+        "BenignPositive": 4930,
+        "FalsePositive": 3070
+      },
+      "pca_components": 10,
+      "pca_variance": 0.91058621433784,
+      "dbscan": {
+        "selected": {
+          "min_samples": 20,
+          "eps": 1.4812219551,
+          "clusters": 3,
+          "coverage": 0.97625,
+          "core_points": 7705,
+          "silhouette": 0.5388416358726829,
+          "zero_distance_share": 0.63125
+        },
+        "selection": "silhouette",
+        "grid": [
+          {
+            "min_samples": 5,
+            "eps": 0.6648109319,
+            "clusters": 61,
+            "coverage": 0.952,
+            "core_points": 7561,
+            "silhouette": 0.45829836512090233,
+            "zero_distance_share": 0.780375
+          },
+          {
+            "min_samples": 5,
+            "eps": 1.2015083269,
+            "clusters": 10,
+            "coverage": 0.98375,
+            "core_points": 7824,
+            "silhouette": 0.40519765486873005,
+            "zero_distance_share": 0.780375
+          },
+          {
+            "min_samples": 10,
+            "eps": 0.7332009958,
+            "clusters": 47,
+            "coverage": 0.938375,
+            "core_points": 7431,
+            "silhouette": 0.47809379691233206,
+            "zero_distance_share": 0.714875
+          },
+          {
+            "min_samples": 10,
+            "eps": 1.3980953868,
+            "clusters": 6,
+            "coverage": 0.980125,
+            "core_points": 7771,
+            "silhouette": 0.5097189951790988,
+            "zero_distance_share": 0.714875
+          },
+          {
+            "min_samples": 20,
+            "eps": 0.8013760028,
+            "clusters": 24,
+            "coverage": 0.928875,
+            "core_points": 7262,
+            "silhouette": 0.2575767202170369,
+            "zero_distance_share": 0.63125
+          },
+          {
+            "min_samples": 20,
+            "eps": 1.4812219551,
+            "clusters": 3,
+            "coverage": 0.97625,
+            "core_points": 7705,
+            "silhouette": 0.5388416358726829,
+            "zero_distance_share": 0.63125
+          }
+        ]
+      }
+    },
+    "sha256": "c7e2fa2c816560cd6e86049439d8df300c8a6d6def312b340da866b269fc3347",
+    "reload_rows": 512
+  }
+}
