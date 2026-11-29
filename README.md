@@ -4,7 +4,7 @@ A queue assistant for a security operations centre (SOC), built on Microsoft's G
 
 [Project brief](triagelens.md) | [Final Part 4 results](reports/04_supervised/final_holdout.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
 
-> Parts 1-4 are complete, including the [final supervised evaluation](reports/04_supervised/final_holdout.md).
+> Parts 1-5 are complete, including the [final supervised evaluation](reports/04_supervised/final_holdout.md) and the [development novelty comparison](reports/05_unsupervised/README.md).
 
 | Read to... | Start here |
 |---|---|
@@ -47,7 +47,7 @@ flowchart LR
 | # | Part | What it does | Status | Where |
 |---|---|---|---|---|
 | 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a separate closure-risk pipeline. | Done | [Notebook](notebooks/04_supervised.ipynb), [development](reports/04_supervised/README.md), [final](reports/04_supervised/final_holdout.md) |
-| 5 | Unsupervised models | K-Means, CAH and DBSCAN on PCA features, cluster profiles and an anomaly check. | Not started | |
+| 5 | Unsupervised models | K-Means, Ward CAH and DBSCAN, with cluster profiles and a matched ten-review novelty comparison. | Done | [Notebook](notebooks/05_unsupervised.ipynb), [results](reports/05_unsupervised/README.md) |
 | 6 | Deeper component | Three recommenders that order the queue (content-based, collaborative, hybrid), scored against expert ranks. | Not started | |
 | 7 | Deployment and demo | A Streamlit app, a model card, a monitoring plan and a user guide. | Not started | |
 | 8 | Report and defence | The CRISP-DM report and the slides. | Not started | |
@@ -78,6 +78,7 @@ python -m pip install -r requirements.txt
 | 4 | `python -m scripts.supervised_feature_probe` | One matched development comparison with extra snapshot features when the core comparison stays below 0.60. |
 | 4 | `jupyter execute --timeout=7200 --inplace notebooks/04_supervised.ipynb` | Reads the evaluated development run and writes the report, aggregate metrics and figures. |
 | 4 | `python -m scripts.evaluate_supervised_holdout --preflight` | Verifies and freezes the inputs using development labels only. Use `--evaluate` for the reserved organisation run. See the [final report](reports/04_supervised/final_holdout.md) for exact runtime versions. |
+| 5 | `python -m scripts.run_unsupervised` | Fits the development clustering and novelty models, compares rankings at ten reviews per queue and saves the aggregate report and local novelty bundle. The [notebook](notebooks/05_unsupervised.ipynb) includes the Colab setup. |
 
 If the raw files are somewhere else, pass `--raw-dir PATH` to the script and set the `GUIDE_RAW_DIR` environment variable for the Part 3 notebooks.
 
