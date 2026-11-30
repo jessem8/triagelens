@@ -1,6 +1,5 @@
 {
-  "scope": "Part 4b holdout: frozen forest scored once on the reserved organisations.",
-  "approval": "Jessem's explicit yes on 23 Nov 2026 to open the holdout once for this freeze.",
+  "scope": "Part 4b follow-up on the same reserved incidents as Part 4. The frozen forest was scored once.",
   "protocol": "docs/part4b_protocol.md",
   "freeze_sha256": "abf6fc6ba34672d9da2f53984f359375fb832b3c2e8082e87b32b98392af674f",
   "selected": "forest",
@@ -264,6 +263,7 @@
       "joblib": "1.6.0",
       "threads": 4
     },
-    "scoring_source_sha256": "704ddc21921d9b32fdbc34ae8d054f7fe6e04311369e7cc041ce6b9d4f17a386"
+    "scoring_source_sha256": "704ddc21921d9b32fdbc34ae8d054f7fe6e04311369e7cc041ce6b9d4f17a386",
+    "scoring_commit": "02fbd4be174ebef46821e3926232f072f3669c1f"
   }
 }

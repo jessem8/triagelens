@@ -1,22 +1,13 @@
-"""Score the frozen Part 4b forest once on the reserved organisations (holdout).
+"""Read the published Part 4b results or run the original scoring workflow.
 
-Opening the holdout needs Jessem's explicit yes. It was given on 23 Nov 2026 for the
-freeze in reports/04b_supervised/freeze.json, for one opening only. Run from the
-repository root as a module:
+Regenerate the published report from aggregate JSON at the repository root:
 
-    python -m scripts.part4b_holdout check --data-root C:/ML-project/triagelens
-    python -m scripts.part4b_holdout evaluate --data-root C:/ML-project/triagelens --threads 4
     python -m scripts.part4b_holdout readme
 
-`check` verifies the freeze and rebuilds development fold 0 with this script's code
-path; it must equal the frozen fold run. Development data only. `evaluate` writes
-data/part4b/final/evaluation_started.json before any holdout row is read, refits the
-frozen forest on all development organisations (rates learned from development only,
-cross-fitted for the training rows), scores the reserved organisations once, and saves
-the predictions in data/part4b/final/scored/ (ignored by git). A repeat with the same
-freeze only rebuilds the summary from those saved predictions; it never scores again.
-`readme` writes the French holdout section of reports/04b_supervised/README.md from
-reports/04b_supervised/holdout.json. Rerun it if scripts/part4b_report.py rewrites the README.
+`check` verifies historical source hashes after publication. Before publication it
+checks the freeze and reproduces development fold 0.
+`evaluate` records a marker before any holdout row is read and fits the frozen forest
+on all development organisations. It refuses to run once holdout.json is published.
 """
 
 import argparse
@@ -83,6 +74,17 @@ def git_source_sha256(revision, name):
     """LF-normalised SHA-256 of a tracked file at a given commit."""
     data = subprocess.run(["git", "show", f"{revision}:{name}"], cwd=ROOT, capture_output=True, check=True).stdout
     return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def verify_published_sources(report):
+    revision = report["run"]["scoring_commit"]
+    hashes = read_json(FREEZE)["source_sha256"] | {
+        FREEZE.relative_to(ROOT).as_posix(): report["freeze_sha256"],
+        Path(__file__).relative_to(ROOT).as_posix(): report["run"]["scoring_source_sha256"],
+    }
+    changed = [name for name, digest in hashes.items() if git_source_sha256(revision, name) != digest]
+    require(not changed, f"Recorded provenance does not match {revision}: {changed}")
+    print(f"Verified the published freeze and {len(hashes) - 1} source hashes at {revision}.")
 
 
 def fold_run_fingerprint(evidence, threads, revision):
@@ -346,8 +348,7 @@ def summarise(con, data_root, freeze, freeze_sha, checks):
         abs(scores[name][m] - reported["ridge"][name][m]) for name in ("ridge", "fit_mean") for m in ("mae", "rmse", "r2"))
     forest_f1 = grade["forest"]["macro_f1"]
     return {
-        "scope": "Part 4b holdout: frozen forest scored once on the reserved organisations.",
-        "approval": "Jessem's explicit yes on 23 Nov 2026 to open the holdout once for this freeze.",
+        "scope": "Part 4b follow-up on the same reserved incidents as Part 4. The frozen forest was scored once.",
         "protocol": "docs/part4b_protocol.md",
         "freeze_sha256": freeze_sha,
         "selected": SELECTED,
@@ -369,6 +370,7 @@ def summarise(con, data_root, freeze, freeze_sha, checks):
 
 
 def evaluate(data_root, threads):
+    require(not REPORT.exists(), "The Part 4b holdout result is already published. Use 'readme' to rebuild the report.")
     FINAL.mkdir(parents=True, exist_ok=True)
     lock = FINAL / "run.lock"
     lock.mkdir()
@@ -379,8 +381,7 @@ def evaluate(data_root, threads):
             scored = FINAL / "scored"
             if started.exists():
                 require(read_json(started)["freeze_sha256"] == freeze_sha, "The holdout was opened for another freeze.")
-                require(scored.exists(), "The holdout was opened but no saved predictions exist. Stop; "
-                        "a second scoring needs Jessem's explicit decision.")
+                require(scored.exists(), "The holdout was opened and saved predictions are missing. Scoring is disabled.")
                 print("Holdout already scored for this freeze; rebuilding the summary from saved predictions.")
             else:
                 require(not REPORT.exists() and not scored.exists(),
@@ -394,7 +395,8 @@ def evaluate(data_root, threads):
                 rows, pairs = score_holdout(con, data_root, threads, timings)
                 run = {**timings, "threads": threads, "seconds": perf_counter() - begun,
                        "peak_memory_mib": peak_memory_mb(), "environment": checks.pop("environment"),
-                       "scoring_source_sha256": source_sha256(Path(__file__))}
+                       "scoring_source_sha256": source_sha256(Path(__file__)),
+                       "scoring_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()}
                 persist(rows, pairs, freeze_sha, run)
             checks.pop("environment", None)
             metrics = summarise(con, data_root, freeze, freeze_sha, checks)
@@ -435,16 +437,31 @@ def verdict(diff):
 
 def readme_section(m):
     grade, population, checks = m["grade"], m["population"], m["checks"]
-    forest = grade["forest"]
+    forest, lookup = grade["forest"], grade["lookup"]
+    fl, fp = grade["forest_minus_lookup"], grade["forest_minus_p4_svm"]
+    target = f"{m['target_macro_f1']:.2f}".replace(".", ",")
+    target_outcome = "atteint" if m["forest_reaches_target"] else "manqué"
+    revision = m["run"].get("scoring_commit")
     lines = [
         START,
-        "## Holdout (organisations réservées) : une seule ouverture",
+        "## Résultats sur les organisations réservées (holdout)",
         "",
-        f"Ouvert une seule fois, avec le « oui » explicite de Jessem, pour le gel [freeze.json](freeze.json). "
-        f"La forêt (forest) est réentraînée avec la recette gelée sur tout le développement ; tous les taux "
-        f"(target rates) viennent du développement seulement. Population : {count(population['incidents'])} incidents "
-        f"de {count(population['organisations'])} organisations jamais vues. Les sections ci-dessus décrivent la phase "
-        "de développement, avant cette ouverture.",
+        f"La forêt obtient **{f4(forest['macro_f1'])}** de macro-F1 poolée contre **{f4(lookup['macro_f1'])}** "
+        f"pour la référence détecteur (detector lookup). L'écart est de **{signed(fl['macro_f1'])}** "
+        f"avec un IC 95 % apparié de {interval(fl['paired_95'], True)}. L'objectif ambitieux de {target} "
+        f"en macro-F1, fixé au départ, est {target_outcome}.",
+        "",
+        f"Cette comparaison réutilise les {count(population['incidents'])} incidents des "
+        f"{count(population['organisations'])} organisations réservées de la [partie 4](../04_supervised/final_holdout.md). "
+        "Ces organisations sont absentes de l'entraînement. Le contrôle par clés confirme la même cohorte et les mêmes grades.",
+        "",
+        "La forêt suit la [recette gelée](freeze.json) et s'entraîne sur l'ensemble du développement. Ses variables "
+        "incluent le nombre de techniques ATT&CK et, pour chaque grade, la moyenne et le maximum des taux associés à "
+        "ces techniques. Les taux sont appris sur le développement, avec validation croisée par organisation pour les "
+        "lignes d'entraînement. Le SVM linéaire d'origine utilise les comptes d'incident, sa durée, le détecteur dominant "
+        "et la catégorie dominante, sans variable ATT&CK.",
+        "",
+        "Chaque incident reste soumis à la revue d'un analyste. Aucun seuil de fermeture automatique n'est actif.",
         "",
         "IC 95 % = intervalle de confiance (confidence interval) par bootstrap sur les organisations.",
         "",
@@ -456,19 +473,14 @@ def readme_section(m):
         s = grade[name]
         lines.append(f"| {label} | {f4(s['macro_f1'])} | {interval(s['pooled_macro_f1_95'])} | "
                      f"{f4(s['mean_org_macro_f1'])} / {f4(s['median_org_macro_f1'])} |")
-    fl, fp = grade["forest_minus_lookup"], grade["forest_minus_p4_svm"]
-    reached = "atteint" if m["forest_reaches_target"] else "non atteint"
     lines += [
         "",
-        f"- forest − lookup : {signed(fl['macro_f1'])}, IC 95 % apparié (paired) {interval(fl['paired_95'], True)} → "
-        f"{verdict(fl)}.",
         f"- forest − SVM partie 4 : {signed(fp['macro_f1'])}, IC 95 % apparié {interval(fp['paired_95'], True)} → "
         f"{verdict(fp)}.",
         "- Rappel des vrais positifs (TruePositive recall) : forest "
         f"{f4(forest['per_class']['TruePositive']['recall'])}, lookup "
         f"{f4(grade['lookup']['per_class']['TruePositive']['recall'])}, SVM partie 4 "
         f"{f4(grade['p4_svm']['per_class']['TruePositive']['recall'])}.",
-        f"- Objectif 0,60 : **{reached}** ({f4(forest['macro_f1'])}).",
         f"- Développement {f4(m['development_pooled_macro_f1'])} → holdout {f4(forest['macro_f1'])} "
         f"(baisse de {f4(m['development_minus_holdout'])}).",
         "",
@@ -501,13 +513,21 @@ def readme_section(m):
         f"de la partie 4 (écart max {checks['ridge_abs_diff_vs_part4']:.1e}). Mêmes tirages bootstrap qu'en partie 4 "
         f"({count(m['bootstrap']['draws'])} tirages d'organisations, graine {m['bootstrap']['seed']}).",
         "",
-        "Ce chiffre est définitif pour ce gel : le holdout ne sert plus à choisir un modèle. Tous les chiffres viennent "
-        "de [holdout.json](holdout.json) ; les prédictions restent dans `data/part4b/final/` (ignoré par git).",
+        "Les choix de modèle restent limités au développement. Les prédictions individuelles restent dans "
+        "`data/part4b/final/`, ignoré par Git.",
+        "",
+    ]
+    if revision:
+        lines += [
+            f"Le [commit `{revision[:7]}`](https://github.com/jessem8/triagelens/tree/{revision}) contient le gel exact "
+            "et le script utilisés pour la notation. Leurs empreintes d'origine figurent dans [holdout.json](holdout.json).",
+            "",
+        ]
+    lines += [
+        "Pour régénérer le rapport à partir des deux fichiers agrégés, sans accès au holdout :",
         "",
         "```sh",
-        "python -m scripts.part4b_holdout check --data-root <dossier des données>",
-        "python -m scripts.part4b_holdout evaluate --data-root <dossier des données> --threads 4",
-        "python -m scripts.part4b_holdout readme",
+        "python -m scripts.part4b_report",
         "```",
         END,
     ]
@@ -522,7 +542,8 @@ def write_readme():
         _, tail = rest.split(END, 1)
         text = head + section + tail
     else:
-        text = text.rstrip("\n") + "\n\n" + section + "\n"
+        heading, separator, body = text.partition("\n\n")
+        text = f"{heading}\n\n{section}\n\n{body}" if separator else f"{heading}\n\n{section}\n"
     README.write_text(text, encoding="utf-8", newline="\n")
     print(f"Wrote {README}")
 
@@ -535,6 +556,8 @@ def main():
     args = parser.parse_args()
     if args.mode == "readme":
         write_readme()
+    elif args.mode == "check" and REPORT.is_file():
+        verify_published_sources(read_json(REPORT))
     elif args.mode == "check":
         data_root = args.data_root.resolve()
         with threadpool_limits(limits=args.threads), duckdb.connect(config={"threads": DB_THREADS}) as con:

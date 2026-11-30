@@ -273,7 +273,7 @@ def summarise_grade(run_dir, records, key, threads):
             "rule": f"Selected candidate must beat detector lookup on at least {MIN_WINS} of 5 folds.",
             "folds_beating_lookup": wins,
             "passed": wins >= MIN_WINS,
-            "decision": "prepare_freeze_holdout_needs_explicit_yes" if wins >= MIN_WINS else "stop_no_freeze",
+            "decision": "prepare_development_freeze" if wins >= MIN_WINS else "stop_no_freeze",
         },
         "target_macro_f1": TARGET_F1,
         "selected_reaches_target": models[selected]["pooled_macro_f1"] >= TARGET_F1,

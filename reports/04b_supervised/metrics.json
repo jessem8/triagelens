@@ -41,7 +41,7 @@
       "rule": "Selected candidate must beat detector lookup on at least 4 of 5 folds.",
       "folds_beating_lookup": 4,
       "passed": true,
-      "decision": "prepare_freeze_holdout_needs_explicit_yes"
+      "decision": "prepare_development_freeze"
     },
     "target_macro_f1": 0.6,
     "selected_reaches_target": false,
