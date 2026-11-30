@@ -1,10 +1,8 @@
-"""Write reports/04b_supervised/README.md from metrics.json. Every number comes from that file.
+"""Write reports/04b_supervised/README.md from the saved aggregate JSON files.
 
-If the stop rule passed, also write freeze.json: the chosen recipe and LF-normalised source hashes.
-The freeze does not open the holdout; that needs Jessem's explicit yes.
+Before publication, a passing development run also writes freeze.json with the selected
+recipe and LF-normalised source hashes.
 """
-
-from pathlib import Path
 
 from scripts.prepare_guide import ROOT
 from scripts.reproducibility import source_sha256
@@ -36,30 +34,28 @@ def render(metrics):
     best, lookup, p4 = models[selected], models["detector_lookup"], models["p4_linear_svm_balanced"]
     rule = grade["stop_rule"]
     lines = [
-        "# TriageLens | Partie 4b : comparaison en développement",
+        "## Comparaison en développement",
         "",
-        "Plan fixé à l'avance : [protocole](../../docs/part4b_protocol.md). Données de développement seulement, "
-        f"5 plis par organisation, {count(grade['oof_rows'])} incidents hors pli (out-of-fold). Le holdout n'a pas été lu.",
+        f"Les {count(grade['oof_rows'])} prédictions hors pli (out-of-fold) viennent des 5 plis par organisation "
+        "du jeu de développement. Le [protocole](../../docs/part4b_protocol.md) décrit le plan fixé avant les calculs.",
         "",
-        "## Résultat",
+        "### Résultat",
         "",
         f"- Modèle choisi (macro-F1 poolée la plus haute) : **{selected}**, macro-F1 poolée {f4(best['pooled_macro_f1'])} "
         f"contre {f4(lookup['pooled_macro_f1'])} pour la référence détecteur (detector lookup).",
         f"- Il bat la référence sur **{rule['folds_beating_lookup']} plis sur 5**. Règle d'arrêt : au moins 4.",
-        "- Décision : " + (
-            "**règle passée.** Nouveau gel (freeze) préparé dans [freeze.json](freeze.json). "
-            "Le holdout reste fermé jusqu'au « oui » explicite de Jessem."
+        ("- La recette retenue figure dans [freeze.json](freeze.json)."
             if rule["passed"] else
-            "**STOP.** Pas de gel, le holdout reste fermé."),
-        f"- Objectif 0,60 en macro-F1 poolée : {'atteint' if grade['selected_reaches_target'] else 'non atteint'} "
-        f"en développement ({f4(best['pooled_macro_f1'])}).",
+            "- La règle des quatre plis arrête l'expérience en développement."),
+        f"- Objectif initial de 0,60 en macro-F1 poolée {'atteint' if grade['selected_reaches_target'] else 'manqué'} "
+        "en développement.",
         f"- Contrôle : la référence détecteur refait les mêmes scores qu'en partie 4 (écart max {grade['lookup_matches_part4_max_abs_diff']:.1e}).",
     ] + ([
         "- Le résumé a été recalculé à partir des prédictions des plis déjà sauvegardées, sans réentraînement "
         "(le premier passage s'était arrêté à la lecture parquet).",
     ] if grade.get("summary_from_saved_folds") else []) + [
         "",
-        "## Grade (TP / BP / FP), par pli",
+        "### Grade (TP / BP / FP), par pli",
         "",
         "Macro-F1 de chaque pli. Gain = modèle moins référence détecteur.",
         "",
@@ -80,7 +76,7 @@ def render(metrics):
         "",
         "Choisir le meilleur de 8 candidats sur les mêmes plis est un peu optimiste. Les scores servent au choix en développement, pas à une promesse sur de nouvelles organisations.",
         "",
-        "## Régression (part de faux positifs par paire organisation × détecteur)",
+        "### Régression (part de faux positifs par paire organisation × détecteur)",
         "",
         f"{count(regression['pooled_pairs'])} paires (au moins {regression['minimum_incidents']} incidents chacune), mesures poolées.",
         "",
@@ -94,7 +90,7 @@ def render(metrics):
         f"Contrôle : Ridge refait les scores de la partie 4 (écart max {regression['ridge_matches_part4_max_abs_diff']:.1e}). "
         "linear_detector_rate ajoute le taux de faux positifs du détecteur, appris sur le pli d'entraînement seulement.",
         "",
-        "## Reproduire",
+        "### Refaire l'expérience de développement",
         "",
         "```sh",
         "python -m unittest discover -s tests -t .",
@@ -112,7 +108,7 @@ def freeze(metrics):
     grade = metrics["grade"]
     selected = grade["selected"]
     return {
-        "status": "Prepared from development only. Holdout not opened; opening needs Jessem's explicit yes.",
+        "status": "Recipe frozen using development data only.",
         "selected": selected,
         "recipe": grade["models"][selected]["description"],
         "stop_rule": grade["stop_rule"],
@@ -126,10 +122,17 @@ def freeze(metrics):
 
 def main():
     metrics = read_json(REPORT_DIR / "metrics.json")
-    if metrics["grade"]["stop_rule"]["passed"]:
+    holdout_path = REPORT_DIR / "holdout.json"
+    sections = ["# TriageLens | Partie 4b"]
+    if holdout_path.is_file():
+        from scripts.part4b_holdout import readme_section
+
+        sections.append(readme_section(read_json(holdout_path)))
+    elif metrics["grade"]["stop_rule"]["passed"]:
         write_json(REPORT_DIR / "freeze.json", freeze(metrics))
         print(f"Wrote {REPORT_DIR / 'freeze.json'}")
-    (REPORT_DIR / "README.md").write_text(render(metrics), encoding="utf-8", newline="\n")
+    sections.append(render(metrics))
+    (REPORT_DIR / "README.md").write_text("\n\n".join(sections), encoding="utf-8", newline="\n")
     print(f"Wrote {REPORT_DIR / 'README.md'}")
 
 

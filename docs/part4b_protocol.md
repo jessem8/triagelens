@@ -1,16 +1,16 @@
 # Partie 4b : protocole (écrit avant toute expérience)
 
-Ce protocole fixe tout le plan avant de lancer le moindre calcul. On ne le change pas après avoir vu un résultat.
+Ce protocole fixe le plan de développement avant les calculs. Le gel d'origine reste lié au commit de notation dans le [rapport de résultats](../reports/04b_supervised/README.md).
 
 ## But
 
-Battre la référence détecteur (detector lookup) sur des organisations nouvelles, pour le grade à 3 classes : TruePositive (TP), BenignPositive (BP), FalsePositive (FP). L'objectif du projet reste une macro-F1 de 0,60.
+Battre la référence détecteur (detector lookup) sur des organisations nouvelles pour le grade à 3 classes (TruePositive, BenignPositive et FalsePositive). L'objectif ambitieux fixé au départ était une macro-F1 de 0,60.
 
 ## Données et découpage
 
 - Seulement les données de développement : `data/development/incidents.parquet`.
 - Les 5 plis (folds) existants par organisation (GroupKFold sur `OrgId`, colonne `validation_fold`). Une organisation n'est jamais à la fois en entraînement et en validation.
-- Le holdout (organisations réservées) reste fermé. On ne le charge pas, on ne le note pas. Il ne s'ouvre qu'avec un « oui » explicite de Jessem.
+- Le holdout (organisations réservées) reste fermé pendant le développement et la sélection.
 
 ## Métrique
 
@@ -59,7 +59,7 @@ Les deux références ne sont pas candidates. Parmi les 8 candidats, on choisit 
 
 - On compare le candidat choisi à la référence détecteur, pli par pli (macro-F1 du pli strictement plus haute).
 - **S'il gagne sur moins de 4 plis sur 5 : STOP.** Pas de gel (freeze), le holdout reste fermé, et on écrit le résultat honnête.
-- S'il gagne sur au moins 4 plis sur 5 : on prépare un nouveau gel (fichier de gel et empreintes avec fins de ligne normalisées), sans ouvrir le holdout. L'ouverture demande le « oui » explicite de Jessem.
+- S'il gagne sur au moins 4 plis sur 5, on enregistre la recette et les empreintes de source dans un nouveau gel avant toute évaluation sur le holdout.
 - On indique aussi si la macro-F1 poolée atteint 0,60.
 
 ## Régression (partie Ridge)

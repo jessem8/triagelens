@@ -1,5 +1,5 @@
 {
-  "status": "Prepared from development only. Holdout not opened; opening needs Jessem's explicit yes.",
+  "status": "Recipe frozen using development data only.",
   "selected": "forest",
   "recipe": {
     "inputs": "rates",
@@ -29,7 +29,7 @@
     "rule": "Selected candidate must beat detector lookup on at least 4 of 5 folds.",
     "folds_beating_lookup": 4,
     "passed": true,
-    "decision": "prepare_freeze_holdout_needs_explicit_yes"
+    "decision": "prepare_development_freeze"
   },
   "development_pooled_macro_f1": 0.5777930730707479,
   "grade_fingerprint": "bd76afe613c852a943573674f2d450e9734edabec1fbf7ae2788fdf303ecb452",

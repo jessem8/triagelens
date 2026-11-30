@@ -1,17 +1,81 @@
-# TriageLens | Partie 4b : comparaison en développement
+# TriageLens | Partie 4b
 
-Plan fixé à l'avance : [protocole](../../docs/part4b_protocol.md). Données de développement seulement, 5 plis par organisation, 821 950 incidents hors pli (out-of-fold). Le holdout n'a pas été lu.
+<!-- part4b-holdout:start -->
+## Résultats sur les organisations réservées (holdout)
 
-## Résultat
+La forêt obtient **0.4734** de macro-F1 poolée contre **0.4324** pour la référence détecteur (detector lookup). L'écart est de **+0.0410** avec un IC 95 % apparié de [+0.0012, +0.0803]. L'objectif ambitieux de 0,60 en macro-F1, fixé au départ, est manqué.
+
+Cette comparaison réutilise les 188 378 incidents des 1 144 organisations réservées de la [partie 4](../04_supervised/final_holdout.md). Ces organisations sont absentes de l'entraînement. Le contrôle par clés confirme la même cohorte et les mêmes grades.
+
+La forêt suit la [recette gelée](freeze.json) et s'entraîne sur l'ensemble du développement. Ses variables incluent le nombre de techniques ATT&CK et, pour chaque grade, la moyenne et le maximum des taux associés à ces techniques. Les taux sont appris sur le développement, avec validation croisée par organisation pour les lignes d'entraînement. Le SVM linéaire d'origine utilise les comptes d'incident, sa durée, le détecteur dominant et la catégorie dominante, sans variable ATT&CK.
+
+Chaque incident reste soumis à la revue d'un analyste. Aucun seuil de fermeture automatique n'est actif.
+
+IC 95 % = intervalle de confiance (confidence interval) par bootstrap sur les organisations.
+
+| méthode | macro-F1 poolée | IC 95 % | macro-F1 moyenne / médiane par organisation |
+| --- | --- | --- | --- |
+| **forest (4b)** | 0.4734 | [0.3896, 0.5666] | 0.3124 / 0.3333 |
+| référence détecteur (detector lookup) | 0.4324 | [0.3419, 0.5327] | 0.2876 / 0.3333 |
+| SVM linéaire de la partie 4 (linear SVM) | 0.4261 | [0.3383, 0.5241] | 0.2853 / 0.3333 |
+
+- forest − SVM partie 4 : +0.0473, IC 95 % apparié [+0.0124, +0.0839] → forest meilleure (intervalle entièrement au-dessus de 0).
+- Rappel des vrais positifs (TruePositive recall) : forest 0.5009, lookup 0.1972, SVM partie 4 0.2198.
+- Développement 0.5778 → holdout 0.4734 (baisse de 0.1044).
+
+Par classe, forest sur le holdout :
+
+| classe | support | précision (precision) | rappel (recall) | F1 |
+| --- | --- | --- | --- | --- |
+| BenignPositive | 77 221 | 0.4766 | 0.5809 | 0.5236 |
+| FalsePositive | 74 064 | 0.7565 | 0.3770 | 0.5032 |
+| TruePositive | 37 093 | 0.3240 | 0.5009 | 0.3935 |
+
+Matrice de confusion (confusion matrix) de forest : lignes = vrai grade, colonnes = grade prédit.
+
+| vrai \ prédit | BenignPositive | FalsePositive | TruePositive |
+| --- | --- | --- | --- |
+| BenignPositive | 44 856 | 6 518 | 25 847 |
+| FalsePositive | 33 216 | 27 924 | 12 924 |
+| TruePositive | 16 041 | 2 472 | 18 580 |
+
+Régression sur 3 068 paires organisation × détecteur du holdout (au moins 5 incidents), modèles ajustés sur les 10 548 paires du développement :
+
+| méthode | MAE | RMSE | R² |
+| --- | --- | --- | --- |
+| fit_mean | 0.3857 | 0.4270 | -0.0025 |
+| ridge | 0.3816 | 0.4237 | 0.0131 |
+| linear | 0.3816 | 0.4237 | 0.0131 |
+| polynomial_d2 | 0.3693 | 0.4179 | 0.0398 |
+| linear_detector_rate | 0.3141 | 0.3782 | 0.2137 |
+
+Contrôles : la référence détecteur refait les prédictions de la partie 4 (0 ligne(s) différente(s), écart de macro-F1 0.0e+00) ; le SVM de la partie 4 est relu depuis ses prédictions sauvegardées (écart 0.0e+00, intervalle SVM − lookup refait à 0.0e+00 près) ; Ridge et fit_mean refont les scores holdout de la partie 4 (écart max 0.0e+00). Mêmes tirages bootstrap qu'en partie 4 (2 000 tirages d'organisations, graine 42).
+
+Les choix de modèle restent limités au développement. Les prédictions individuelles restent dans `data/part4b/final/`, ignoré par Git.
+
+Le [commit `02fbd4b`](https://github.com/jessem8/triagelens/tree/02fbd4be174ebef46821e3926232f072f3669c1f) contient le gel exact et le script utilisés pour la notation. Leurs empreintes d'origine figurent dans [holdout.json](holdout.json).
+
+Pour régénérer le rapport à partir des deux fichiers agrégés, sans accès au holdout :
+
+```sh
+python -m scripts.part4b_report
+```
+<!-- part4b-holdout:end -->
+
+## Comparaison en développement
+
+Les 821 950 prédictions hors pli (out-of-fold) viennent des 5 plis par organisation du jeu de développement. Le [protocole](../../docs/part4b_protocol.md) décrit le plan fixé avant les calculs.
+
+### Résultat
 
 - Modèle choisi (macro-F1 poolée la plus haute) : **forest**, macro-F1 poolée 0.5778 contre 0.5304 pour la référence détecteur (detector lookup).
 - Il bat la référence sur **4 plis sur 5**. Règle d'arrêt : au moins 4.
-- Décision : **règle passée.** Nouveau gel (freeze) préparé dans [freeze.json](freeze.json). Le holdout reste fermé jusqu'au « oui » explicite de Jessem.
-- Objectif 0,60 en macro-F1 poolée : non atteint en développement (0.5778).
+- La recette retenue figure dans [freeze.json](freeze.json).
+- Objectif initial de 0,60 en macro-F1 poolée manqué en développement.
 - Contrôle : la référence détecteur refait les mêmes scores qu'en partie 4 (écart max 0.0e+00).
 - Le résumé a été recalculé à partir des prédictions des plis déjà sauvegardées, sans réentraînement (le premier passage s'était arrêté à la lecture parquet).
 
-## Grade (TP / BP / FP), par pli
+### Grade (TP / BP / FP), par pli
 
 Macro-F1 de chaque pli. Gain = modèle moins référence détecteur.
 
@@ -33,7 +97,7 @@ Gain par pli du SVM de la partie 4 (recalculé) : -0.0009, -0.0018, +0.1769, -0.
 
 Choisir le meilleur de 8 candidats sur les mêmes plis est un peu optimiste. Les scores servent au choix en développement, pas à une promesse sur de nouvelles organisations.
 
-## Régression (part de faux positifs par paire organisation × détecteur)
+### Régression (part de faux positifs par paire organisation × détecteur)
 
 10 548 paires (au moins 5 incidents chacune), mesures poolées.
 
@@ -47,7 +111,7 @@ Choisir le meilleur de 8 candidats sur les mêmes plis est un peu optimiste. Les
 
 Contrôle : Ridge refait les scores de la partie 4 (écart max 0.0e+00). linear_detector_rate ajoute le taux de faux positifs du détecteur, appris sur le pli d'entraînement seulement.
 
-## Reproduire
+### Refaire l'expérience de développement
 
 ```sh
 python -m unittest discover -s tests -t .
