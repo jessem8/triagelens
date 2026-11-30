@@ -1,6 +1,6 @@
 # Part 1: Business understanding
 
-TriageLens is a queue assistant for a security operations centre (SOC), built and tested on Microsoft's GUIDE dataset. This part covers the first CRISP-DM step: context, problem, objectives and success criteria. Anything we could not check is marked "unverified".
+TriageLens is a queue assistant for a security operations centre (SOC), built and tested on Microsoft's GUIDE dataset. This brief records the original objectives and success criteria. The [supervised evaluation](https://github.com/jessem8/triagelens/blob/main/reports/04_supervised/final_holdout.md) found no qualifying closure threshold. An analyst reviews every incident.
 
 ## Context
 
@@ -56,19 +56,9 @@ TriageLens supports a tier-1 SOC analyst. The analyst decides; the tool proposes
 
 ## Questions the model answers
 
-On a single incident:
-- Is it TP, BP or FP, and how confident is the model?
-- Which model inputs contributed to that grade, and which ATT&CK annotations provide context?
-- Can it be closed without review?
+For an incident, inspect the predicted grade, score, contributing inputs and ATT&CK context. For the queue, count how many of the first ten picks match the experts and how many are confirmed attacks.
 
-On the queue:
-- Which incidents should I read first, and how many of the top 10 match the experts' top 10?
-
-On the evaluation:
-- How well does it grade unseen organisations versus known ones?
-- Does a model trained before 10 June 2024 work after it?
-- Which organisation-detector pairs raise the most false alarms?
-- Do incidents form groups, and are outliers more often real attacks?
+The evaluation also asks how grades transfer across organisations and across the 10 June cutoff, which organisation-detector pairs raise false alarms, and whether unusual incidents contain more attacks.
 
 ## Success criteria
 
@@ -77,7 +67,7 @@ On the evaluation:
 | Criterion | Target | Reference point |
 |---|---|---|
 | Grade quality on unseen organisations | Macro-F1 >= 0.60 on the 20% of organisations held out | Per-detector lookup: 0.43 unseen, 0.68 official split |
-| Queue ranking | Precision@10 > 0.38, with predicted top 10 compared with expert top 10, macro-averaged across organisation queues | Detector-rarity reference: 0.3189 on 111 held-out queues. Picking 10 incidents at random has expected agreement 0.0688 |
+| Queue ranking | Expert top-ten agreement > 0.38, averaged across organisation queues | Detector-rarity reference: 0.3189 on 111 held-out queues. Picking 10 incidents at random has expected agreement 0.0688 |
 | Safe auto-close | Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP | Everything above the threshold goes to the analyst |
 | Drift | Macro-F1 training before 10 June 2024, testing after | Same model on the organisation split |
 | Honest reporting | Unseen-organisation scores shown next to the official split | Official split as optimistic reference |
@@ -142,7 +132,7 @@ Notes on the data:
 - Recorded timestamps span 20 November 2023 to 17 June 2024 in the supplied files. The authors added noise to timestamps during anonymisation. Use the supplied dates as evidence-time coordinates. [GUIDE paper, Appendix C](https://arxiv.org/html/2407.09017v4#A3)
 - The paper counts 441 ATT&CK techniques overall; `GUIDE_Train.csv` alone has 432.
 - The paper and Kaggle card describe a `Rank` and a split column; the file has `QueueRank` and no split.
-- `GUIDE_Test.csv` has an extra `Usage` column (2,915,437 rows `Public`, 1,232,555 `Private`). What it marks is unverified (probably a leaderboard split); it is not a feature.
+- `GUIDE_Test.csv` has an extra `Usage` column (2,915,437 rows `Public`, 1,232,555 `Private`). Its meaning is unverified. The model excludes it.
 - The ranks are about investigation priority, not about the grade: a top-ranked incident is not always a true positive.
 
 ## Ethics

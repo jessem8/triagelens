@@ -2,15 +2,14 @@
 
 [Repository](../README.md) | [Project description](../triagelens.md) | [Data contract](data_contract.md)
 
-Three static pages built from one source. They work offline, with no CDN or external requests, from `file://` or GitHub Pages.
+To view the interactive pages, open them in a browser from the extracted repository and keep `assets/` beside them. You can read the brief directly on GitHub. [Part 1 brief source](01_business_understanding.md)
 
-| Page | File | What it is |
-|---|---|---|
-| Brief | `index.html` | The whole Part 1 doc, with a side nav, the clickable error-cost table and the auto-close explorer |
-| Journey | `journey.html` | "One incident's journey": scrollytelling from evidence rows to the analyst's decision |
-| Poster | `poster.html`, `poster.pdf` | Updated HTML and the archived A2 PDF from before the explanation and split corrections |
-
-[Open the brief source](01_business_understanding.md) | [Browse the brief HTML](index.html) | [Browse the journey HTML](journey.html) | [View the current poster](poster.html) | [Archived poster PDF](poster.pdf)
+| Page | What it covers |
+|---|---|
+| [Brief](index.html) | The Part 1 text, error-cost table and auto-close explorer |
+| [Journey](journey.html) | One incident from evidence rows to the analyst's decision |
+| [Current poster](poster.html) | A2 summary of the brief |
+| [Archived poster PDF](poster.pdf) | The print version from before the explanation and split corrections |
 
 [Rebuild](#rebuild) | [Source and section mapping](#single-source-of-truth) | [Example data](#example-data) | [Design](#design-palette-icons-illustrations) | [Pages setup](#github-pages) | [QA](#qa)
 
@@ -49,7 +48,7 @@ All text comes from the Part 1 doc. Nothing is typed into the HTML by hand.
 
 The doc's `figures/` folder is copied to `assets/figures/`.
 
-It writes the text into the HTML itself, so the pages read without JavaScript and can be crawled. It also writes the same content to `assets/content.js` (a script rather than JSON, because `fetch` of JSON fails on `file://`).
+The HTML contains all the page text and remains readable with JavaScript off. Only the brief loads `assets/content.js`, which supplies the explorer's data. Keeping the data in a script lets the explorer work from `file://`.
 
 <details>
 <summary>Explore the heading map and rendering rules</summary>
@@ -105,7 +104,7 @@ Run `python scripts/generate_part1_figures.py` from the repository root to regen
 
 ## GitHub Pages
 
-Copy the contents of this folder into the repo's `docs/`. Then go to Settings -> Pages and choose "Deploy from a branch", `main`, `/docs`. `.nojekyll` is included, and all paths are relative.
+The pages work offline with the private source ZIP. If Pages hosting is configured, it can serve `/docs` on `main`. `.nojekyll` is included, and all paths are relative.
 
 ## Fonts
 
