@@ -10,7 +10,7 @@
 | Ridge targets and ranking inputs | [Organisation and detector pairs](#organisation-and-detector-pairs), [Ridge baseline](#ridge-predictors-and-baseline), [Part 6 ranking inputs](#part-6-ranking-inputs) |
 | Model pipeline | [Unfitted preprocessing](#unfitted-preprocessing) |
 
-> The preparation table describes the full evidence snapshot supplied by GUIDE. First-alert performance and analyst grade availability at a historical cutoff are unverified.
+> Model inputs describe the released incident snapshot. See [feature timing](#when-each-feature-is-known) before interpreting a score as a live prediction.
 
 Run from the repository root with Python 3.13.
 
@@ -21,8 +21,6 @@ python scripts/prepare_guide.py
 ```
 
 For an existing GUIDE download, pass `--raw-dir PATH` to the preparation script. The notebook uses `GUIDE_RAW_DIR` or defaults to `data/raw`. Run it from the repository root or `notebooks/` using the same Python environment. The build reads both incident CSVs in full, limits DuckDB to two threads and uses temporary Parquet partitions under `data/`. It takes several minutes on a laptop and deletes its working files after the run. Git ignores the generated tables and split manifests.
-
-The build checks itself in two ways:
 
 - **Split check.** `check_splits()` runs before any file is written. It stops the build if an organisation sits on both sides of the holdout or of a fold, if a time-split incident has evidence on the wrong side of the cutoff, or if a workflow column reaches the incident table.
 - **Reference check.** The CLI builds in fresh ignored staging. It checks the counts and SHA-256 fingerprints of the split assignments ordered by key before it accepts the outputs. The reference fingerprints come from the prior audited manifests and are independent of Parquet encoding. A mismatch leaves the previous files in place.
@@ -60,7 +58,7 @@ Predictors come from evidence counts, detection and entity breadth, impact, dura
 | `duration_seconds` | First and last evidence timestamp | After the recorded evidence needed to calculate the span is available. |
 | `impacted_evidence_count` | `EvidenceRole = 'Impacted'` | Unverified. The release does not say when the role is set. |
 
-The preparation table describes the full evidence snapshot supplied by GUIDE. A single alert can have multiple evidence rows. The release records evidence timestamps and leaves snapshot assembly and annotation availability unverified for all incidents, including the 87.95% with one alert. A first-alert or live model must rebuild its features from the evidence available at the decision time. Removing `impacted_evidence_count` tests sensitivity to that field while retaining the full-snapshot limitation. Analyst grade availability at a historical cutoff is unverified. `AlertTitle` is an anonymised numeric code. Treat it as a categorical identifier if used in an experiment.
+One alert can have several evidence rows. Even among the 87.95% of incidents with a single alert, the release gives no first-alert snapshot or time of analyst grading. A live evaluation would need both. Removing `impacted_evidence_count` tests sensitivity to that field alone. Treat the anonymised numeric `AlertTitle` as a category.
 
 Never used as features: `ActionGrouped`, `ActionGranular`, `Usage`, `LastVerdict`, `SuspicionLevel`, expert `QueueRank`, the official train/test membership, `OrgId`, raw timestamps and raw entity identifiers. `LastVerdict` and `SuspicionLevel` shift the grade mix without giving it away (Part 2 notebook, section 5.1), but when they are written is unverified, so they stay out.
 
@@ -83,6 +81,8 @@ The build pools the official sources before the primary split and sorts the grad
 
 Development modelling reads `data/development/incidents.parquet`. It contains 821,950 graded incidents from the five development folds, with the incident schema plus `validation_fold`, `time_partition` and `official_partition`. These three columns select cohorts and stay outside the model. `data/development/expert_ranks.parquet` is a separate file for development ranking evaluation. The full tables and rank CSV stay on the preparation and final-evaluation side of the boundary.
 
+The drift split uses development organisations and a cutoff of 00:00 UTC on 10 June 2024. Train on incidents ending before the cutoff and evaluate incidents starting on or after it. Exclude missing times and incidents spanning the cutoff. Organisations can appear in both periods. Analyst grade times are unverified. The official manifest reproduces the release split for a separate comparison.
+
 ### Part 4 development feature probe
 
 `python -m scripts.supervised_feature_probe` builds an additional development table when the core classifier comparison remains below 0.60 mean fold macro-F1. `data/development/feature_probe.parquet` has the same ordered incident keys and adds entity-type evidence counts, the distinct snapshot categories and the dominant numeric AlertTitle code. Ties for the dominant title use the lowest numeric code after counting distinct alerts. The script filters raw rows to the audited development keys before aggregation and uses the preparation deduplication rule. It verifies every incident's retained evidence count against the base table.
@@ -90,10 +90,6 @@ Development modelling reads `data/development/incidents.parquet`. It contains 82
 `data/development/feature_probe.json` records the input and output hashes, raw source hashes and the reconciliation counts. The base preparation audit and split assignments stay fixed. The experiment fits a category vocabulary and capped title encoding inside each fold, using log-transformed entity-type counts. The fitted expansion describes a released snapshot. Its availability at the first alert is unverified.
 
 The probe compares one combined expansion with the selected core logistic or linear SVM recipe on identical training samples and validation keys. The development evidence rule requires a mean fold macro-F1 gain of at least 0.01 and a positive lower bound on the paired whole-organisation pooled gain interval. The experiment report records whether it met that rule.
-
-The drift experiment uses development organisations and a cutoff of 00:00 UTC on 10 June 2024. Train on incidents whose last evidence is strictly before the cutoff. Test on incidents whose first evidence is on or after it. Exclude incident snapshots that cross the cutoff or contain missing times. The release has evidence timestamps. When analysts assigned the training grades is unverified, so the experiment measures drift across evidence dates. The two drift partitions can share organisations.
-
-The official manifest reproduces the release split for comparison. Keep any official-split training run independent of development, tuning and final evaluation under the organisation split. Part 6 uses the candidate selection below for the ranking benchmark.
 
 ## Organisation and detector pairs
 

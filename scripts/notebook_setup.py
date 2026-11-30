@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError, version
@@ -12,7 +13,7 @@ from IPython.display import display
 
 
 def install_colab_packages(root):
-    if "google.colab" not in sys.modules:
+    if root != Path("/content/triagelens-main"):
         return
     pins = dict(
         line.split("==", 1) for line in (root / "requirements.txt").read_text().splitlines()
@@ -41,6 +42,25 @@ def install_colab_packages(root):
             "Colab had already loaded " + ", ".join(active_mismatch)
             + ". Use Runtime > Restart session, then run the notebook again."
         )
+
+
+def isolated_colab_python(root):
+    """Return the pinned Python used by the Part 5 runner in Colab."""
+    if sys.platform != "linux" or not Path("/content").is_dir():
+        return sys.executable
+    uv = shutil.which("uv")
+    if uv is None:
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "uv==0.11.26"], check=True)
+        uv = shutil.which("uv")
+    if uv is None:
+        raise RuntimeError("uv is required to create the pinned Colab environment.")
+    environment = root / ".venv"
+    python = environment / "bin/python"
+    if not python.is_file():
+        subprocess.run([uv, "venv", "--python", "3.13.14", str(environment)], cwd=root, check=True)
+    subprocess.run([uv, "pip", "install", "--quiet", "--python", str(python),
+                    "-r", str(root / "requirements.txt")], cwd=root, check=True)
+    return str(python)
 
 
 def guide_raw(root, python=sys.executable):
