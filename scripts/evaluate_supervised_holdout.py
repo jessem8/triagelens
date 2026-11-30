@@ -377,7 +377,8 @@ def final_report(metrics):
               "incident scoring, and analyst time saved remain unverified.", "",
               "Clustering and ranking choices are made on development data. Final expert ranks stay reserved.", "",
               f"The original reports and scoring code are pinned to Git revision `{REPLAY_COMMIT}`. The run used "
-              "Python 3.13.14 and the package versions in that revision's `requirements.txt`.", "",
+              "Python 3.13.14 and the package versions in that revision's `requirements.txt`, plus SciPy 1.18.1 "
+              "and joblib 1.6.0. The current requirements pin both dependencies.", "",
               "From a Git checkout containing that revision, use the existing private `inputs.json`, "
               "`incident_predictions.parquet` and `ridge_predictions.parquet` in `data/part4/final/scored/`.", "",
               "```sh", "python -m scripts.evaluate_supervised_holdout --replay", "```", "",

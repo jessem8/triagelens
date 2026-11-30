@@ -51,7 +51,7 @@ Earlier work published holdout counts and historical reference baselines. This r
 
 Clustering and ranking choices are made on development data. Final expert ranks stay reserved.
 
-The original reports and scoring code are pinned to Git revision `a96c997d98f24339f5f4adb1762dad0277f2860d`. The run used Python 3.13.14 and the package versions in that revision's `requirements.txt`.
+The original reports and scoring code are pinned to Git revision `a96c997d98f24339f5f4adb1762dad0277f2860d`. The run used Python 3.13.14 and the package versions in that revision's `requirements.txt`, plus SciPy 1.18.1 and joblib 1.6.0. The current requirements pin both dependencies.
 
 From a Git checkout containing that revision, use the existing private `inputs.json`, `incident_predictions.parquet` and `ridge_predictions.parquet` in `data/part4/final/scored/`.
 
