@@ -1,4 +1,4 @@
-"""Score the frozen Part 4 recipes on the reserved GUIDE organisations."""
+"""Evaluate the frozen Part 4 recipes or verify the published reports from saved scores."""
 
 import argparse
 import hashlib
@@ -27,6 +27,7 @@ from scripts.development_diagnostics import MIN_CLOSED, MIN_CLOSING_ORGS, MIN_ER
 from scripts.evaluation_data import RIDGE_PREDICTORS, pair_evidence
 from scripts.prepare_guide import GRADES, OUTPUTS, REFERENCE_AUDIT, ROOT, SEED, split_fingerprints
 from scripts.preprocessing import feature_columns
+from scripts.replay_supervised_holdout import REPLAY_COMMIT, read_predictions, replay_published_reports
 from scripts.reproducibility import recorded_versions, source_sha256, warn_version_drift
 from scripts.supervised_evaluation import (
     BOOTSTRAP_DRAWS, class_codes, confusion, confusion_summary, f1_from_confusion, fold_curves,
@@ -304,12 +305,7 @@ def persist_scores(con, orgs, audit, freeze, predictors):
     require(inputs["freeze_sha256"] == signature(freeze)
             and inputs["prepared_incidents_sha256"] == freeze["prepared_incidents_sha256"],
             "Saved predictions belong to a different freeze.")
-    frames = []
-    for file, keys in (("incident_predictions.parquet", KEYS), ("ridge_predictions.parquet", PAIR_KEYS)):
-        path = scored / file
-        require(file_sha256(path) == inputs["private_predictions_sha256"][file], f"Saved digest differs for {file}.")
-        frames.append(con.read_parquet(str(path)).order(", ".join(keys)).df())
-    return inputs, *frames
+    return inputs, *read_predictions(con, scored, inputs, KEYS, PAIR_KEYS)
 
 
 def final_report(metrics):
@@ -325,10 +321,11 @@ def final_report(metrics):
     )
     lines = [
         "# TriageLens | Part 4 final evaluation", "",
-        f"The grade model scored **{f1:.4f} macro-F1** on {population['incidents']:,} incidents from "
-        f"{population['organisations']:,} reserved organisations and {verdict} the {TARGET_F1:.2f} target. "
-        f"Matched detector lookup scored {grade['lookup']['macro_f1']:.4f}. The difference was "
-        f"{gain['macro_f1']:+.4f} with a paired 95% interval of [{low:+.4f}, {high:+.4f}].", "",
+        f"The balanced linear SVM scored **{f1:.4f} pooled macro-F1** versus "
+        f"{grade['lookup']['macro_f1']:.4f} for matched detector lookup on {population['incidents']:,} incidents "
+        f"from {population['organisations']:,} reserved organisations. The difference was {gain['macro_f1']:+.4f} "
+        f"with a paired 95% interval of [{low:+.4f}, {high:+.4f}]. The SVM {verdict} the original "
+        f"{TARGET_F1:.2f} stretch target.", "",
         "## Incident classification", "",
         "| Three-class method | Pooled macro-F1 | 95% interval | Mean / median organisation macro-F1 |",
         "| --- | ---: | --- | --- |",
@@ -373,32 +370,44 @@ def final_report(metrics):
               f"including {risk['true_positives_closed']:,} true positives. " +
               (f"True positives made up {risk['risk']:.2%} of those closures. " if risk['risk'] is not None else "") +
               risk_sentence, "", "Development produced no qualifying cutoff. Every incident goes to analyst review.",
-              "", "## Limits and reproduction", "",
+              "", "## Limits and replay", "",
               "Earlier work published holdout counts and historical reference baselines. This run used the frozen "
               "Part 4 recipes and a matched detector lookup on the same prepared rows. The SVM scores are decision "
               "margins. Results describe retrospective incident snapshots. First-alert performance, prospective "
               "incident scoring, and analyst time saved remain unverified.", "",
               "Clustering and ranking choices are made on development data. Final expert ranks stay reserved.", "",
-              "Use the prepared data and saved development bundles documented in the [development report](README.md). "
-              "The run used Python 3.13.14, SciPy 1.18.1, joblib 1.6.0, and the repository requirements.", "",
-              "```sh", "python -m scripts.evaluate_supervised_holdout --preflight",
-              "python -m scripts.evaluate_supervised_holdout --evaluate", "```", "",
-              "The preflight uses development labels only. Repeating evaluation with the same freeze uses the local "
-              "saved predictions. [Aggregate JSON](final_holdout.json) contains the confusion matrices, curve points, "
-              "support, and run provenance. Individual predictions are kept in ignored local data.", ""]
+              f"The original reports and scoring code are pinned to Git revision `{REPLAY_COMMIT}`. The run used "
+              "Python 3.13.14 and the package versions in that revision's `requirements.txt`.", "",
+              "From a Git checkout containing that revision, use the existing private `inputs.json`, "
+              "`incident_predictions.parquet` and `ridge_predictions.parquet` in `data/part4/final/scored/`.", "",
+              "```sh", "python -m scripts.evaluate_supervised_holdout --replay", "```", "",
+              "Replay verifies the saved prediction and original scoring-script hashes, recomputes the metrics and "
+              "compares both original reports byte for byte. [Aggregate JSON](final_holdout.json) contains the confusion "
+              "matrices, curve points, support, and run provenance.", ""]
     return "\n".join(lines)
+
+
+def require_unpublished(parser):
+    if any((REPORT / name).exists() for name in ("final_holdout.json", "final_holdout.md")):
+        parser.error("Part 4 holdout results are already published. Use --replay with the existing private predictions.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--preflight", action="store_true", help="Validate and freeze using development data only.")
-    mode.add_argument("--evaluate", action="store_true", help="Score the reserved organisations or reuse saved scores.")
+    mode.add_argument("--evaluate", action="store_true", help="Score the reserved organisations before publication.")
+    mode.add_argument("--replay", action="store_true", help="Verify the historical reports from saved predictions.")
     args = parser.parse_args()
+    if args.replay:
+        replay_published_reports(ROOT, FINAL / "scored")
+        return
+    require_unpublished(parser)
     FINAL.mkdir(parents=True, exist_ok=True)
     lock = FINAL / "run.lock"
     lock.mkdir()
     try:
+        require_unpublished(parser)
         with duckdb.connect(config={"threads": THREADS}) as con, threadpool_limits(limits=THREADS):
             freeze, dev, orgs, audit, *predictors = prepare_run(con)
             freeze_path = FINAL / "freeze.json"
@@ -406,6 +415,8 @@ def main():
             run_signature = signature(freeze)
             if started.exists():
                 require(read_json(started)["freeze_sha256"] == run_signature, "The reserved run is already frozen.")
+                if args.evaluate:
+                    require((FINAL / "scored").is_dir(), "A reserved run already started without saved predictions.")
             if not args.preflight or started.exists():
                 require(freeze_path.is_file(), "Run --preflight before --evaluate.")
                 require(freeze == read_json(freeze_path), "Current inputs or recipe differ from the frozen run.")
