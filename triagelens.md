@@ -9,7 +9,7 @@ This file is the single source of truth for what the project is. Every part and 
 
 ## 1. The project
 
-A security operations centre (SOC) receives more incidents than its analysts can read, and most of them are false alarms. TriageLens:
+A security operations centre (SOC) receives more incidents than its analysts can read. In GUIDE, 49.0% of graded incidents are benign positives and 30.4% are false positives. TriageLens:
 
 1. **grades** each incident as true positive, benign positive or false positive;
 2. **ranks** the queue so the incidents worth reading come first;
@@ -60,9 +60,9 @@ The professor has confirmed that students may bring their own idea and dataset.
 - The remediation-action recommender is dropped: 96% of training action labels are one class.
 
 **Evaluation**
-- **Main metric:** macro-F1 on unseen organisations. Target >= 0.60. The reproduced detector lookup scores 0.4324.
+- **Main metric:** macro-F1 on unseen organisations. The matched detector lookup scores 0.4324. The original stretch target was >= 0.60.
 - **Final test:** 20% of organisations held out.
-- **Part 4 results:** see the [final supervised evaluation](reports/04_supervised/final_holdout.md). Final expert ranks stay reserved for the recommender evaluation.
+- **Part 4 results:** see the [original SVM evaluation](reports/04_supervised/final_holdout.md) and [follow-up forest on the same reserved organisations](reports/04b_supervised/README.md). Final expert ranks stay reserved for the recommender evaluation.
 - **Tuning:** 5-fold GroupKFold on `OrgId`.
 - **Drift test:** time-based, train before 10 June 2024, test after.
 - The official split is only the optimistic reference: 4,054 of its 4,400 test organisations also appear in training.

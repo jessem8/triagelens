@@ -29,9 +29,11 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 
 DATASET_URL = (
@@ -105,8 +107,29 @@ def open_download(use_auth):
     return opener.open(request, timeout=180)
 
 
-def download_zip():
-    """Download the dataset zip to data/raw/, printing progress."""
+def archive_members(archive):
+    members = {}
+    for member in archive.infolist():
+        name = Path(member.filename).name
+        if name in EXPECTED:
+            if member.file_size != EXPECTED[name][0] or name in members:
+                raise zipfile.BadZipFile(f"Unexpected GUIDE archive member: {name}")
+            members[name] = member
+    if members.keys() != EXPECTED.keys():
+        raise zipfile.BadZipFile("The archive is missing a GUIDE CSV.")
+    return members
+
+
+def validate_zip(path):
+    with zipfile.ZipFile(path) as archive:
+        archive_members(archive)
+        damaged = archive.testzip()
+        if damaged is not None:
+            raise zipfile.BadZipFile(f"Damaged archive member: {damaged}")
+
+
+def download_zip(destination):
+    """Stream a new archive into a private staging directory."""
     print(f"Downloading {DATASET_URL}")
     username, key = kaggle_credentials()
     attempts = (True, False) if username and key else (False,)
@@ -120,7 +143,7 @@ def download_zip():
                 print("Kaggle rejected the API credentials. Trying the public download.")
                 continue
             raise
-        with response, open(ZIP_PATH, "wb") as out:
+        with response, open(destination, "wb") as out:
             total = int(response.headers.get("Content-Length", 0))
             done = 0
             next_report = 0
@@ -133,41 +156,23 @@ def download_zip():
                 if total and done >= next_report:
                     print(f"  {done / 1e6:,.0f} / {total / 1e6:,.0f} MB")
                     next_report += total // 10 or 1
-        print(f"Saved {ZIP_PATH.name} ({ZIP_PATH.stat().st_size:,} bytes)")
         return
     if last_error is not None:
         raise last_error
     raise RuntimeError(f"Could not download {DATASET_URL}")
 
 
-def extract_missing(names):
-    """Write the requested CSVs into data/raw/ by file name, then delete the zip."""
+def extract_missing(names, staging):
+    """Publish each complete CSV after reading it through its ZIP checksum."""
     with zipfile.ZipFile(ZIP_PATH) as archive:
-        chosen = {}
-        for member in archive.infolist():
-            if member.is_dir():
-                continue
-            base = Path(member.filename).name
-            if base in EXPECTED and base not in chosen:
-                chosen[base] = member
-        absent = [name for name in names if name not in chosen]
-        if absent:
-            found = ", ".join(
-                Path(member.filename).name
-                for member in archive.infolist()
-                if not member.is_dir()
-            )
-            raise FileNotFoundError(
-                "The GUIDE archive does not contain "
-                + ", ".join(absent)
-                + f". Members: {found}"
-            )
+        chosen = archive_members(archive)
         for name in names:
             print(f"Extracting {name}")
-            target = RAW_DIR / name
-            with archive.open(chosen[name]) as src, open(target, "wb") as dest:
+            staged = staging / name
+            with archive.open(chosen[name]) as src, open(staged, "wb") as dest:
                 shutil.copyfileobj(src, dest, length=1024 * 1024)
-    ZIP_PATH.unlink()
+            staged.replace(RAW_DIR / name)
+    ZIP_PATH.unlink(missing_ok=True)
 
 
 def count_rows(path):
@@ -187,9 +192,18 @@ def main():
             print(f"Skipping {name}: already downloaded")
 
     if missing:
-        if not ZIP_PATH.exists():
-            download_zip()
-        extract_missing(missing)
+        with tempfile.TemporaryDirectory(dir=RAW_DIR) as directory:
+            staging = Path(directory)
+            try:
+                validate_zip(ZIP_PATH)
+            except (FileNotFoundError, zipfile.BadZipFile, EOFError, zlib.error):
+                if ZIP_PATH.exists():
+                    print("Cached GUIDE archive is incomplete. Downloading a replacement.")
+                staged_zip = staging / ZIP_PATH.name
+                download_zip(staged_zip)
+                validate_zip(staged_zip)
+                staged_zip.replace(ZIP_PATH)
+            extract_missing(missing, staging)
 
     print("\nChecking row counts")
     all_ok = True

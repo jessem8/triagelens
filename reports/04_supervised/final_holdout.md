@@ -1,6 +1,6 @@
 # TriageLens | Part 4 final evaluation
 
-The grade model scored **0.4261 macro-F1** on 188,378 incidents from 1,144 reserved organisations and missed the 0.60 target. Matched detector lookup scored 0.4324. The difference was -0.0063 with a paired 95% interval of [-0.0173, +0.0034].
+The balanced linear SVM scored **0.4261 pooled macro-F1** versus 0.4324 for matched detector lookup on 188,378 incidents from 1,144 reserved organisations. The difference was -0.0063 with a paired 95% interval of [-0.0173, +0.0034]. The SVM missed the original 0.60 stretch target.
 
 ## Incident classification
 
@@ -45,17 +45,18 @@ The fixed 0.01 diagnostic would have proposed 1,256 closures across 84 organisat
 
 Development produced no qualifying cutoff. Every incident goes to analyst review.
 
-## Limits and reproduction
+## Limits and replay
 
 Earlier work published holdout counts and historical reference baselines. This run used the frozen Part 4 recipes and a matched detector lookup on the same prepared rows. The SVM scores are decision margins. Results describe retrospective incident snapshots. First-alert performance, prospective incident scoring, and analyst time saved remain unverified.
 
 Clustering and ranking choices are made on development data. Final expert ranks stay reserved.
 
-Use the prepared data and saved development bundles documented in the [development report](README.md). The run used Python 3.13.14, SciPy 1.18.1, joblib 1.6.0, and the repository requirements.
+The original reports and scoring code are pinned to Git revision `a96c997d98f24339f5f4adb1762dad0277f2860d`. The run used Python 3.13.14 and the package versions in that revision's `requirements.txt`, plus SciPy 1.18.1 and joblib 1.6.0. The current requirements pin both dependencies.
+
+From a Git checkout containing that revision, use the existing private `inputs.json`, `incident_predictions.parquet` and `ridge_predictions.parquet` in `data/part4/final/scored/`.
 
 ```sh
-python -m scripts.evaluate_supervised_holdout --preflight
-python -m scripts.evaluate_supervised_holdout --evaluate
+python -m scripts.evaluate_supervised_holdout --replay
 ```
 
-The preflight uses development labels only. Repeating evaluation with the same freeze uses the local saved predictions. [Aggregate JSON](final_holdout.json) contains the confusion matrices, curve points, support, and run provenance. Individual predictions are kept in ignored local data.
+Replay verifies the saved prediction and original scoring-script hashes, recomputes the metrics and compares both original reports byte for byte. [Aggregate JSON](final_holdout.json) contains the confusion matrices, curve points, support, and run provenance.

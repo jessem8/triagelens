@@ -47,9 +47,9 @@ The build checks itself in two ways:
 | `dominant_detector` | VARCHAR | Detector with the most distinct alerts. Ties use the lowest numeric detector ID. |
 | `dominant_category` | VARCHAR | Category with the most distinct alerts. Ties use alphabetical order. |
 | `detector_ids` | INTEGER[] | Sorted distinct detector IDs, used for pair construction and downstream ranking. |
-| `mitre_techniques` | VARCHAR[] | Sorted distinct ATT&CK technique IDs for display. An empty list means there is no annotation. |
+| `mitre_techniques` | VARCHAR[] | Sorted distinct ATT&CK technique IDs for display and for the Part 4b forest's count and training-derived rate features. An empty list means there is no annotation. |
 
-Predictors come from evidence counts, detection and entity breadth, impact, duration and the two dominant categories. The missing token for a dominant value is `__missing__`. The feature allowlist excludes keys, identifiers used only for aggregation, absolute times, ATT&CK annotations and the grade. Post-analysis action fields, `Usage`, `QueueRank`, verdict fields and raw entity identifiers are outside the feature projection.
+Predictors come from evidence counts, detection and entity breadth, impact, duration and the two dominant categories. The missing token for a dominant value is `__missing__`. The original Part 4 grade SVM's feature allowlist excludes keys, identifiers used only for aggregation, absolute times, ATT&CK annotations and the grade. Post-analysis action fields, `Usage`, `QueueRank`, verdict fields and raw entity identifiers are outside the feature projection.
 
 ### When each feature is known
 

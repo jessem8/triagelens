@@ -1,58 +1,22 @@
 # TriageLens
 
-A queue assistant for a security operations centre (SOC), built on Microsoft's GUIDE dataset. Its supervised models were evaluated on reserved organisations. University project for Advanced Machine Learning (4CC2), following CRISP-DM.
+TriageLens studies which Microsoft GUIDE incidents a security operations analyst should review first. On 188,378 incidents from 1,144 reserved organisations, **detector lookup scored 0.4324 macro-F1, the original linear SVM scored 0.4261, and the follow-up random forest scored 0.4734**. The forest gained 0.0410 over lookup (paired 95% interval +0.0012 to +0.0803). It used the same cohort after the SVM result had been published. Both models missed the original 0.60 stretch target. [Original evaluation](reports/04_supervised/final_holdout.md) | [Follow-up evaluation](reports/04b_supervised/README.md)
 
-[Project brief](triagelens.md) | [Final Part 4 results](reports/04_supervised/final_holdout.md) | [Documentation](docs/README.md) | [Setup](#setup-and-rerun) | [Results](#current-results) | [Limitations](#known-limitations)
+**Every incident goes to an analyst.** At the preset diagnostic cutoff, 59 of 1,256 proposed closures were confirmed attacks (4.70%, above the 1% limit). The models describe the released incident snapshots. First-alert performance and analyst time saved remain unverified.
 
-> Parts 1-5 are complete, including the [final supervised evaluation](reports/04_supervised/final_holdout.md) and the [development novelty comparison](reports/05_unsupervised/README.md).
+## Course notebooks and results
 
-| Read to... | Start here |
-|---|---|
-| Understand the project | [The problem](#the-problem) -> [The 8 parts](#the-8-parts) -> [Project description](triagelens.md) |
-| Reproduce the work | [Setup and rerun](#setup-and-rerun) -> [The data](#the-data) -> [Data contract](docs/data_contract.md) |
-| Assess the evidence | [Current results](#current-results) -> [The splits](#the-splits) -> [Leakage decisions](#leakage-decisions) -> [Known limitations](#known-limitations) |
+Advanced Machine Learning (4CC2), following CRISP-DM. Most graded incidents in GUIDE are benign positives (49.0%) or false positives (30.4%). The other 20.6% are confirmed attacks. [Project brief](triagelens.md) | [Private Colab setup and notebook modes](notebooks/README.md) | [Local reruns](#setup-and-rerun)
 
-## The problem
+| Part | Open the work | Evidence |
+|---|---|---|
+| 1. Problem and data | [Business brief](docs/01_business_understanding.md) | [Error costs, objectives and figures](docs/README.md) |
+| 2. Data understanding | [EDA notebook](notebooks/02_data_understanding.ipynb) | Saved tables, figures and historical reference scores |
+| 3. Preparation | [Full release build](notebooks/03_preparation.ipynb) and [development diagnostics](notebooks/03_development_diagnostics.ipynb) | [Schema and split rules](docs/data_contract.md), [reference counts and fingerprints](docs/preparation_audit.json) |
+| 4. Supervised models | [Classifier and Ridge notebook](notebooks/04_supervised.ipynb) | [Development report](reports/04_supervised/README.md), [original SVM](reports/04_supervised/final_holdout.md), [follow-up forest](reports/04b_supervised/README.md), [queue comparison](reports/04_supervised/queue_check.md) |
+| 5. Unsupervised models | [K-Means, Ward clustering and DBSCAN notebook](notebooks/05_unsupervised.ipynb) | [Cluster profiles, figures and novelty results](reports/05_unsupervised/README.md) |
 
-A SOC receives more security incidents than its analysts can read, and most of them are false alarms. TriageLens grades each incident (true positive, benign positive or false positive), orders the queue so the incidents worth reading come first, and proposes closing an incident unread only where the risk of closing a real attack is controlled.
-
-The full project description is in [triagelens.md](triagelens.md). It is the source of truth.
-
-```mermaid
-flowchart LR
-    A["GUIDE evidence"] --> B["Incident snapshot"]
-    B --> C["Grade the incident"]
-    B --> D["Rank the queue"]
-    C --> E["Propose safe auto-closes"]
-    D --> F["Analyst review"]
-    E --> F
-```
-
-## The 8 parts
-
-<details open>
-<summary>Parts 1-3 | done</summary>
-
-| # | Part | What it does | Status | Where |
-|---|---|---|---|---|
-| 1 | Problem and data | States the problem, the objectives, the success criteria and the cost of each error. Provides the download script. | Done | [docs/01_business_understanding.md](docs/01_business_understanding.md), [scripts/download_guide.py](scripts/download_guide.py) |
-| 2 | Data understanding | Audits the raw files: grade balance, missing values, duplicates, outliers, concentration, dates, and what relates to the grade. Reproduces two reference scores. | Done | [notebooks/02_data_understanding.ipynb](notebooks/02_data_understanding.ipynb) |
-| 3 | Preparation | Builds one row per incident, the three splits and the preprocessing step. Checks the splits for leakage in code. | Done | [scripts/prepare_guide.py](scripts/prepare_guide.py), [notebooks/03_preparation.ipynb](notebooks/03_preparation.ipynb), [docs/data_contract.md](docs/data_contract.md) |
-
-</details>
-
-<details>
-<summary>Parts 4-8</summary>
-
-| # | Part | What it does | Status | Where |
-|---|---|---|---|---|
-| 4 | Supervised models | KNN, linear SVM, RBF SVM, logistic regression and Ridge, with confusion matrices, ROC curves and a separate closure-risk pipeline. | Done | [Notebook](notebooks/04_supervised.ipynb), [development](reports/04_supervised/README.md), [final](reports/04_supervised/final_holdout.md) |
-| 5 | Unsupervised models | K-Means, Ward CAH and DBSCAN, with cluster profiles and a matched ten-review novelty comparison. | Done | [Notebook](notebooks/05_unsupervised.ipynb), [results](reports/05_unsupervised/README.md) |
-| 6 | Deeper component | Three recommenders that order the queue (content-based, collaborative, hybrid), scored against expert ranks. | Not started | |
-| 7 | Deployment and demo | A Streamlit app, a model card, a monitoring plan and a user guide. | Not started | |
-| 8 | Report and defence | The CRISP-DM report and the slides. | Not started | |
-
-</details>
+Part 6 covers the recommender and expert-ranked queues. Parts 7 and 8 cover the demo, final report and defence. Their deliverables are listed in the [project brief](triagelens.md#7-the-8-parts).
 
 ## Setup and rerun
 
@@ -69,18 +33,14 @@ python -m pip install -r requirements.txt
 | 1 | `python scripts/download_guide.py` | The three CSV files in `data/raw/`, with a row-count check. |
 | 1 | `python scripts/generate_part1_figures.py` | The four Part 1 SVG figures in `docs/figures/`. |
 | 1 | `node docs/build.js` (optional, needs Node.js) | The HTML pages of the brief, rebuilt from `docs/01_business_understanding.md`. |
-| 2 | Read [the saved audit](notebooks/02_data_understanding.ipynb) | Historical counts and reference scores. Replay requires explicit opt-in because it opens the holdout. |
-| 3 | `python scripts/prepare_guide.py` | The incident and pair tables, three split manifests and separate development Parquets. The script checks counts and ordered split fingerprints against [the reference audit](docs/preparation_audit.json) before replacing any files. |
-| 3 | `jupyter execute --timeout=3600 --inplace notebooks/03_preparation.ipynb` | The same build, followed by the checks on the saved files. |
-| 3 | `jupyter execute --timeout=7200 --inplace notebooks/03_development_diagnostics.ipynb` | First checks on development organisations. Run it after the preparation. |
-| 4 | `python -m scripts.train_supervised all` | Smoke, separate safety pipeline, 17 configurations on five folds for both targets, and Ridge. Matching completed benchmark shards are reused. |
-| 4 | `python -m scripts.supervised_evaluation` | Reconciled metrics, chronological experiment, explanations and local reload-checked grading bundles. |
-| 4 | `python -m scripts.supervised_feature_probe` | One matched development comparison with extra snapshot features when the core comparison stays below 0.60. |
-| 4 | `jupyter execute --timeout=7200 --inplace notebooks/04_supervised.ipynb` | Reads the evaluated development run and writes the report, aggregate metrics and figures. |
-| 4 | `python -m scripts.evaluate_supervised_holdout --preflight` | Verifies and freezes the inputs using development labels only. Use `--evaluate` for the reserved organisation run. See the [final report](reports/04_supervised/final_holdout.md) for exact runtime versions. |
-| 5 | `python -m scripts.run_unsupervised` | Fits the development clustering and novelty models, compares rankings at ten reviews per queue and saves the aggregate report and local novelty bundle. The [notebook](notebooks/05_unsupervised.ipynb) includes the Colab setup. |
+| 2 | Open the [EDA notebook](notebooks/02_data_understanding.ipynb) | Inspect the saved historical audit. Recomputing the historical reference scores requires separate access to the reserved cohort. |
+| 3 | `python scripts/prepare_guide.py` | Read the full release, including raw expert ranks, verify split fingerprints and publish the prepared tables and scoped development exports. For raw files elsewhere, use `--raw-dir PATH`. |
+| 4 | Open the [supervised notebook](notebooks/04_supervised.ipynb) | Inspect committed aggregate development results and figures. Set `TRIAGELENS_PART4_FROM_RUN=1` to export from an existing local development run. The [development report](reports/04_supervised/README.md) documents the original training commands. |
+| 4 | `python -m scripts.evaluate_supervised_holdout --replay` | Verify the published SVM reports from existing private predictions. Requires a Git clone with the historical commit and the saved score files listed in the [replay instructions](reports/04_supervised/final_holdout.md). |
+| 4b | `python -m scripts.part4b_holdout readme` | Rebuild the follow-up results section from committed aggregate JSON. |
+| 5 | `python -m scripts.run_unsupervised` | Fit clustering and novelty models on development inputs, compare rankings and save the report and local novelty bundle. |
 
-If the raw files are somewhere else, pass `--raw-dir PATH` to the script and set the `GUIDE_RAW_DIR` environment variable for the Part 3 notebooks.
+For Colab, start with the [notebook guide](notebooks/README.md). Full preparation needs all three raw files. Readers with scoped exports can run development workflows without giving the fitting runtime access to reserved records.
 
 ## The data
 
@@ -98,13 +58,13 @@ Download it with:
 python scripts/download_guide.py
 ```
 
-The script needs no Kaggle account. It saves the files to `data/raw/`, skips files that are already there, counts the rows and prints PASS or FAIL. The data is never committed to this repository.
+The script uses Kaggle's public download. It validates the archive before extraction, replaces an incomplete cached archive on retry, and checks the row counts in `data/raw/`. The data is never committed to this repository.
 
 ## Current results
 
-**Headline.** On 188,378 incidents from 1,144 organisations never used in development, the grade SVM scored 0.4261 macro-F1. Detector lookup scored 0.4324 on the same incidents. The model does not beat the lookup: the paired difference is -0.0063 (95% interval -0.0173 to +0.0034, resampling organisations). The 0.60 target was missed. In development the model beat the lookup in only 1 of 5 folds (per-fold differences -0.0009, -0.0018, +0.1769, -0.0085, -0.0061), so its mean development advantage of +0.0319 comes from fold 2 alone.
+The original SVM's paired difference from lookup was -0.0063 macro-F1 (95% interval -0.0173 to +0.0034). It beat lookup in one of five development folds. The follow-up forest beat lookup in four folds before its recipe was frozen. On the reused cohort, its recall for confirmed attacks was 50.09%, compared with 19.72% for lookup and 21.98% for the original grade SVM.
 
-The Part 4 models were fitted on development organisations only. The [final report](reports/04_supervised/final_holdout.md) gives the uncertainty interval, attack recall and closure diagnostic. The [supervised notebook](notebooks/04_supervised.ipynb) and [development results](reports/04_supervised/README.md) cover training and model selection.
+Queue ranking has two distinct outcomes. Across 388 development queues, the attack SVM found more confirmed attacks in ten reviews than detector rarity (28.40% versus 21.83% of reviewed incidents), while rarity agreed more often with the expert top ten (30.64% versus 14.25%). At the same review budget, DBSCAN novelty surfaced 987 attacks versus 847 for rarity. The novelty comparison measured attack yield only. [Queue comparison](reports/04_supervised/queue_check.md) | [Novelty results](reports/05_unsupervised/README.md)
 
 | Result | Value | Source |
 |---|---|---|
@@ -125,13 +85,14 @@ The Part 4 models were fitted on development organisations only. The [final repo
 | Best core grade model, mean fold / pooled development macro-F1 | 0.5369 / 0.5571, balanced linear SVM | Part 4 |
 | Grade model minus detector lookup, per development fold | -0.0009, -0.0018, +0.1769, -0.0085, -0.0061 (better in 1 of 5 folds) | Part 4 |
 | **Final holdout, grade SVM pooled macro-F1 on 1,144 unseen organisations** | **0.4261** against 0.4324 for detector lookup; target 0.60 missed. Pooled development was 0.5571. | Part 4 final |
+| Follow-up forest, pooled development / reused-cohort macro-F1 | 0.5778 / 0.4734, with 0.4324 for matched holdout lookup | [Part 4b](reports/04b_supervised/README.md) |
 | Separately trained attack classifier, mean fold / pooled macro-F1 | 0.5905 / 0.5922, undersampled linear SVM | Part 4 |
 | Ridge versus fit-mean baseline, pooled RMSE on 10,548 validation pairs | 0.4283 / 0.4193, R2 -0.0466: a negative result | Part 4 |
 | Ridge on the reserved organisations, R2 on 3,068 pairs | 0.0131, close to zero (RMSE 0.4237 against 0.4270 for the fit mean) | Part 4 final |
 | Chronological development macro-F1, known organisations (2,701 on both sides), no reference point | 0.6483 on 395,085 post-cutoff incidents; not comparable with the unseen-organisation result | Part 4 |
 | Auto-close threshold qualifying in the separate safety pipeline | None; analyst review for every incident | Part 4 |
 
-Targets from the project description: macro-F1 of at least 0.60 on the organisation holdout, and Precision@10 above 0.38 on the held-out queues.
+The original grading stretch target was 0.60 macro-F1 on the organisation holdout. The separate ranking target is expert Precision@10 above 0.38 on the 111 cold queues.
 
 ## The splits
 
@@ -181,12 +142,12 @@ The split uses seed 42. The build stops with an error if an organisation sits on
 
 - **Never features:** `ActionGrouped`, `ActionGranular` and `Usage`. Actions record what the analyst did after triage, and `Usage` exists only in the official test file.
 - **Audited, then excluded:** `LastVerdict` and `SuspicionLevel`. They shift the grade mix without giving the grade away (Part 2 notebook, section 5.1). When they are written is unverified, so they stay out.
-- **Also excluded:** expert ranks, the official train/test membership, `OrgId`, raw timestamps and raw entity identifiers. ATT&CK techniques are kept for display only.
+- **Also excluded:** expert ranks, the official train/test membership, `OrgId`, raw timestamps and raw entity identifiers. The original grade SVM excluded ATT&CK annotations. The Part 4b forest uses the technique count and the mean and maximum of training-derived class rates across an incident's techniques. Training incidents receive rates estimated on other organisations. See the [forest feature definition](scripts/part4b_features.py).
 - **Duplicates:** rows that differ only in the excluded columns count once, so an analyst's annotation cannot inflate a count.
 - **Fitted on training folds only:** medians, scaling and category lists live in an unfitted transformer that goes inside each model pipeline. Detector rates are rebuilt from the training rows of each fold.
 - **Organisations:** no organisation is on both sides of the holdout or of a fold. The build checks it on every run.
 - **Time:** a time-split training incident has all its evidence before the cutoff. Incidents with evidence on both sides are left out.
-- **Holdout:** Part 2 published holdout counts and reference baselines: detector lookup 0.4324, 54,656 incidents with a detector unseen in development, and detector rarity 0.3189 on 111 cold queues. No model, feature or threshold choice used holdout labels. Development code reads separate Parquets containing only development organisations.
+- **Holdout:** Part 2 published holdout counts and reference baselines: detector lookup 0.4324, 54,656 incidents with a detector unseen in development, and detector rarity 0.3189 on 111 cold queues. The original SVM results were already known when the forest follow-up was planned. Forest selection used the five development folds. Preparation reads the full release and produces separate development Parquets for fitting.
 - **Labels:** incidents without a grade are dropped, never imputed. The build stops if an incident has two different grades.
 
 One limit remains: the features describe each incident as released, with all its evidence. See the known limitations.
@@ -227,8 +188,11 @@ notebooks/
   03_preparation.ipynb               Part 3: build and checks
   03_development_diagnostics.ipynb   Part 3: first checks on development organisations
   04_supervised.ipynb                Part 4: development experiments and results
+  05_unsupervised.ipynb              Part 5: clustering and novelty ranking
 reports/
   04_supervised/                 Part 4 report, aggregate metrics, curves and figures
+  04b_supervised/                Follow-up forest results and frozen recipe
+  05_unsupervised/               Clustering figures and development queue comparison
 scripts/
   download_guide.py           Part 1: download and row-count check
   generate_part1_figures.py   Part 1: rebuild the four SVG figures
@@ -239,7 +203,7 @@ scripts/
   dbscan_novelty.py           Part 3: the rule Part 5 uses for its anomaly check
   train_supervised.py         Part 4: fit and score development models
   supervised_evaluation.py   Part 4: reconcile predictions and evaluate development results
-  evaluate_supervised_holdout.py  Part 4: preflight and score the reserved organisations
+  evaluate_supervised_holdout.py  Part 4: verify the published evaluation from saved scores
   supervised_feature_probe.py Part 4: compare one expanded feature set
   export_supervised_report.py Part 4: write the report and aggregate JSON
 data/, splits/                generated locally, never committed
