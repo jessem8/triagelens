@@ -77,25 +77,50 @@ Use the retained incident keys to show the detector and breadth inputs behind th
 
 ## Reproduce
 
-From the repository root, use the pinned Python 3.13 environment and the audited Part 3 development exports. The input directory must be named `data`. The saved Part 5 development scores at `part5/novelty_predictions.parquet` under that root are optional. When absent, the evaluator rebuilds fold novelty scores and reconciles them with the prior report's aggregate evidence. The independent Windows replay without the saved table reproduced every rounded DBSCAN score and the full top-20 order.
+The GitHub preview of the [Part 6 notebook](../../notebooks/06_recommender.ipynb) shows the saved results with repo access alone. [Aggregate metrics](metrics.json) include all cutoffs and paired comparisons.
+
+To rebuild the two required development exports from the public GUIDE release, run the [Part 3 notebook](../../notebooks/03_preparation.ipynb) or use these commands from the repository root in the pinned Python 3.13 environment.
+
+```sh
+python scripts/download_guide.py
+python scripts/prepare_guide.py
+```
+
+Part 3 verifies the split and creates `data/development/incidents.parquet` and `data/development/expert_ranks.parquet`. Point Part 6 to that `data` directory. The evaluator can also rebuild the Part 5 novelty scores from the development exports. The independent Windows replay without the saved novelty table reproduced every rounded DBSCAN score and the full top-20 order.
 
 ```sh
 python -m scripts.evaluate_recommenders --input-root /path/to/project/data
 ```
 
-The [executed Colab notebook](../../notebooks/06_recommender.ipynb) walks through the benchmark. Rebuild its source ZIP from the root of the Part 6 checkout with the code below. Upload the source ZIP and the private development ZIP to the assigned CPU runtime. The private ZIP uses paths relative to `data/` and contains only `development/incidents.parquet`, `development/expert_ranks.parquet` and the optional `part5/novelty_predictions.parquet`.
+### Run in Colab
+
+Open the notebook in a fresh CPU runtime. From the root of the same checkout, make the two ZIPs below. Set `data_root` to the directory with the audited development exports. Upload both ZIPs in Colab's Files panel and choose **Run all**. Keep the data ZIP private.
 
 ```python
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+def write_bundle(filename, root, files):
+    with ZipFile(filename, "w", ZIP_DEFLATED) as archive:
+        for file in files:
+            archive.write(root / file, file.as_posix())
+
+
 references = ["requirements.txt", "docs/preparation_audit.json",
               "reports/04_supervised/metrics.json", "reports/05_unsupervised/metrics.json"]
-with ZipFile("triagelens-part6-source.zip", "w", ZIP_DEFLATED) as archive:
-    for source in [*sorted(Path("scripts").glob("*.py")), *map(Path, references)]:
-        archive.write(source, source.as_posix())
+source_files = [*sorted(Path("scripts").glob("*.py")), *map(Path, references)]
+write_bundle("triagelens-part6-source.zip", Path("."), source_files)
+
+data_root = Path("/path/to/project/data")
+development = [Path("development/incidents.parquet"), Path("development/expert_ranks.parquet")]
+novelty = Path("part5/novelty_predictions.parquet")
+if (data_root / novelty).is_file():
+    development.append(novelty)
+write_bundle("triagelens-part6-data.zip", data_root, development)
 ```
 
-[Aggregate metrics](metrics.json) contain all cutoffs, cohort and fold counts, and paired comparisons against rarity, attack SVM and DBSCAN. The candidate-level scores, selected keys, per-queue outcomes and fitted ranker are private local files under ignored `data/part6/`.
+The candidate scores, per-queue outcomes, selected incident keys and fitted ranker go to the ignored `data/part6/` directory.
 
-Windows and CPU Colab reproduced the same aggregate scores, paired intervals and frozen selection. They matched 124,128 of 124,160 ordered top-20 slots across methods and history settings. The attack SVM order differed in seven queues in each setting. Its selected sets at five and ten matched in every queue. At twenty, one candidate changed in one queue, repeated in both history settings. The committed order digest records the Windows run.
+The benchmark at `c784322` ran on Windows and CPU Colab. Both environments reproduced the same aggregate scores, paired intervals and frozen selection. They matched 124,128 of 124,160 ordered top-20 slots across methods and history settings. The attack SVM order differed in seven queues in each setting. Its selected sets at five and ten matched in every queue. At twenty, one candidate changed in one queue, repeated in both history settings. The committed order digest records the Windows run.
+
+The revised notebook ran all seven code cells on a Colab CPU. Its aggregate results, selected ranker and ranking-order digest matched the original Colab run across all nine sections of the metrics file.
