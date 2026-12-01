@@ -35,11 +35,13 @@
     var lr = live && live.getBoundingClientRect(), cr = col && col.getBoundingClientRect();
     var gc = lr && cr && lr.height ? lr.top - cr.top + lr.height / 2 : (window.innerHeight - navH) / 2;
     var line = narrow.matches ? navH + (col ? col.offsetHeight : 0) + 16 : Math.round(navH + gc);
-    line = Math.max(1, Math.min(window.innerHeight - 2, line));
+    var vh = window.innerHeight;
+    if (!(vh > 2) || !isFinite(line)) return;   // zero-height viewport (e.g. mid-resize): wait for the next resize
+    line = Math.round(Math.max(1, Math.min(vh - 2, line)));
     document.querySelector('.scrolly').setAttribute('data-line', line);
     io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) render(+e.target.closest('.step').getAttribute('data-step')); });
-    }, { rootMargin: '-' + line + 'px 0px -' + (window.innerHeight - line - 1) + 'px 0px', threshold: 0 });
+    }, { rootMargin: '-' + line + 'px 0px -' + Math.max(0, vh - line - 1) + 'px 0px', threshold: 0 });
     steps.forEach(function (s) { io.observe(s.querySelector('.step-card') || s); });
     if (!current) render(1);
   }

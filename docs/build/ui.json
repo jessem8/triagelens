@@ -24,18 +24,64 @@
     "themeToggle": "Theme",
     "exampleBadge": "Example data - illustrative, not model results"
   },
+  "parts": {
+    "title": "Project parts",
+    "all": {
+      "label": "All parts and results",
+      "href": "https://github.com/jessem8/triagelens#course-notebooks-and-results"
+    },
+    "items": [
+      {
+        "n": 1,
+        "title": "Problem and data",
+        "kind": "This site",
+        "href": "index.html",
+        "here": true
+      },
+      {
+        "n": 2,
+        "title": "Data understanding",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/02_data_understanding.ipynb"
+      },
+      {
+        "n": 3,
+        "title": "Preparation",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/03_preparation.ipynb"
+      },
+      {
+        "n": 4,
+        "title": "Supervised models",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/04_supervised.ipynb"
+      },
+      {
+        "n": 5,
+        "title": "Unsupervised models",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/05_unsupervised.ipynb"
+      },
+      {
+        "n": 6,
+        "title": "Recommender",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/06_recommender.ipynb"
+      }
+    ]
+  },
   "sectionMap": [
     {
       "id": "context",
       "match": "^(context|contexte)",
       "eyebrow": "01 - Context",
-      "icon": "information"
+      "icon": "info"
     },
     {
       "id": "problem",
       "match": "(business problem|^problem$|probl[e\u00e9]matique)",
       "eyebrow": "02 - Problem",
-      "icon": "warning--alt"
+      "icon": "triangle-alert"
     },
     {
       "id": "objectives",
@@ -47,49 +93,49 @@
       "id": "problem-types",
       "match": "(problem types|type de probl)",
       "eyebrow": "04 - Problem types",
-      "icon": "model"
+      "icon": "shapes"
     },
     {
       "id": "questions",
       "match": "question",
       "eyebrow": "05 - Questions",
-      "icon": "question-answering"
+      "icon": "message-circle-question-mark"
     },
     {
       "id": "success",
       "match": "(success|crit[e\u00e8]res)",
       "eyebrow": "06 - Success criteria",
-      "icon": "chart--column-target"
+      "icon": "chart-column"
     },
     {
       "id": "error-costs",
       "match": "(error|co[u\u00fb]t)",
       "eyebrow": "07 - Error costs",
-      "icon": "scales--tipped"
+      "icon": "scale"
     },
     {
       "id": "flow",
       "match": "(flow|flux|pipeline)",
       "eyebrow": "08 - Flow",
-      "icon": "flow"
+      "icon": "workflow"
     },
     {
       "id": "data",
       "match": "(data source|donn[e\u00e9]es)",
       "eyebrow": "09 - Data source",
-      "icon": "data-table"
+      "icon": "table"
     },
     {
       "id": "ethics",
       "match": "(ethic|[e\u00e9]thique)",
       "eyebrow": "10 - Ethics",
-      "icon": "policy"
+      "icon": "shield-check"
     },
     {
       "id": "risks",
       "match": "^(risks|risques)",
       "eyebrow": "11 - Risks",
-      "icon": "warning--alt"
+      "icon": "triangle-alert"
     }
   ],
   "flow": {
@@ -179,16 +225,16 @@
           {
             "label": "GUIDE_Train.csv",
             "quote": "9,516,837",
-            "icon": "document"
+            "icon": "file"
           },
           {
             "label": "GUIDE_Test.csv",
             "quote": "4,147,992",
-            "icon": "document"
+            "icon": "file"
           }
         ],
-        "icon": "data-table",
-        "picto": "data--set"
+        "icon": "table",
+        "picto": "database"
       },
       {
         "n": 2,
@@ -198,8 +244,8 @@
         "quotes": [
           "In the files we downloaded, 23,670 of the 1,033,998 incidents have no grade. The remaining 1,010,328 split into 49.0% benign positive, 30.4% false positive and 20.6% true positive."
         ],
-        "icon": "collapse-categories",
-        "picto": "filter-and-group-data"
+        "icon": "combine",
+        "picto": "layers"
       },
       {
         "n": 3,
@@ -210,7 +256,7 @@
           "**Grade** each incident as true positive (TP), benign positive (BP) or false positive (FP), with a confidence and an explanation based on model inputs such as detectors and categories."
         ],
         "icon": "tag",
-        "picto": "machine--learning--model"
+        "picto": "brain-circuit"
       },
       {
         "n": 4,
@@ -221,8 +267,8 @@
           "**Rank** each organisation's queue so the incidents worth reading come first.",
           "Expert ranks indicate investigation priority. Benign and false positives can also appear at the top of a queue."
         ],
-        "icon": "list--numbered",
-        "picto": "rank"
+        "icon": "list-ordered",
+        "picto": "arrow-down-wide-narrow"
       },
       {
         "n": 5,
@@ -237,8 +283,8 @@
             "text": "Auto-close only at a threshold fixed on validation data where at most 1% of auto-closed incidents are TP"
           }
         ],
-        "icon": "filter",
-        "picto": "automation--decision"
+        "icon": "funnel",
+        "picto": "split"
       },
       {
         "n": 6,
@@ -249,8 +295,8 @@
           "The analyst decides; the tool proposes.",
           "TriageLens proposes grades and a review order. The planned auto-close feature would show the model's confidence and reasons for each proposal. No threshold qualified, so an analyst reviews every incident and decides whether to close or escalate it."
         ],
-        "icon": "user--service-desk",
-        "picto": "person--working"
+        "icon": "user-check",
+        "picto": "user-round-check"
       }
     ],
     "outro": "Read the full brief, or print the poster.",
@@ -265,7 +311,7 @@
         "Real attack or not",
         "Serialized incident experiment (extra)"
       ],
-      "icon": "classification"
+      "icon": "tags"
     },
     {
       "id": "rank",
@@ -273,7 +319,7 @@
       "rows": [
         "Queue order"
       ],
-      "icon": "list--numbered"
+      "icon": "list-ordered"
     },
     {
       "id": "patterns",
@@ -283,7 +329,7 @@
         "Unusual incidents",
         "False-alarm rate"
       ],
-      "icon": "chart--scatter"
+      "icon": "chart-scatter"
     }
   ],
   "matrix": {
@@ -291,23 +337,23 @@
     "severity": {
       "Critical": {
         "cls": "critical",
-        "icon": "!!"
+        "icon": "octagon-alert"
       },
       "High": {
         "cls": "high",
-        "icon": "!"
+        "icon": "triangle-alert"
       },
       "Medium": {
         "cls": "medium",
-        "icon": "~"
+        "icon": "circle-alert"
       },
       "Low": {
         "cls": "low",
-        "icon": "-"
+        "icon": "circle-minus"
       },
       "Correct": {
         "cls": "desired",
-        "icon": "\u2713"
+        "icon": "circle-check"
       }
     },
     "why": {
