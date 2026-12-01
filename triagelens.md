@@ -50,7 +50,8 @@ The professor has confirmed that students may bring their own idea and dataset.
 **Evaluation**
 - **Main metric:** macro-F1 on unseen organisations. The matched detector lookup scores 0.4324. The original stretch target was >= 0.60.
 - **Final test:** 20% of organisations held out.
-- **Part 4 results:** see the [original SVM evaluation](reports/04_supervised/final_holdout.md) and [follow-up forest on the same reserved organisations](reports/04b_supervised/README.md). Final expert ranks stay reserved for the recommender evaluation.
+- **Part 4 results:** see the [original SVM evaluation](reports/04_supervised/final_holdout.md) and [follow-up forest on the same reserved organisations](reports/04b_supervised/README.md).
+- **Part 6 ranking:** Part 6 selected content ranking on development queues, then evaluated the frozen ranker against the reserved expert ranks. [Results](reports/06_recommender/README.md#reserved-organisations)
 - **Tuning:** 5-fold GroupKFold on `OrgId`.
 - **Drift test:** time-based, train before 10 June 2024, test after.
 - The official split is only the optimistic reference: 4,054 of its 4,400 test organisations also appear in training.

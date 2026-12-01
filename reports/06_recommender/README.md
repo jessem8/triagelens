@@ -40,7 +40,7 @@ At the same review budget, content surfaced 241 confirmed attacks and rarity sur
 
 Selection used development data. The historical rarity result and earlier supervised holdout aggregates were already known. For this final comparison the frozen model scored complete queues without query history. Positions were saved before joining grades and the 2,220 published expert ranks. An incident outside the published top twenty has unknown expert rank. In the aggregate file, precision and recall at each cutoff use the published top twenty. The primary agreement measure compares the two top tens. These results describe retrospective GUIDE snapshots. All incidents still go to analyst review.
 
-Anyone with repository access can inspect the [final aggregates](cold_evaluation.json). In a checkout with the saved private evidence at `data/part6/cold_evaluation.parquet`, run `python -m scripts.evaluate_cold_queues report` to verify the aggregate file. The [evaluator](../../scripts/evaluate_cold_queues.py) records the scoring and tie rules. The development notebook can be rerun separately.
+Anyone with repository access can inspect the [final aggregates](cold_evaluation.json). In a checkout with the saved private evidence at `data/part6/cold_evaluation.parquet`, run `python -m scripts.evaluate_cold_queues report` to verify the aggregate file. The [evaluator](../../scripts/evaluate_cold_queues.py) records the scoring and tie rules. The notebook reruns the development benchmark; it does not reproduce the reserved-queue evaluation.
 
 ## Benchmark
 
