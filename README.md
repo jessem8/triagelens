@@ -14,7 +14,7 @@ Open a notebook or report on GitHub to read the saved evidence. Use the [setup a
 
 | Part | Coursework | Evidence |
 |---|---|---|
-| 1. Problem and data | [Business brief](docs/01_business_understanding.md) | [Part 1 site and figures](docs/README.md) |
+| 1. Problem and data | [Business brief](docs/01_business_understanding.md) | [Open the illustrated Part 1 site](docs/README.md#open-the-site-offline) |
 | 2. Data understanding | [EDA notebook](notebooks/02_data_understanding.ipynb) | Saved audit and historical baselines |
 | 3. Preparation | [Full release build](notebooks/03_preparation.ipynb) and [development diagnostics](notebooks/03_development_diagnostics.ipynb) | [Data contract](docs/data_contract.md) and [reference audit](docs/preparation_audit.json) |
 | 4. Supervised models | [Classifier and Ridge notebook](notebooks/04_supervised.ipynb) | [Development report](reports/04_supervised/README.md) and [queue comparison](reports/04_supervised/queue_check.md) |

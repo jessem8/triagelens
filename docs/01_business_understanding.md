@@ -133,13 +133,13 @@ Notes on the data:
 - The paper counts 441 ATT&CK techniques overall; `GUIDE_Train.csv` alone has 432.
 - The paper and Kaggle card describe a `Rank` and a split column; the file has `QueueRank` and no split.
 - `GUIDE_Test.csv` has an extra `Usage` column (2,915,437 rows `Public`, 1,232,555 `Private`). Its meaning is unverified. The model excludes it.
-- The ranks are about investigation priority, not about the grade: a top-ranked incident is not always a true positive.
+- Expert ranks indicate investigation priority. Benign and false positives can also appear at the top of a queue.
 
 ## Ethics
 
 - **Real telemetry.** The data is anonymised customer data; we do not try to re-identify anyone.
 - **No raw data in the repository.** Only a download script and aggregated results.
-- **The analyst decides.** TriageLens proposes grades, an order and auto-closes. It does not close or escalate anything by itself, and every auto-close proposal shows its confidence and reasons.
+- **The analyst decides.** TriageLens proposes grades and a review order. The planned auto-close feature would show the model's confidence and reasons for each proposal. No threshold qualified, so an analyst reviews every incident and decides whether to close or escalate it.
 - **Known limits are shown.** Unseen-organisation scores sit next to official-split ones.
 - **Label quality.** "Benign positive" varies between SOCs, and the model learns those inconsistencies too.
 
