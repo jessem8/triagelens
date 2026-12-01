@@ -24,7 +24,7 @@
 <header class="hero hero-journey">
   <p class="eyebrow">TriageLens - Part 1: Business understanding</p>
   <h1>One incident's journey</h1>
-  <p class="lead">Follow one incident from raw evidence to the analyst's decision. Each step links back to the matching part of the brief.</p>
+  <p class="lead">Follow one example incident from raw evidence to the analyst's decision. The journey illustrates the original design, including the proposed auto-close step. In the evaluated workflow, an analyst reviews every incident.</p>
   <p class="hero-problem"><span class="mono-label"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning--alt"/></svg>The problem</span> <span class="problem-sentence">A tier-1 analyst faces a queue that is too long to read in full. Most incidents are false alarms or harmless, and about one in five is a real attack.</span></p>
   <ol class="journey-strip" role="list"><li><a href="#step-1"><svg class="picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-data--set"/></svg><span class="mono-label">01</span><span class="js-t">Evidence rows</span></a></li><li><a href="#step-2"><svg class="picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-filter-and-group-data"/></svg><span class="mono-label">02</span><span class="js-t">One row per incident</span></a></li><li><a href="#step-3"><svg class="picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-machine--learning--model"/></svg><span class="mono-label">03</span><span class="js-t">Graded</span></a></li><li><a href="#step-4"><svg class="picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-rank"/></svg><span class="mono-label">04</span><span class="js-t">Ranked in the queue</span></a></li><li><a href="#step-5"><svg class="picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-automation--decision"/></svg><span class="mono-label">05</span><span class="js-t">Auto-close gate</span></a></li><li><a href="#step-6"><svg class="picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-person--working"/></svg><span class="mono-label">06</span><span class="js-t">The analyst decides</span></a></li></ol>
 </header>
@@ -94,7 +94,7 @@
 <rect class="sv-chip" x="361" y="252" width="170" height="30" rx="7"/><text class="sv-mono" x="446" y="272" text-anchor="middle">Reopen</text></g><g class="sg handoff"><path class="sv-handoff" d="M332 278 C348 278 346 229 361 229"/></g></svg><figcaption class="mono-label">Illustration, not real data</figcaption></figure>
   <div class="step-head"><svg class="picto step-picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-rank"/></svg><p class="eyebrow">Step 4 of 6</p></div>
   <h2 id="step-4-h">Ranked in the queue</h2>
-  <p><strong>Rank</strong> each organisation's queue so the incidents worth reading come first.</p><p>The ranks are about investigation priority, not about the grade: a top-ranked incident is not always a true positive.</p>
+  <p><strong>Rank</strong> each organisation's queue so the incidents worth reading come first.</p><p>Expert ranks indicate investigation priority. Benign and false positives can also appear at the top of a queue.</p>
   
   <p class="step-link"><a href="index.html#questions">See in the brief: Questions the model answers <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow--right"/></svg></a></p>
 </div></article>
@@ -122,7 +122,7 @@
 <rect class="sv-chip" x="361" y="252" width="170" height="30" rx="7"/><text class="sv-mono" x="446" y="272" text-anchor="middle">Reopen</text></g><g class="sg handoff"><path class="sv-handoff" d="M332 278 C348 278 346 229 361 229"/></g></svg><figcaption class="mono-label">Illustration, not real data</figcaption></figure>
   <div class="step-head"><svg class="picto step-picto" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-person--working"/></svg><p class="eyebrow">Step 6 of 6</p></div>
   <h2 id="step-6-h">The analyst decides</h2>
-  <p>The analyst decides; the tool proposes.</p><p>TriageLens proposes grades, an order and auto-closes. It does not close or escalate anything by itself, and every auto-close proposal shows its confidence and reasons.</p>
+  <p>The analyst decides; the tool proposes.</p><p>TriageLens proposes grades and a review order. The planned auto-close feature would show the model's confidence and reasons for each proposal. No threshold qualified, so an analyst reviews every incident and decides whether to close or escalate it.</p>
   
   <p class="step-link"><a href="index.html#ethics">See in the brief: Ethics <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow--right"/></svg></a></p>
 </div></article>

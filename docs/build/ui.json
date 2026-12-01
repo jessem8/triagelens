@@ -164,7 +164,7 @@
   },
   "journey": {
     "title": "One incident's journey",
-    "intro": "Follow one incident from raw evidence to the analyst's decision. Each step links back to the matching part of the brief.",
+    "intro": "Follow one example incident from raw evidence to the analyst's decision. The journey illustrates the original design, including the proposed auto-close step. In the evaluated workflow, an analyst reviews every incident.",
     "steps": [
       {
         "n": 1,
@@ -219,7 +219,7 @@
         "briefLabel": "Questions the model answers",
         "quotes": [
           "**Rank** each organisation's queue so the incidents worth reading come first.",
-          "The ranks are about investigation priority, not about the grade: a top-ranked incident is not always a true positive."
+          "Expert ranks indicate investigation priority. Benign and false positives can also appear at the top of a queue."
         ],
         "icon": "list--numbered",
         "picto": "rank"
@@ -247,7 +247,7 @@
         "briefLabel": "Ethics",
         "quotes": [
           "The analyst decides; the tool proposes.",
-          "TriageLens proposes grades, an order and auto-closes. It does not close or escalate anything by itself, and every auto-close proposal shows its confidence and reasons."
+          "TriageLens proposes grades and a review order. The planned auto-close feature would show the model's confidence and reasons for each proposal. No threshold qualified, so an analyst reviews every incident and decides whether to close or escalate it."
         ],
         "icon": "user--service-desk",
         "picto": "person--working"

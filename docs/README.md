@@ -2,7 +2,9 @@
 
 [Repository](../README.md) | [Project description](../triagelens.md) | [Data contract](data_contract.md)
 
-To view the interactive pages, open them in a browser from the extracted repository and keep `assets/` beside them. You can read the brief directly on GitHub. [Part 1 brief source](01_business_understanding.md)
+## Open the site offline
+
+On GitHub, choose **Code > Download ZIP** and extract the whole archive. Open `docs/index.html` in your browser and keep `docs/assets/` beside the pages. Use the site navigation to open the illustrated journey or the poster. To read the brief on GitHub, open the [Part 1 brief source](01_business_understanding.md).
 
 | Page | What it covers |
 |---|---|
@@ -35,15 +37,15 @@ Check: `pdfinfo poster.pdf` shows `Pages: 1` and `Page size: 1191.12 x 1684.08 p
 
 ## Single source of truth
 
-All text comes from the Part 1 doc. Nothing is typed into the HTML by hand.
+The builder reads the business brief and `build/ui.json` to generate the HTML.
 
 - **Text:** `docs/01_business_understanding.md`
 - **Labels and examples:** `build/ui.json` holds the diagram labels, journey step titles, example cards and explorer settings. Any field it quotes from the doc must match the doc word for word. `build.js` checks this and prints a warning if a quote is missing.
 
 `build.js` looks for the doc in this order:
 1. `TL_DOC`
-2. `../repo/docs/01_business_understanding.md`
-3. `./01_business_understanding.md` (when this folder's contents are copied into the repo's `docs/`)
+2. `./01_business_understanding.md`
+3. `../repo/docs/01_business_understanding.md`
 4. `../01_business_understanding.md`
 
 The doc's `figures/` folder is copied to `assets/figures/`.

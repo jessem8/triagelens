@@ -4,7 +4,7 @@ TriageLens studies which Microsoft GUIDE incidents a security operations analyst
 
 ## Current results
 
-- **Queue order.** On 111 reserved organisations, the frozen content ranker matched 47.03% of the experts' first ten choices. Detector rarity matched 31.89%. The target was above 38%. [Part 6 cold evaluation](reports/06_recommender/README.md#reserved-organisations)
+- **Queue order.** Across 111 reserved organisations, the frozen content ranker matched 47.03% of the experts' first ten choices, above the 38% target. Detector rarity matched 31.89%. [Part 6 reserved-queue results](reports/06_recommender/README.md#reserved-organisations)
 - **Incident grades.** On 188,378 incidents from 1,144 reserved organisations, detector lookup scored 0.4324 macro-F1, the linear SVM scored 0.4261, and the follow-up forest scored 0.4734. The forest gained 0.0410 over lookup (paired 95% interval +0.0012 to +0.0803) in a follow-up using the same cohort. Both models missed the original 0.60 stretch target. [Original SVM](reports/04_supervised/final_holdout.md) | [Follow-up forest](reports/04b_supervised/README.md)
 - **Analyst review.** Every incident goes to an analyst. At the preset diagnostic cutoff, 59 of 1,256 proposed closures were confirmed attacks (4.70%, above the 1% limit). [Closure risk](reports/04_supervised/final_holdout.md#closure-risk)
 
@@ -14,12 +14,12 @@ Open a notebook or report on GitHub to read the saved evidence. Use the [setup a
 
 | Part | Coursework | Evidence |
 |---|---|---|
-| 1. Problem and data | [Business brief](docs/01_business_understanding.md) | [Part 1 site and figures](docs/README.md) |
+| 1. Problem and data | [Business brief](docs/01_business_understanding.md) | [Open the illustrated Part 1 site](docs/README.md#open-the-site-offline) |
 | 2. Data understanding | [EDA notebook](notebooks/02_data_understanding.ipynb) | Saved audit and historical baselines |
 | 3. Preparation | [Full release build](notebooks/03_preparation.ipynb) and [development diagnostics](notebooks/03_development_diagnostics.ipynb) | [Data contract](docs/data_contract.md) and [reference audit](docs/preparation_audit.json) |
 | 4. Supervised models | [Classifier and Ridge notebook](notebooks/04_supervised.ipynb) | [Development report](reports/04_supervised/README.md) and [queue comparison](reports/04_supervised/queue_check.md) |
 | 5. Unsupervised models | [K-Means, Ward CAH and DBSCAN notebook](notebooks/05_unsupervised.ipynb) | [Clustering and novelty report](reports/05_unsupervised/README.md). Novelty surfaced 987 confirmed attacks versus 847 for rarity with ten reviews per development queue. |
-| 6. Recommender | [Queue ranking notebook](notebooks/06_recommender.ipynb) | [Development comparisons and final cold evaluation](reports/06_recommender/README.md) |
+| 6. Recommender | [Queue ranking notebook](notebooks/06_recommender.ipynb) | [Development benchmark and reserved-queue evaluation](reports/06_recommender/README.md) |
 
 Parts 7 and 8 cover the demo, final report and defence. [Course deliverables](triagelens.md#7-the-8-parts) | [Project decisions](DECISIONS.md)
 
