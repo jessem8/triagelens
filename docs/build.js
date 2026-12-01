@@ -77,8 +77,12 @@ const explorer = C.explorerHtml(ui, ctx);
 const ptTable = S['problem-types'] && S['problem-types'].blocks.find((b) => b.type === 'table');
 for (const g of C.problemGroupsFromDoc(ui, ptTable)) for (const t of g.missing) warnings.push(`Problem group ${g.name}: task "${t}" is not a row of the doc's problem-types table.`);
 if (ptTable) { const grouped = new Set(ui.problemGroups.flatMap((g) => g.rows)); for (const r of ptTable.rows) if (!grouped.has(plain(r[0]))) console.log(`note: problem-types row "${plain(r[0])}" is in the doc table but not on a card (the full table is shown below the cards).`); }
+// A column whose every body cell is a plain number (counts, sizes) is right-aligned in tabular mono.
+const NUMERIC = /^[\d][\d,.\s]*%?$/;
 function table(b, cls = '') {
-  return `<div class="table-wrap${cls ? ' ' + cls : ''}" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${b.head.map((h) => `<th scope="col">${inline(h, ctx)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${inline(c, ctx)}</th>` : `<td>${inline(c, ctx)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const num = b.head.map((_, i) => i > 0 && b.rows.length > 0 && b.rows.every((r) => NUMERIC.test(plain(r[i] || '').trim())));
+  const nc = (i) => (num[i] ? ' class="num"' : '');
+  return `<div class="table-wrap${cls ? ' ' + cls : ''}" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${b.head.map((h, i) => `<th scope="col"${nc(i)}>${inline(h, ctx)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${inline(c, ctx)}</th>` : `<td${nc(i)}>${inline(c, ctx)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function renderBlocks(sec) {
   const out = [];
@@ -112,7 +116,7 @@ for (const n of iconNames) if (!fs.existsSync(path.join(ICON_DIR, n + '.svg'))) 
 const PICTO_DIR = path.join(ROOT, 'assets/pictograms');
 const pictoNames = ui.journey.steps.map((x) => x.picto).filter(Boolean);
 for (const n of pictoNames) if (!fs.existsSync(path.join(PICTO_DIR, n + '.svg'))) warnings.push(`Pictogram ${n}.svg missing from assets/pictograms.`);
-const sprite = `<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">${C.iconSprite(ICON_DIR, iconNames.filter((n) => fs.existsSync(path.join(ICON_DIR, n + '.svg'))))}${C.iconSprite(PICTO_DIR, pictoNames.filter((n) => fs.existsSync(path.join(PICTO_DIR, n + '.svg'))), 'p')}</svg>`;
+const sprite = `<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">${C.iconSprite(ICON_DIR, iconNames.filter((n) => fs.existsSync(path.join(ICON_DIR, n + '.svg'))))}${C.iconSprite(PICTO_DIR, pictoNames.filter((n) => fs.existsSync(path.join(PICTO_DIR, n + '.svg'))), 'p')}</svg>`;
 fs.writeFileSync(path.join(ROOT, 'assets/stage.css'), C.stageCss());
 const css = (extra = []) => ['assets/tokens.css', 'assets/base.css', 'assets/stage.css', ...extra].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n');
 const themeInit = `<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('tl-theme');if(t)d.setAttribute('data-theme',t);}catch(e){}})();</script>`;
@@ -143,7 +147,12 @@ ${(o.js || []).map((j) => `<script src="${j}"></script>`).join('\n')}
 </body>
 </html>
 `;
-const footer = () => `<footer class="site-foot"><p>Text from <code>docs/${esc(path.basename(DOC))}</code>, built with <code>node build.js</code>. The tool proposes; the analyst decides.</p></footer>`;
+// Parts 1-6 of the course project: navigation only (titles from the repository README).
+function partsRail(where, page) {
+  const P = ui.parts, hid = `parts-${where}-h`;
+  return `<nav class="parts parts-${where}" aria-labelledby="${hid}"><p class="parts-h mono-label"><span id="${hid}">${esc(P.title)}</span><a href="${esc(P.all.href)}">${esc(P.all.label)}</a></p><ol role="list">${P.items.map((p) => `<li><a href="${esc(p.href)}"${p.here ? ` class="is-here"${page === 'brief' ? ' aria-current="page"' : ''}` : ''}><span class="part-n">Part ${p.n}</span><span class="part-t">${esc(p.title)}</span><span class="part-k">${esc(p.kind)}</span></a></li>`).join('')}</ol></nav>`;
+}
+const footer = (page) => `<footer class="site-foot">${partsRail('foot', page)}<p>Text from <code>docs/${esc(path.basename(DOC))}</code>, built with <code>node build.js</code>. The tool proposes; the analyst decides.</p></footer>`;
 
 // ---------- index.html ----------
 const navItems = sections.map((s) => `<li><a href="#${s.id}">${s.icon ? C.icon(s.icon, 'nav-ico') : ''}<span class="mono">${esc(s.eyebrow.split(' - ')[0] || '')}</span> ${esc(s.title)}</a></li>`).join('');
@@ -157,9 +166,10 @@ const indexBody = `<div class="layout">
   <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
   <p class="hero-links"><a class="btn" href="journey.html">One incident's journey ${C.icon('arrow--right')}</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Archived poster PDF</a></p>
 </div><figure class="hero-art">${C.stageSvg(ui, 6)}<figcaption class="mono-label">${esc(ui.journey.stageNote)}</figcaption></figure></header>
+${partsRail('top', 'brief')}
 ${sections.map((s) => `<section class="doc-section" id="${s.id}" aria-labelledby="${s.id}-h"><p class="eyebrow">${s.icon ? C.icon(s.icon, 'sec-ico') : ''}${esc(s.eyebrow)}</p><h2 id="${s.id}-h">${esc(s.title)}</h2>
 ${renderBlocks(s)}</section>`).join('\n')}
-${footer()}
+${footer('brief')}
 </main></div>`;
 
 // ---------- journey.html ----------
@@ -197,7 +207,7 @@ ${ui.journey.steps.map((st) => `<article class="step" id="step-${st.n}" data-ste
   </div>
 </section>
 <section class="outro"><p>${esc(ui.journey.outro)}</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Archived poster PDF</a></p></section>
-${footer()}
+${footer('journey')}
 </main>`;
 
 // ---------- poster.html ----------

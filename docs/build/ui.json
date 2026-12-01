@@ -24,6 +24,52 @@
     "themeToggle": "Theme",
     "exampleBadge": "Example data - illustrative, not model results"
   },
+  "parts": {
+    "title": "Project parts",
+    "all": {
+      "label": "All parts and results",
+      "href": "https://github.com/jessem8/triagelens#course-notebooks-and-results"
+    },
+    "items": [
+      {
+        "n": 1,
+        "title": "Problem and data",
+        "kind": "This site",
+        "href": "index.html",
+        "here": true
+      },
+      {
+        "n": 2,
+        "title": "Data understanding",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/02_data_understanding.ipynb"
+      },
+      {
+        "n": 3,
+        "title": "Preparation",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/03_preparation.ipynb"
+      },
+      {
+        "n": 4,
+        "title": "Supervised models",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/04_supervised.ipynb"
+      },
+      {
+        "n": 5,
+        "title": "Unsupervised models",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/05_unsupervised.ipynb"
+      },
+      {
+        "n": 6,
+        "title": "Recommender",
+        "kind": "Notebook",
+        "href": "https://github.com/jessem8/triagelens/blob/main/notebooks/06_recommender.ipynb"
+      }
+    ]
+  },
   "sectionMap": [
     {
       "id": "context",
