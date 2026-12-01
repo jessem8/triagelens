@@ -1,8 +1,8 @@
-# TriageLens | Part 6 ranking development
+# TriageLens | Part 6 queue ranking
 
-Freeze **content ranking** for warm queues and for queues without history. It matched 45.03% of the experts' first ten choices on the development queues, compared with 30.64% for detector rarity. Withholding query profiles gave the same content order.
+Development selected **content ranking** for warm queues and for queues without history. It matched 45.03% of the experts' first ten choices on the development queues, compared with 30.64% for detector rarity. Withholding query profiles gave the same content order.
 
-## Results at ten reviews per queue
+## Development results at ten reviews per queue
 
 | Order | Expert agreement | Precision@10 | Recall@10 | Native coverage | Attacks per ten | Attacks found |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -27,7 +27,20 @@ Of the 388 organisations with release history, 379 had a query profile with at l
 
 The hybrid scored 0.26 percentage points below content on the primary outcome. It surfaced 57 more confirmed attacks across the warm queues. User-based CF surfaced 109 more attacks than the attack SVM, a paired gain of 0.281 per ten with a 95% interval of [+0.021, +0.528]. It matched 12.47% of expert top-ten choices. These tradeoffs depend on which outcome defines the queue order.
 
-The historical **0.3189** rarity reference and target **above 0.38** apply to the 111 reserved cold queues. The matched development replay does not measure performance on those organisations. The project has already reported the historical rarity benchmark and aggregate supervised holdout results. Part 6 selection used the scoped development exports and earlier development ranking results. Reserved queue access and evaluation are pending review and explicit approval.
+## Reserved organisations
+
+The frozen content ranker matched 522 of 1,110 expert top-ten choices (47.03%) across 111 organisations excluded from fitting. Detector rarity matched 354 (31.89%), reproducing the historical reference. The content result exceeded the target of 38%. Both methods filled ten review slots in every queue, from 39,499 eligible incident snapshots.
+
+| Outcome | Content | Detector rarity | Paired gain (95% interval) |
+| --- | ---: | ---: | ---: |
+| Agreement with the expert top ten | 47.03% | 31.89% | +15.14 percentage points (+10.72 to +19.46) |
+| Confirmed attacks per ten reviews | 2.171 | 1.937 | +0.234 (-0.054 to +0.532) |
+
+At the same review budget, content surfaced 241 confirmed attacks and rarity surfaced 215. The interval for attack yield includes zero. Intervals use 2,000 paired bootstrap samples of whole organisations, with seed 42. For content alone, the 95% interval for expert agreement was 42.25% to 51.62%.
+
+Selection used development data. The historical rarity result and earlier supervised holdout aggregates were already known. For this final comparison the frozen model scored complete queues without query history. Positions were saved before joining grades and the 2,220 published expert ranks. An incident outside the published top twenty has unknown expert rank. In the aggregate file, precision and recall at each cutoff use the published top twenty. The primary agreement measure compares the two top tens. These results describe retrospective GUIDE snapshots. All incidents still go to analyst review.
+
+Anyone with repository access can inspect the [final aggregates](cold_evaluation.json). In a checkout with the saved private evidence at `data/part6/cold_evaluation.parquet`, run `python -m scripts.evaluate_cold_queues report` to verify the aggregate file. The [evaluator](../../scripts/evaluate_cold_queues.py) records the scoring and tie rules. The development notebook can be rerun separately.
 
 ## Benchmark
 

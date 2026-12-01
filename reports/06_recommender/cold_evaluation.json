@@ -1,0 +1,79 @@
+{
+  "queues": 111,
+  "candidates": 39499,
+  "published_ranks": 2220,
+  "target_expert_agreement_above": 0.38,
+  "methods": [
+    {
+      "setting": "cold",
+      "method": "content",
+      "queues": 111,
+      "candidates": 39499,
+      "expert_agreement": 0.47027027027027024,
+      "attacks_per_ten": 2.171171171171171,
+      "attacks_found": 241,
+      "queues_with_usable_profile": 0,
+      "native_coverage": 1.0,
+      "candidate_coverage": 0.02810197726524722,
+      "queue_coverage": 1.0,
+      "precision_at_5": 0.7603603603603604,
+      "recall_at_5": 0.1900900900900901,
+      "precision_at_10": 0.6594594594594595,
+      "recall_at_10": 0.32972972972972975,
+      "precision_at_20": 0.5364864864864866,
+      "recall_at_20": 0.5364864864864866
+    },
+    {
+      "setting": "cold",
+      "method": "rarity",
+      "queues": 111,
+      "candidates": 39499,
+      "expert_agreement": 0.318918918918919,
+      "attacks_per_ten": 1.936936936936937,
+      "attacks_found": 215,
+      "queues_with_usable_profile": 0,
+      "native_coverage": 1.0,
+      "candidate_coverage": 0.02810197726524722,
+      "queue_coverage": 1.0,
+      "precision_at_5": 0.499099099099099,
+      "recall_at_5": 0.12477477477477475,
+      "precision_at_10": 0.46396396396396394,
+      "recall_at_10": 0.23198198198198197,
+      "precision_at_20": 0.40720720720720716,
+      "recall_at_20": 0.40720720720720716
+    }
+  ],
+  "intervals": {
+    "expert_agreement": {
+      "content": {
+        "mean": 0.47027027027027024,
+        "low": 0.4225225225225226,
+        "high": 0.5162162162162162
+      },
+      "gain_over_rarity": {
+        "mean": 0.15135135135135133,
+        "low": 0.10718468468468467,
+        "high": 0.1945945945945946
+      }
+    },
+    "attacks_per_ten": {
+      "content": {
+        "mean": 2.171171171171171,
+        "low": 1.6394144144144143,
+        "high": 2.747972972972972
+      },
+      "gain_over_rarity": {
+        "mean": 0.23423423423423423,
+        "low": -0.05405405405405406,
+        "high": 0.5317567567567555
+      }
+    }
+  },
+  "bootstrap": {
+    "unit": "organisation",
+    "draws": 2000,
+    "seed": 42
+  },
+  "bundle_sha256": "9c5cca9787a34716851acc6a9268ebac794a6befa9e1561b8cf7050f519a48cb",
+  "saved_evaluation_sha256": "af738d141b69403ded9a9fbeddd30488eb77305b27856643ddbb2b3c8d595d2d"
+}

@@ -9,6 +9,7 @@ Open the links below on GitHub to read the saved work. To execute a notebook, st
 | 3.1 | [Development diagnostics](03_development_diagnostics.ipynb) | Checks the scoped exports, demonstrates preprocessing and shows the saved detector, reliability and closure probes. |
 | 4 | [Supervised learning](04_supervised.ipynb) | Recreates the tables and plots from committed aggregates and shows the saved per-organisation histogram. |
 | 5 | [Unsupervised learning](05_unsupervised.ipynb) | Fits clustering and novelty on the development exports and reproduces the five-fold queue comparison. |
+| 6 | [Queue ranking](06_recommender.ipynb) | Compares eight orders on development queues. The [Part 6 guide](../reports/06_recommender/README.md#run-in-colab) lists the two ZIPs for Colab. |
 
 ## Open in Colab
 
