@@ -140,17 +140,17 @@ function matrixHtml(ui, mx, ctx, opts = {}) {
   const why = [];
   const body = mx.rows.map((r, ri) => `<tr><th scope="row"><span class="mx-grade">${esc(r.name)}</span><span class="mx-note">(${esc(r.note)})</span></th>${order.map((c, ci) => {
     const { sev, rest } = cellParts(r.cells[c] || '');
-    const sv = M.severity[sev] || { cls: 'low', icon: '' };
+    const sv = M.severity[sev] || { cls: 'low', icon: 'circle-minus' };
     const key = `${r.name}|${c}`; const wid = `why-${ri}-${ci}`;
     const w = M.why[key];
     why.push({ id: wid, label: `${r.name} - ${c}`, sev, sv, rest, why: w });
-    const inner = `<span class="mx-col mono-label">${esc(c)}</span><span class="sev"><span class="sev-icon" aria-hidden="true">${esc(sv.icon)}</span>${esc(sev)}</span>${rest ? `<span class="mx-text">${esc(rest)}</span>` : ''}`;
+    const inner = `<span class="mx-col mono-label">${esc(c)}</span><span class="sev">${icon(sv.icon, 'sev-icon')}${esc(sev)}</span>${rest ? `<span class="mx-text">${esc(rest)}</span>` : ''}`;
     return `<td class="mx-cell sev-${sv.cls}">${opts.static ? `<div class="mx-btn">${inner}</div>` : `<button type="button" class="mx-btn" data-why="${wid}" aria-pressed="false" aria-controls="mx-detail"><span class="visually-hidden">${esc(r.name)}, ${esc(c)}: </span>${inner}</button>`}</td>`;
   }).join('')}</tr>`).join('');
   let html = `<div class="mx-wrap"><table class="matrix"><caption class="visually-hidden">Error-cost table: actual grade against tool action</caption>${head}<tbody>${body}</tbody></table></div>`;
   if (!opts.static) {
     html += `<div id="mx-detail" class="mx-detail js-show" aria-live="polite"><p class="muted">${esc(M.hint)}</p></div>`;
-    html += `<ol class="mx-why js-hide">${why.map((w) => `<li id="${w.id}" class="sev-${w.sv.cls}"><p class="mx-why-h"><span class="sev"><span class="sev-icon" aria-hidden="true">${esc(w.sv.icon)}</span>${esc(w.sev)}</span> <span class="mono-label">${esc(w.label)}</span></p>${w.rest ? `<p>${esc(w.rest)}</p>` : ''}${w.why ? `<blockquote><p>"${inline(w.why, ctx)}"</p><footer class="muted">Quoted from the Part 1 doc.</footer></blockquote>` : ''}</li>`).join('')}</ol>`;
+    html += `<ol class="mx-why js-hide">${why.map((w) => `<li id="${w.id}" class="sev-${w.sv.cls}"><p class="mx-why-h"><span class="sev">${icon(w.sv.icon, 'sev-icon')}${esc(w.sev)}</span> <span class="mono-label">${esc(w.label)}</span></p>${w.rest ? `<p>${esc(w.rest)}</p>` : ''}${w.why ? `<blockquote><p>"${inline(w.why, ctx)}"</p><footer class="muted">Quoted from the Part 1 doc.</footer></blockquote>` : ''}</li>`).join('')}</ol>`;
   }
   return html;
 }

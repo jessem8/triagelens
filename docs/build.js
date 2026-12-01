@@ -111,7 +111,7 @@ function journeyList() {
 // ---------- page shell ----------
 const ICON_DIR = path.join(ROOT, 'assets/icons');
 const usedIcons = (src) => [...src.matchAll(/C\.icon\('([\w-]+)'/g)].map((m) => m[1]);
-const iconNames = [...ui.sectionMap.map((x) => x.icon), ...ui.journey.steps.map((x) => x.icon), ...ui.problemGroups.map((x) => x.icon), 'file', 'flask-conical', 'circle-check', 'circle-x', ...usedIcons(fs.readFileSync(__filename, 'utf8'))].filter(Boolean);
+const iconNames = [...ui.sectionMap.map((x) => x.icon), ...ui.journey.steps.map((x) => x.icon), ...ui.problemGroups.map((x) => x.icon), ...Object.values(ui.matrix.severity).map((x) => x.icon), 'file', 'flask-conical', 'circle-check', 'circle-x', ...usedIcons(fs.readFileSync(__filename, 'utf8'))].filter(Boolean);
 for (const n of iconNames) if (!fs.existsSync(path.join(ICON_DIR, n + '.svg'))) warnings.push(`Icon ${n}.svg missing from assets/icons.`);
 const PICTO_DIR = ICON_DIR; // one icon family: pictograms are the same set drawn larger
 const pictoNames = ui.journey.steps.map((x) => x.picto).filter(Boolean);

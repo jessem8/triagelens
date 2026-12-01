@@ -241,7 +241,7 @@ button.mx-btn { cursor: pointer; }
 button.mx-btn:hover { box-shadow: 0 0 0 var(--rule) var(--text-muted); }
 button.mx-btn[aria-pressed="true"] { box-shadow: 0 0 0 var(--stroke-strong) var(--text); }
 .sev { display: inline-flex; align-items: center; gap: var(--space-1); font-family: var(--font-mono); font-size: var(--fs-label); font-weight: var(--wt-semibold); letter-spacing: var(--track-caps); text-transform: uppercase; }
-.sev-icon { display: inline-grid; place-items: center; min-width: var(--sev-icon); height: var(--sev-icon); padding: 0 var(--space-0); border-radius: var(--radius-sm); font-size: var(--fs-micro); letter-spacing: 0; border: var(--rule) solid currentColor; }
+.sev .sev-icon { width: var(--sev-icon); height: var(--sev-icon); margin: 0; vertical-align: 0; stroke-width: var(--icon-stroke); }
 .mx-text { color: var(--text); }
 .sev-critical .mx-btn { background: var(--critical-tint); border-color: var(--critical); }
 .sev-critical .sev, .mx-why li.sev-critical .sev { color: var(--critical-text); }

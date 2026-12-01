@@ -337,23 +337,23 @@
     "severity": {
       "Critical": {
         "cls": "critical",
-        "icon": "!!"
+        "icon": "octagon-alert"
       },
       "High": {
         "cls": "high",
-        "icon": "!"
+        "icon": "triangle-alert"
       },
       "Medium": {
         "cls": "medium",
-        "icon": "~"
+        "icon": "circle-alert"
       },
       "Low": {
         "cls": "low",
-        "icon": "-"
+        "icon": "circle-minus"
       },
       "Correct": {
         "cls": "desired",
-        "icon": "\u2713"
+        "icon": "circle-check"
       }
     },
     "why": {
