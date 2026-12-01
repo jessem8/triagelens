@@ -73,6 +73,8 @@
   --page-max: 1320px; --main-max: 920px; --journey-max: 1240px;
   --topnav-h: 60px; --sidenav-w: 232px; --scroll-pad: 84px;
   --icon: 20px; --icon-sm: 16px; --icon-md: 18px; --icon-lg: 24px;
+  /* Lucide strokes, in the icons' 24-unit grid: ~1.2-1.5px on screen at 16-24px, ~1.6-2px for 40-56px pictograms */
+  --icon-stroke: 1.75; --picto-stroke: 1; --stage-picto-stroke: 0.3; --poster-picto-stroke: 0.85;
   --picto-sm: 28px; --picto-md: 40px; --picto: 48px;
   --grid-step: 16px;               /* faint ruled grid behind figure plates */
   --z-sprite: -1; --z-base: 1; --z-raised: 2; --z-band: 3; --z-nav: 20; --z-top: 50;

@@ -35,7 +35,7 @@
       '<p class="ex-line"><span class="mono-label">Threshold</span> <strong class="mono">' + t.toFixed(2) + '</strong></p>' +
       '<p class="ex-line"><span class="ex-num mono">' + closed + '</span> proposed for auto-close, of which <span class="ex-num mono">' + tpC + '</span> TP <span class="mono">(' + pct + '%)</span></p>' +
       '<p class="ex-line"><span class="ex-num mono">' + queue + '</span> sent to the analyst\'s queue, of which <span class="ex-num mono">' + tpQ + '</span> TP</p>' +
-      '<p class="ex-verdict ' + (pass ? 'pass' : 'fail') + '"><span aria-hidden="true">' + (pass ? '\u2713' : '\u2715') + '</span> ' + (pass ? 'Meets' : 'Breaks') + ' the rule: TP share ' + pct + '% ' + (pass ? '&lt;=' : '>') + ' ' + (limit * 100).toFixed(0) + '%</p>';
+      '<p class="ex-verdict ' + (pass ? 'pass' : 'fail') + '"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-' + (pass ? 'circle-check' : 'circle-x') + '"/></svg> ' + (pass ? 'Meets' : 'Breaks') + ' the rule: TP share ' + pct + '% ' + (pass ? '&lt;=' : '>') + ' ' + (limit * 100).toFixed(0) + '%</p>';
   }
   var raf = 0;
   slider.addEventListener('input', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { render(+slider.value); }); });

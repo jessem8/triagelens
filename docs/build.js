@@ -105,17 +105,17 @@ function renderBlocks(sec) {
   return out.join('\n');
 }
 function journeyList() {
-  return `<ol class="step-list">${ui.journey.steps.map((s) => `<li>${s.icon ? C.icon(s.icon) : ''}<span class="mono-label">Step ${s.n}</span> <a href="journey.html#step-${s.n}">${esc(s.title)}</a></li>`).join('')}</ol><p><a class="btn" href="journey.html">Follow one incident's journey -></a></p>`;
+  return `<ol class="step-list">${ui.journey.steps.map((s) => `<li>${s.icon ? C.icon(s.icon) : ''}<span class="mono-label">Step ${s.n}</span> <a href="journey.html#step-${s.n}">${esc(s.title)}</a></li>`).join('')}</ol><p><a class="btn" href="journey.html">Follow one incident's journey ${C.icon('arrow-right')}</a></p>`;
 }
 
 // ---------- page shell ----------
 const ICON_DIR = path.join(ROOT, 'assets/icons');
 const usedIcons = (src) => [...src.matchAll(/C\.icon\('([\w-]+)'/g)].map((m) => m[1]);
-const iconNames = [...ui.sectionMap.map((x) => x.icon), ...ui.journey.steps.map((x) => x.icon), ...ui.problemGroups.map((x) => x.icon), 'document', ...usedIcons(fs.readFileSync(__filename, 'utf8'))].filter(Boolean);
+const iconNames = [...ui.sectionMap.map((x) => x.icon), ...ui.journey.steps.map((x) => x.icon), ...ui.problemGroups.map((x) => x.icon), 'file', 'flask-conical', 'circle-check', 'circle-x', ...usedIcons(fs.readFileSync(__filename, 'utf8'))].filter(Boolean);
 for (const n of iconNames) if (!fs.existsSync(path.join(ICON_DIR, n + '.svg'))) warnings.push(`Icon ${n}.svg missing from assets/icons.`);
-const PICTO_DIR = path.join(ROOT, 'assets/pictograms');
+const PICTO_DIR = ICON_DIR; // one icon family: pictograms are the same set drawn larger
 const pictoNames = ui.journey.steps.map((x) => x.picto).filter(Boolean);
-for (const n of pictoNames) if (!fs.existsSync(path.join(PICTO_DIR, n + '.svg'))) warnings.push(`Pictogram ${n}.svg missing from assets/pictograms.`);
+for (const n of pictoNames) if (!fs.existsSync(path.join(PICTO_DIR, n + '.svg'))) warnings.push(`Pictogram ${n}.svg missing from assets/icons.`);
 const sprite = `<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">${C.iconSprite(ICON_DIR, iconNames.filter((n) => fs.existsSync(path.join(ICON_DIR, n + '.svg'))))}${C.iconSprite(PICTO_DIR, pictoNames.filter((n) => fs.existsSync(path.join(PICTO_DIR, n + '.svg'))), 'p')}</svg>`;
 fs.writeFileSync(path.join(ROOT, 'assets/stage.css'), C.stageCss());
 const css = (extra = []) => ['assets/tokens.css', 'assets/base.css', 'assets/stage.css', ...extra].map((h) => `<link rel="stylesheet" href="${h}">`).join('\n');
@@ -125,7 +125,7 @@ function topnav(active) {
 <header class="topnav"><div class="topnav-in">
   <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>${esc(ui.site.name)}<span class="brand-part">${esc(ui.site.part)}</span></a>
   <nav aria-label="Pages"><ul role="list">${ui.site.pages.map((p) => `<li><a href="${p.href}"${p.id === active ? ' aria-current="page"' : ''}>${esc(p.label)}</a></li>`).join('')}<li><a href="${ui.site.posterPdf}">PDF</a></li></ul></nav>
-  <button type="button" class="theme-btn" id="theme-btn" hidden aria-label="Switch colour theme"><span class="theme-ico">${C.icon('light', 'i-light')}${C.icon('asleep', 'i-dark')}</span><span class="theme-txt">${esc(ui.site.themeToggle)}</span></button>
+  <button type="button" class="theme-btn" id="theme-btn" hidden aria-label="Switch colour theme"><span class="theme-ico">${C.icon('sun', 'i-light')}${C.icon('moon', 'i-dark')}</span><span class="theme-txt">${esc(ui.site.themeToggle)}</span></button>
 </div></header>`;
 }
 const page = (o) => `<!doctype html>
@@ -163,8 +163,8 @@ const indexBody = `<div class="layout">
   <p class="eyebrow">${esc(ui.site.name)} - ${esc(docTitle)}</p>
   <h1>${esc(ui.site.name)}</h1>
   ${introBlocks.map((b) => `<p class="lead">${inline(b.text, ctx)}</p>`).join('')}
-  <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
-  <p class="hero-links"><a class="btn" href="journey.html">One incident's journey ${C.icon('arrow--right')}</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Archived poster PDF</a></p>
+  <p class="hero-problem"><span class="mono-label">${C.icon('triangle-alert')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
+  <p class="hero-links"><a class="btn" href="journey.html">One incident's journey ${C.icon('arrow-right')}</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('file-down')}Archived poster PDF</a></p>
 </div><figure class="hero-art">${C.stageSvg(ui, 6)}<figcaption class="mono-label">${esc(ui.journey.stageNote)}</figcaption></figure></header>
 ${partsRail('top', 'brief')}
 ${sections.map((s) => `<section class="doc-section" id="${s.id}" aria-labelledby="${s.id}-h"><p class="eyebrow">${s.icon ? C.icon(s.icon, 'sec-ico') : ''}${esc(s.eyebrow)}</p><h2 id="${s.id}-h">${esc(s.title)}</h2>
@@ -185,7 +185,7 @@ const journeyBody = `<div class="progress" aria-hidden="true"></div>
   <p class="eyebrow">${esc(ui.site.name)} - ${esc(docTitle)}</p>
   <h1>${esc(ui.journey.title)}</h1>
   <p class="lead">${esc(ui.journey.intro)}</p>
-  <p class="hero-problem"><span class="mono-label">${C.icon('warning--alt')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
+  <p class="hero-problem"><span class="mono-label">${C.icon('triangle-alert')}The problem</span> <span class="problem-sentence">${esc(problemLead)}</span></p>
   <ol class="journey-strip" role="list">${ui.journey.steps.map((st) => `<li><a href="#step-${st.n}">${C.picto(st.picto)}<span class="mono-label">0${st.n}</span><span class="js-t">${esc(st.title)}</span></a></li>`).join('')}</ol>
 </header>
 <section class="scrolly" aria-label="${esc(ui.journey.title)}">
@@ -201,12 +201,12 @@ ${ui.journey.steps.map((st) => `<article class="step" id="step-${st.n}" data-ste
   <div class="step-head">${C.picto(st.picto, 'step-picto')}<p class="eyebrow">Step ${st.n} of ${nSteps}</p></div>
   <h2 id="step-${st.n}-h">${esc(st.title)}</h2>
   ${st.quotes.map((x) => typeof x === 'string' ? `<p>${inline(x, ctx)}</p>` : `<dl class="cellq"><dt class="mono-label">${esc(x.cell)} - ${esc(x.col)}</dt><dd>${inline(x.text, ctx)}</dd></dl>`).join('')}
-  ${st.facts ? `<dl class="facts">${st.facts.map((f) => `<div>${C.icon(f.icon || 'document')}<dt><code>${esc(f.label)}</code></dt><dd>${inline(f.quote, ctx)} data rows</dd></div>`).join('')}</dl>` : ''}
-  <p class="step-link"><a href="index.html#${st.brief}">See in the brief: ${esc(st.briefLabel)} ${C.icon('arrow--right')}</a></p>
+  ${st.facts ? `<dl class="facts">${st.facts.map((f) => `<div>${C.icon(f.icon || 'file')}<dt><code>${esc(f.label)}</code></dt><dd>${inline(f.quote, ctx)} data rows</dd></div>`).join('')}</dl>` : ''}
+  <p class="step-link"><a href="index.html#${st.brief}">See in the brief: ${esc(st.briefLabel)} ${C.icon('arrow-right')}</a></p>
 </div></article>`).join('\n')}
   </div>
 </section>
-<section class="outro"><p>${esc(ui.journey.outro)}</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('document--pdf')}Archived poster PDF</a></p></section>
+<section class="outro"><p>${esc(ui.journey.outro)}</p><p><a class="btn" href="index.html">Read the brief</a> <a class="btn ghost" href="poster.html">Poster</a> <a class="btn ghost" href="poster.pdf">${C.icon('file-down')}Archived poster PDF</a></p></section>
 ${footer('journey')}
 </main>`;
 
@@ -218,7 +218,7 @@ const successShort = successTable ? { head: successTable.head.slice(0, 3), rows:
 const posterBody = `<main id="main" class="poster" tabindex="-1">
 <header class="p-head">
   <div class="p-title"><p class="eyebrow">${esc(docTitle)}</p><h1>${esc(ui.site.name)}</h1><p class="p-intro">${esc(introLead)}</p></div>
-  <div class="p-problem"><p class="mono-label">${C.icon('warning--alt')}The problem</p><p class="problem-sentence">${esc(problemLead)}</p></div>
+  <div class="p-problem"><p class="mono-label">${C.icon('triangle-alert')}The problem</p><p class="problem-sentence">${esc(problemLead)}</p></div>
 </header>
 <section class="p-strip" aria-label="${esc(ui.journey.title)}"><ol role="list">${ui.journey.steps.map((st) => `<li>${C.picto(st.picto)}<span class="mono">0${st.n}</span><span>${esc(st.title)}</span></li>`).join('')}</ol></section>
 <section class="p-flow" aria-labelledby="p-flow-h"><h2 id="p-flow-h" class="p-h">${C.icon(S.flow.icon)}<span class="mono">08</span> ${esc(S.flow.title)}</h2>${C.flowSvg(ui, 'h', 'flow-poster', 'TriageLens flow')}</section>

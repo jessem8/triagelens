@@ -185,7 +185,7 @@ function summaryHtml(st, E) {
   return `<p class="ex-line"><span class="mono-label">Threshold</span> <strong class="mono">${st.t.toFixed(2)}</strong></p>
 <p class="ex-line"><span class="ex-num mono">${st.closed}</span> proposed for auto-close, of which <span class="ex-num mono">${st.tpC}</span> TP <span class="mono">(${pct}%)</span></p>
 <p class="ex-line"><span class="ex-num mono">${st.queue}</span> sent to the analyst's queue, of which <span class="ex-num mono">${st.tpQ}</span> TP</p>
-<p class="ex-verdict ${st.pass ? 'pass' : 'fail'}"><span aria-hidden="true">${st.pass ? '\u2713' : '\u2715'}</span> ${st.pass ? 'Meets' : 'Breaks'} the rule: TP share ${pct}% ${st.pass ? '&lt;=' : '>'} ${(E.limit * 100).toFixed(0)}%</p>`;
+<p class="ex-verdict ${st.pass ? 'pass' : 'fail'}">${icon(st.pass ? 'circle-check' : 'circle-x')} ${st.pass ? 'Meets' : 'Breaks'} the rule: TP share ${pct}% ${st.pass ? '&lt;=' : '>'} ${(E.limit * 100).toFixed(0)}%</p>`;
 }
 function dotPlot(set, E, t) {
   const W = 660, H = 250, l = 20, r = 20, base = 196, pitch = 12, bins = 50, pw = W - l - r;
@@ -219,7 +219,7 @@ function explorerHtml(ui, ctx) {
   return {
     data: { set: set.map((d) => [d.g, d.s]), cfg: { min: E.min, max: E.max, step: E.step, def: E.default, limit: E.limit }, lowest: lp },
     html: `<section class="explorer card" id="explorer" aria-labelledby="explorer-h">
-  <div class="ex-badge" role="note"><span aria-hidden="true">\u25c6</span> ${esc(ui.site.exampleBadge)}</div>
+  <div class="ex-badge" role="note">${icon('flask-conical')}${esc(ui.site.exampleBadge)}</div>
   <h3 id="explorer-h">${esc(E.title)}</h3>
   <p>${esc(E.intro)}</p>
   <div class="ex-control js-show">
@@ -252,7 +252,7 @@ function exampleCard(step) {
 
 module.exports = { flowSvg, flowFigure, chartSvg, problemCards, parseMatrix, matrixHtml, explorerHtml, exampleSet, stats, exampleCard, summaryHtml };
 
-// ---------- Icons (IBM Carbon, Apache-2.0; vendored in assets/icons) ----------
+// ---------- Icons (Lucide, ISC; vendored in assets/icons) ----------
 const fsI = require('fs'); const pathI = require('path');
 function iconSprite(dir, names, prefix = 'i') {
   const syms = [...new Set(names)].map((n) => {
@@ -263,7 +263,7 @@ function iconSprite(dir, names, prefix = 'i') {
   });
   return syms.join('');
 }
-const picto = (n, cls = '') => `<svg class="picto${cls ? ' ' + cls : ''}" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#p-${n}"/></svg>`;
+const picto = (n, cls = '') => `<svg class="picto${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#p-${n}"/></svg>`;
 const icon = (n, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`;
 
 // ---------- Stage illustration: one incident from evidence rows to the analyst's desk ----------
@@ -297,7 +297,7 @@ function stageSvg(ui, state, extraCls = '') {
     s += `<g class="sg note note-${k}"><text class="sv-h" x="${tx}" y="${ty}">${esc(a)}</text><text class="sv-mono sm" x="${tx}" y="${ty + 21}">${subs.map((x, j) => `<tspan x="${tx}" dy="${j ? 17 : 0}">${esc(x)}</tspan>`).join('')}</text>${extra}</g>`;
   });
   s += `<g class="sg desk"><text class="sv-mono an-t" x="446" y="24" text-anchor="middle">${esc(G.deskLabel)}</text>
-<use class="sv-picto" href="#p-person--working" x="361" y="34" width="170" height="170"/>
+<use class="sv-picto" href="#p-user-round-check" x="361" y="34" width="170" height="170"/>
 <rect class="sv-chip ok" x="361" y="214" width="170" height="30" rx="7"/><text class="sv-mono" x="446" y="234" text-anchor="middle">${esc(G.desk[0])}</text>
 <rect class="sv-chip" x="361" y="252" width="170" height="30" rx="7"/><text class="sv-mono" x="446" y="272" text-anchor="middle">${esc(G.desk[1])}</text></g>`;
   s += `<g class="sg handoff"><path class="sv-handoff" d="M332 278 C348 278 346 229 361 229"/></g>`;

@@ -1,3 +1,3 @@
-IBM Carbon icons (@carbon/icons 11.92.0, svg/32), Apache License 2.0 - see LICENSE.
-Copied unmodified from the npm tarball (npm pack @carbon/icons). build.js inlines them as an SVG sprite with currentColor.
-Source: https://github.com/carbon-design-system/carbon/tree/main/packages/icons
+Lucide icons (lucide-static 1.85.0, https://lucide.dev), ISC licence; a few are derived from Feather (MIT). See LICENSE.
+Only the icons the site uses are vendored, unmodified apart from removing the class and licence comment.
+build.js inlines them as one hidden SVG sprite; stroke width and colour come from tokens.css (currentColor).
