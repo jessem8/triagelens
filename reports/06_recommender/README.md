@@ -138,6 +138,8 @@ def write_bundle(filename, root, files):
 
 
 references = ["requirements.txt", "docs/preparation_audit.json",
+              "scripts/fonts/SourceSans3-Regular.ttf", "scripts/fonts/SourceSans3-Semibold.ttf",
+              "scripts/fonts/OFL.txt",
               "reports/04_supervised/metrics.json", "reports/05_unsupervised/metrics.json"]
 source_files = [*sorted(Path("scripts").glob("*.py")), *map(Path, references)]
 write_bundle("triagelens-part6-source.zip", Path("."), source_files)
