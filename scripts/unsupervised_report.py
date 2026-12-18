@@ -5,47 +5,67 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-from scipy.cluster.hierarchy import dendrogram
+from scipy.cluster.hierarchy import dendrogram, set_link_color_palette
+
+from scripts.chart_style import GREY, TEAL, finish, style
+
+BLUE = "#0043ce"
 
 
 def save_plots(directory, clustering, plot_data):
+    style()
     points, tree, groups = plot_data
     figure, (elbow, quality) = plt.subplots(1, 2, figsize=(10, 3.6), layout="constrained")
     kmeans = clustering["kmeans_grid"]
-    elbow.plot([item["k"] for item in kmeans], [item["inertia"] for item in kmeans], "o-", color="#244d87")
-    elbow.set(title="K-Means elbow", xlabel="Clusters", ylabel="Within-cluster sum of squares")
-    for name, grid, color in (("K-Means", kmeans, "#244d87"), ("Ward CAH", clustering["ward_grid"], "#a85123")):
-        quality.plot([item["k"] for item in grid], [item["silhouette"] for item in grid], "o-", color=color, label=name)
-        best = next(item for item in grid if item["k"] == clustering["selected_k"][name])
-        quality.scatter(best["k"], best["silhouette"], s=105, edgecolors=color, facecolors="none")
-    quality.set(title="Silhouette on the same training subsample", xlabel="Clusters", ylabel="Mean silhouette")
-    quality.legend(frameon=False)
+    ks = [item["k"] for item in kmeans]
+    elbow.plot(ks, [item["inertia"] for item in kmeans], "o-", color=TEAL)
+    elbow.set(title="K-Means inertia", xlabel="Clusters", xticks=ks)
+    elbow.yaxis.set_major_formatter("{x:,.0f}")
+    for name, grid, color, line in (("K-Means", kmeans, TEAL, "o-"),
+                                    ("Ward CAH", clustering["ward_grid"], BLUE, "s--")):
+        quality.plot([item["k"] for item in grid], [item["silhouette"] for item in grid],
+                     line, color=color, label=name, markersize=5)
+    quality.set(title="Mean silhouette", xlabel="Clusters", xticks=ks)
+    quality.legend()
+    finish(figure, "05.01", "Choosing the number of clusters",
+           "Lower inertia means tighter groups. Higher silhouette means better separation on the same sample.")
     figure.savefig(directory / "cluster_selection.png", dpi=150)
     plt.close(figure)
 
-    figure, axis = plt.subplots(figsize=(9, 3.45), layout="constrained")
-    dendrogram(tree, truncate_mode="lastp", p=24, ax=axis, color_threshold=0, above_threshold_color="#244d87")
-    axis.set(title=f"Ward dendrogram (selected cut k = {clustering['selected_k']['Ward CAH']})",
-             xlabel="Collapsed branches (labels show incident counts)", ylabel="Merge distance")
-    axis.tick_params(axis="x", labelsize=8)
+    k = clustering["selected_k"]["Ward CAH"]
+    cut = (tree[-k, 2] + tree[1 - k, 2]) / 2
+    figure, axis = plt.subplots(figsize=(10, 3.6), layout="constrained")
+    set_link_color_palette([TEAL, BLUE])
+    try:
+        dendrogram(tree, truncate_mode="lastp", p=24, ax=axis, color_threshold=cut,
+                   above_threshold_color=GREY, leaf_rotation=0,
+                   leaf_label_func=lambda i: str(int(tree[i - len(points), 3])) if i >= len(points) else "1")
+    finally:
+        set_link_color_palette(None)
+    axis.axhline(cut, color=GREY, linestyle="--", linewidth=1.2)
+    axis.text(0.28, cut, f"Selected cut   ·   {k} clusters", transform=axis.get_yaxis_transform(),
+              va="center", bbox={"color": "white", "pad": 3})
+    axis.set(xlabel="Incidents per branch", ylabel="Merge distance")
+    axis.tick_params(axis="x", labelsize=9, length=0)
+    finish(figure, "05.02", "How Ward clustering joins incidents",
+           "Each branch combines similar incidents. The dashed line separates the selected groups before they merge.")
     figure.savefig(directory / "ward_dendrogram.png", dpi=150)
     plt.close(figure)
 
-    figure, axes = plt.subplots(1, 3, figsize=(11.5, 4), sharex=True, sharey=True, layout="constrained")
-    palette = plt.get_cmap("tab20")
+    figure, axes = plt.subplots(1, 3, figsize=(11, 3.9), sharex=True, sharey=True, layout="constrained")
+    palette = [TEAL, BLUE, "#ba4e00", "#6929c4", "#9f1853", "#0072c3", "#198038"]
+    pc1, pc2 = clustering["pca_variance"][:2]
     for axis, (name, labels) in zip(axes, groups.items(), strict=True):
-        unique = sorted(set(labels), key=lambda label: (label != -1, label))
-        for label in unique:
-            selected = labels == label
-            color = "#9b9b9b" if label == -1 else palette(int(label) % palette.N)
-            axis.scatter(points[selected, 0], points[selected, 1], c=[color], s=5, alpha=0.45, linewidths=0)
-        count = len(unique) - int(-1 in unique)
-        note = " | grey marks noise" if -1 in unique else ""
-        axis.set(title=f"{name} | {count} clusters{note}", xlabel="PC 1")
-        axis.title.set_fontsize(10)
-    axes[0].set_ylabel("PC 2")
-    first_two = sum(clustering["pca_variance"][:2])
-    figure.suptitle(f"The first two components explain {first_two:.1%} of training variance")
+        order = sorted(set(labels) - {-1}, key=lambda label: -(labels == label).sum())
+        if -1 in labels:
+            axis.scatter(*points[labels == -1, :2].T, color="#8d8d8d", s=8, linewidths=0)
+        for i, label in enumerate(order):
+            axis.scatter(*points[labels == label, :2].T, color=palette[i % len(palette)],
+                         s=7, alpha=0.55, linewidths=0)
+        axis.set(title=f"{name}   ·   {len(order)} clusters", xlabel=f"PC 1 ({pc1:.1%})")
+    axes[0].set_ylabel(f"PC 2 ({pc2:.1%})")
+    finish(figure, "05.03", "Three methods on the same incident sample",
+           f"The first two components explain {pc1 + pc2:.1%} of variance. DBSCAN colours repeat and grey marks noise.")
     figure.savefig(directory / "pca_clusters.png", dpi=150)
     plt.close(figure)
 
