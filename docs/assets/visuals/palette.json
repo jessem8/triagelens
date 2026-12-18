@@ -528,7 +528,7 @@
     "sans": {
       "$type": "fontFamily",
       "$value": [
-        "IBM Plex Sans",
+        "Source Sans 3",
         "system-ui",
         "sans-serif"
       ]
@@ -536,9 +536,9 @@
     "mono": {
       "$type": "fontFamily",
       "$value": [
-        "IBM Plex Mono",
-        "ui-monospace",
-        "monospace"
+        "Source Sans 3",
+        "system-ui",
+        "sans-serif"
       ]
     }
   },

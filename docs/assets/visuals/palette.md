@@ -149,7 +149,7 @@ Fill-only colours never carry text: `low` (gray-50/60), `analyst` (yellow-30), `
 
 ## Type
 
-- IBM Plex Sans 600 headings, 400 body; IBM Plex Mono 400/500/600 for labels, numbers and codes (OFL 1.1).
+- Source Sans 3 Semibold headings, Regular body, labels, numbers and codes (OFL 1.1); no monospace font.
 - Icons: IBM Carbon icons; illustrations: IBM Carbon pictograms (both Apache-2.0), coloured with `currentColor`.
 
 ## Figures
