@@ -1,51 +1,44 @@
 # TriageLens
 
-TriageLens studies which Microsoft GUIDE incidents a security operations analyst should review first. It is an Advanced Machine Learning (4CC2) project following CRISP-DM. [Project brief](triagelens.md)
+**If an analyst can review only ten incidents, which ten should come first?**
+
+We tested that question on Microsoft GUIDE queues from 111 organisations the ranker had never seen. Across 1,110 review slots, TriageLens matched **522 of the experts' choices**. Sorting by detector rarity alone matched **354**. That is 168 more matches at the same workload.
+
+The [ranker](reports/06_recommender/README.md#reserved-organisations) gives priority to rare detectors and incidents with more alerts and a wider range of affected entity types. Every incident still goes to an analyst.
 
 ## Current results
 
-- **Queue order.** Across 111 reserved organisations, the frozen content ranker matched 47.03% of the experts' first ten choices, above the 38% target. Detector rarity matched 31.89%. [Part 6 reserved-queue results](reports/06_recommender/README.md#reserved-organisations)
-- **Incident grades.** On 188,378 incidents from 1,144 reserved organisations, detector lookup scored 0.4324 macro-F1, the linear SVM scored 0.4261, and the follow-up forest scored 0.4734. The forest gained 0.0410 over lookup (paired 95% interval +0.0012 to +0.0803) in a follow-up using the same cohort. Both models missed the original 0.60 stretch target. [Original SVM](reports/04_supervised/final_holdout.md) | [Follow-up forest](reports/04b_supervised/README.md)
-- **Analyst review.** Every incident goes to an analyst. At the preset diagnostic cutoff, 59 of 1,256 proposed closures were confirmed attacks (4.70%, above the 1% limit). [Closure risk](reports/04_supervised/final_holdout.md#closure-risk)
+| Question | What we found |
+| --- | --- |
+| Can we match expert priorities? | **47.03%** top-ten agreement versus 31.89% for rarity. The gain was 15.14 percentage points, with a paired 95% interval of +10.72 to +19.46. |
+| Does that catch more attacks? | The same ten reviews per queue surfaced **241 attacks versus 215**. The interval for the difference includes zero. A consistent increase in attack detection remains unproven. [Queue comparison](reports/06_recommender/README.md#reserved-organisations) |
+| Can we predict the analyst's grade? | On 188,378 incidents, the [linear SVM](reports/04_supervised/final_holdout.md) scored 0.4261 macro-F1 and detector lookup scored 0.4324. A [follow-up forest](reports/04b_supervised/README.md) reached **0.4734** on the same organisations. Both models missed the 0.60 target. |
+| Can we close low-scoring incidents safely? | **No cutoff qualified.** At the fixed 0.01 cutoff, the safety model would have closed 1,256 incidents, including 59 confirmed attacks. The observed risk of 4.70% exceeded the 1% limit. [Closure analysis](reports/04_supervised/final_holdout.md#closure-risk) |
+
+## Why the split matters
+
+In GUIDE's official split, 4,021 organisations have graded incidents on both sides. A lookup based on the detector's usual grade scored 0.6769 macro-F1 there. In our evaluation, we held out entire organisations and the lookup scored 0.4324. The two populations differ, so overlap alone cannot explain the gap.
+
+We used 821,950 incidents from 4,575 organisations for development, with five folds grouped by organisation. We reserved 188,378 incidents from 1,144 other organisations for grading. Of these, 111 had eligible expert-ranked queues. These are historical incident snapshots. GUIDE publishes only the first 20 expert ranks per queue. An unlisted incident has unknown priority. Performance at the first alert and time saved by analysts are unverified.
 
 ## Course notebooks and results
 
-Open a notebook or report on GitHub to read the saved evidence. Use the [setup and rerun guide](#setup-and-rerun) to reproduce a result.
+This Advanced Machine Learning project (4CC2) follows CRISP-DM. Start with the [illustrated problem walkthrough](docs/README.md#open-the-site-offline) or read the saved results directly on GitHub.
 
-| Part | Coursework | Evidence |
-|---|---|---|
-| 1. Problem and data | [Business brief](docs/01_business_understanding.md) | [Open the illustrated Part 1 site](docs/README.md#open-the-site-offline) |
-| 2. Data understanding | [EDA notebook](notebooks/02_data_understanding.ipynb) | Saved audit and historical baselines |
-| 3. Preparation | [Full release build](notebooks/03_preparation.ipynb) and [development diagnostics](notebooks/03_development_diagnostics.ipynb) | [Data contract](docs/data_contract.md) and [reference audit](docs/preparation_audit.json) |
-| 4. Supervised models | [Classifier and Ridge notebook](notebooks/04_supervised.ipynb) | [Development report](reports/04_supervised/README.md) and [queue comparison](reports/04_supervised/queue_check.md) |
-| 5. Unsupervised models | [K-Means, Ward CAH and DBSCAN notebook](notebooks/05_unsupervised.ipynb) | [Clustering and novelty report](reports/05_unsupervised/README.md). Novelty surfaced 987 confirmed attacks versus 847 for rarity with ten reviews per development queue. |
-| 6. Recommender | [Queue ranking notebook](notebooks/06_recommender.ipynb) | [Development benchmark and reserved-queue evaluation](reports/06_recommender/README.md) |
-
-Parts 7 and 8 cover the demo, final report and defence. [Course deliverables](triagelens.md#7-the-8-parts) | [Project decisions](DECISIONS.md)
+| Part | Main work | Look closer |
+| --- | --- | --- |
+| 1. The analyst's decision | [Business problem](docs/01_business_understanding.md) | [Project brief](triagelens.md) |
+| 2. What the data contains | [Exploratory analysis](notebooks/02_data_understanding.ipynb) | [Feature availability](docs/data_contract.md#when-each-feature-is-known) |
+| 3. How we avoid leakage | [Data preparation](notebooks/03_preparation.ipynb) | [Development checks](notebooks/03_development_diagnostics.ipynb) and [reference counts](docs/preparation_audit.json) |
+| 4. Which models work? | [Supervised learning](notebooks/04_supervised.ipynb) | [Model comparison](reports/04_supervised/README.md) and [queue results](reports/04_supervised/queue_check.md) |
+| 4b. Where do models fail? | [Forest errors and feature comparisons](reports/04b_supervised/diagnostics.md) | [When a simple detector rate wins](reports/04b_supervised/rate_baseline.md) |
+| 5. What makes an incident unusual? | [Clustering and novelty](notebooks/05_unsupervised.ipynb) | [Cluster stability and examples](reports/05_unsupervised/stability.md) |
+| 6. Which incidents come first? | [Recommender notebook](notebooks/06_recommender.ipynb) | [Ranking methods and trade-offs](reports/06_recommender/README.md) |
 
 ## Setup and rerun
 
-With access to the private GitHub repository, you can use the source ZIP in Colab or run from a local checkout with Python 3.13. The notebook guide lists which parts run from saved aggregates and which need GUIDE or development exports. [Colab and local instructions](notebooks/README.md)
+The [notebook guide](notebooks/README.md) covers Python 3.13, Colab, the pinned packages and which steps need local data. For a quick read, the saved tables and figures open directly in the repository.
 
-## The data
+[Microsoft GUIDE v2](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction) contains 13,664,829 evidence rows and 1,010,328 graded incidents. Its licence is CDLA-Permissive-2.0. The [download and preparation steps](notebooks/README.md#reproduce-a-run) verify the three source files. Allow about 538 MB for the ZIP and 3.5 GB for the CSVs, plus working space. Raw data, individual predictions and fitted models stay outside Git.
 
-Microsoft GUIDE v2 contains 13,664,829 evidence rows and 1,010,328 graded incidents. A row records one piece of evidence. Analysts assign one grade per incident. Of graded incidents, 49.0% are benign positives, 30.4% are false positives and 20.6% are true positives. [GUIDE on Kaggle](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction) | [EDA notebook](notebooks/02_data_understanding.ipynb)
-
-The release uses the CDLA-Permissive-2.0 licence. The download script checks the archive and row counts for `GUIDE_Train.csv`, `GUIDE_Test.csv` and `GUIDE_Test_Queue_Rankings.csv`. Allow about 538 MB for the ZIP and 3.5 GB for the extracted files, plus build workspace. Data files stay outside Git. [Download and preparation instructions](notebooks/README.md#reproduce-a-run)
-
-## The splits
-
-```mermaid
-flowchart TD
-    P["1,010,328 graded incidents, 5,719 organisations"] --> H["Reserved for final evaluation<br/>1,144 organisations, 188,378 incidents"]
-    P --> D["Development<br/>4,575 organisations, 821,950 incidents"]
-    D --> G["Tuning, 5 folds by organisation"]
-    D --> T["Drift, time split at 10 June 2024, 00:00 UTC"]
-```
-
-The seed-42 split reserves whole organisations. Model fitting and preprocessing use training rows from the development folds. Full preparation reads the release and writes scoped development exports for model fitting. The official split serves as a reference because it shares 4,021 graded organisations across train and test. [Split rules and leakage checks](docs/data_contract.md#split-manifests) | [Feature timing](docs/data_contract.md#when-each-feature-is-known) | [Forest features](scripts/part4b_features.py)
-
-## Known limitations
-
-- **Retrospective snapshots.** First-alert performance and analyst time saved are unverified. Evidence timestamps include anonymisation noise, and the release leaves analyst grade availability at the historical cutoff unverified. [GUIDE paper, Appendix C](https://arxiv.org/html/2407.09017v4#A3) | [Final supervised report](reports/04_supervised/final_holdout.md)
-- **Expert ranks.** Agreement measures overlap with the published priorities. The ranking paper describes experts choosing 20 incidents after a sweep of eligible records. Exact equivalence with the local graded candidate set is unverified. [Ranking paper, section 5.5](https://arxiv.org/html/2607.16963#S5.SS5)
+[Split and feature definitions](docs/data_contract.md) / [Project decisions](DECISIONS.md) / [GUIDE paper](https://arxiv.org/html/2407.09017v4#A3) / [Expert ranking protocol](https://arxiv.org/html/2607.16963#S5.SS5)
