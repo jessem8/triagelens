@@ -11,7 +11,31 @@ from zipfile import ZipFile
 
 
 REPLAY_COMMIT = "a96c997d98f24339f5f4adb1762dad0277f2860d"
+COMMIT_MAP = Path("docs/commit-map.tsv")
 REPORT_DIR = Path("reports/04_supervised")
+
+
+def resolve_replay_commit(root):
+    """Use the recorded revision when it is still present.
+
+    Email sanitisation rewrites commit ids and leaves file trees unchanged.
+    docs/commit-map.tsv maps each original id to the rewritten id.
+    """
+    probe = subprocess.run(
+        ["git", "cat-file", "-e", f"{REPLAY_COMMIT}^{{commit}}"],
+        cwd=root, capture_output=True,
+    )
+    if probe.returncode == 0:
+        return REPLAY_COMMIT
+    mapping = root / COMMIT_MAP
+    if mapping.is_file():
+        for line in mapping.read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("original_commit"):
+                continue
+            original, rewritten = line.split("\t")
+            if original == REPLAY_COMMIT:
+                return rewritten
+    return REPLAY_COMMIT
 
 
 def read_predictions(con, scored, inputs, incident_keys, pair_keys):
@@ -60,7 +84,7 @@ def replay_published_reports(root, scored):
     if not (scored / "inputs.json").is_file():
         raise SystemExit(f"Replay requires the existing private prediction files in {scored}.")
     archive = subprocess.run(
-        ["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=zip", REPLAY_COMMIT, "scripts",
+        ["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=zip", resolve_replay_commit(root), "scripts",
          (REPORT_DIR / "final_holdout.json").as_posix(), (REPORT_DIR / "final_holdout.md").as_posix()],
         cwd=root, capture_output=True,
     )

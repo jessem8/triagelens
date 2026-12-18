@@ -41,4 +41,4 @@ The [notebook guide](notebooks/README.md) covers Python 3.13, Colab, the pinned 
 
 [Microsoft GUIDE v2](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction) contains 13,664,829 evidence rows and 1,010,328 graded incidents. Its licence is CDLA-Permissive-2.0. The [download and preparation steps](notebooks/README.md#reproduce-a-run) verify the three source files. Allow about 538 MB for the ZIP and 3.5 GB for the CSVs, plus working space. Raw data, individual predictions and fitted models stay outside Git.
 
-[Split and feature definitions](docs/data_contract.md) / [Project decisions](DECISIONS.md) / [GUIDE paper](https://arxiv.org/html/2407.09017v4#A3) / [Expert ranking protocol](https://arxiv.org/html/2607.16963#S5.SS5)
+[Split and feature definitions](docs/data_contract.md) / [Project decisions](DECISIONS.md) / [Remote collaboration](docs/collaboration.md) / [GUIDE paper](https://arxiv.org/html/2407.09017v4#A3) / [Expert ranking protocol](https://arxiv.org/html/2607.16963#S5.SS5)
