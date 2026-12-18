@@ -1,0 +1,409 @@
+{
+  "training_folds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "incidents_sha256": "01b16c01a995268467344bd0b0937e8bae27355ed544bbfba7a11a21417d5a0c",
+  "reference_seed": 42,
+  "fit_size": 8000,
+  "shared_size": 4000,
+  "reference_pca_components": 10,
+  "reference_pca_variance": 0.908843,
+  "selected_k": {
+    "K-Means": 2,
+    "Ward CAH": 2
+  },
+  "dbscan_eps": 0.640715478,
+  "dbscan_min_samples": 5,
+  "kmeans_initialisations": [
+    {
+      "seed": 43,
+      "ari": 1.0
+    },
+    {
+      "seed": 44,
+      "ari": 1.0
+    },
+    {
+      "seed": 45,
+      "ari": 1.0
+    },
+    {
+      "seed": 46,
+      "ari": 1.0
+    },
+    {
+      "seed": 47,
+      "ari": 1.0
+    }
+  ],
+  "sample_repeats": [
+    {
+      "seed": 43,
+      "method": "K-Means",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 1.0,
+      "ari_both_assigned": 1.0,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 43,
+      "method": "Ward CAH",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 0.998459,
+      "ari_both_assigned": 0.998459,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 43,
+      "method": "DBSCAN",
+      "pca_components": 10,
+      "clusters": 76,
+      "coverage": 0.94825,
+      "ari": 0.985024,
+      "ari_both_assigned": 0.992321,
+      "both_assigned": 3781,
+      "noise_jaccard": 0.835616
+    },
+    {
+      "seed": 44,
+      "method": "K-Means",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 1.0,
+      "ari_both_assigned": 1.0,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 44,
+      "method": "Ward CAH",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 0.998459,
+      "ari_both_assigned": 0.998459,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 44,
+      "method": "DBSCAN",
+      "pca_components": 10,
+      "clusters": 76,
+      "coverage": 0.95025,
+      "ari": 0.981589,
+      "ari_both_assigned": 0.992521,
+      "both_assigned": 3776,
+      "noise_jaccard": 0.803571
+    },
+    {
+      "seed": 45,
+      "method": "K-Means",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 0.998453,
+      "ari_both_assigned": 0.998453,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 45,
+      "method": "Ward CAH",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 0.998459,
+      "ari_both_assigned": 0.998459,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 45,
+      "method": "DBSCAN",
+      "pca_components": 10,
+      "clusters": 78,
+      "coverage": 0.953,
+      "ari": 0.977656,
+      "ari_both_assigned": 0.984717,
+      "both_assigned": 3783,
+      "noise_jaccard": 0.824885
+    },
+    {
+      "seed": 46,
+      "method": "K-Means",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 1.0,
+      "ari_both_assigned": 1.0,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 46,
+      "method": "Ward CAH",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 0.998459,
+      "ari_both_assigned": 0.998459,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 46,
+      "method": "DBSCAN",
+      "pca_components": 10,
+      "clusters": 74,
+      "coverage": 0.946625,
+      "ari": 0.974265,
+      "ari_both_assigned": 0.982806,
+      "both_assigned": 3776,
+      "noise_jaccard": 0.808036
+    },
+    {
+      "seed": 47,
+      "method": "K-Means",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 1.0,
+      "ari_both_assigned": 1.0,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 47,
+      "method": "Ward CAH",
+      "pca_components": 10,
+      "clusters": 2,
+      "coverage": 1.0,
+      "ari": 0.998459,
+      "ari_both_assigned": 0.998459,
+      "both_assigned": 4000,
+      "noise_jaccard": null
+    },
+    {
+      "seed": 47,
+      "method": "DBSCAN",
+      "pca_components": 10,
+      "clusters": 75,
+      "coverage": 0.95225,
+      "ari": 0.972248,
+      "ari_both_assigned": 0.981346,
+      "both_assigned": 3778,
+      "noise_jaccard": 0.806306
+    }
+  ],
+  "reference_profiles": [
+    {
+      "method": "K-Means",
+      "cluster": 0,
+      "incidents": 7086,
+      "organisations": 948,
+      "median_alerts": 1.0,
+      "median_evidence": 4.0,
+      "median_duration_seconds": 0.0,
+      "top_category": "InitialAccess",
+      "top_category_share": 0.4662715213096246,
+      "grade_counts": {
+        "TruePositive": 1378,
+        "BenignPositive": 3745,
+        "FalsePositive": 1963
+      },
+      "example": {
+        "category": "InitialAccess",
+        "alerts": "1",
+        "evidence": "4",
+        "matching_incidents": 1419
+      }
+    },
+    {
+      "method": "K-Means",
+      "cluster": 1,
+      "incidents": 914,
+      "organisations": 313,
+      "median_alerts": 2.0,
+      "median_evidence": 12.0,
+      "median_duration_seconds": 16370.0,
+      "top_category": "CommandAndControl",
+      "top_category_share": 0.31838074398249455,
+      "grade_counts": {
+        "TruePositive": 212,
+        "BenignPositive": 561,
+        "FalsePositive": 141
+      },
+      "example": {
+        "category": "CommandAndControl",
+        "alerts": "2",
+        "evidence": "10+",
+        "matching_incidents": 188
+      }
+    },
+    {
+      "method": "Ward CAH",
+      "cluster": 1,
+      "incidents": 7083,
+      "organisations": 948,
+      "median_alerts": 1.0,
+      "median_evidence": 4.0,
+      "median_duration_seconds": 0.0,
+      "top_category": "InitialAccess",
+      "top_category_share": 0.4661866440773684,
+      "grade_counts": {
+        "TruePositive": 1375,
+        "BenignPositive": 3743,
+        "FalsePositive": 1965
+      },
+      "example": {
+        "category": "InitialAccess",
+        "alerts": "1",
+        "evidence": "4",
+        "matching_incidents": 1419
+      }
+    },
+    {
+      "method": "Ward CAH",
+      "cluster": 0,
+      "incidents": 917,
+      "organisations": 316,
+      "median_alerts": 2.0,
+      "median_evidence": 12.0,
+      "median_duration_seconds": 16195.0,
+      "top_category": "CommandAndControl",
+      "top_category_share": 0.31515812431842966,
+      "grade_counts": {
+        "TruePositive": 215,
+        "BenignPositive": 563,
+        "FalsePositive": 139
+      },
+      "example": {
+        "category": "CommandAndControl",
+        "alerts": "2",
+        "evidence": "10+",
+        "matching_incidents": 188
+      }
+    },
+    {
+      "method": "DBSCAN",
+      "cluster": 1,
+      "incidents": 1044,
+      "organisations": 215,
+      "median_alerts": 1.0,
+      "median_evidence": 4.0,
+      "median_duration_seconds": 0.0,
+      "top_category": "InitialAccess",
+      "top_category_share": 1.0,
+      "grade_counts": {
+        "TruePositive": 41,
+        "BenignPositive": 38,
+        "FalsePositive": 965
+      },
+      "example": {
+        "category": "InitialAccess",
+        "alerts": "1",
+        "evidence": "4",
+        "matching_incidents": 1042
+      }
+    },
+    {
+      "method": "DBSCAN",
+      "cluster": 2,
+      "incidents": 955,
+      "organisations": 276,
+      "median_alerts": 1.0,
+      "median_evidence": 3.0,
+      "median_duration_seconds": 0.0,
+      "top_category": "InitialAccess",
+      "top_category_share": 1.0,
+      "grade_counts": {
+        "TruePositive": 279,
+        "BenignPositive": 439,
+        "FalsePositive": 237
+      },
+      "example": {
+        "category": "InitialAccess",
+        "alerts": "1",
+        "evidence": "3",
+        "matching_incidents": 675
+      }
+    },
+    {
+      "method": "DBSCAN",
+      "cluster": 3,
+      "incidents": 792,
+      "organisations": 285,
+      "median_alerts": 1.0,
+      "median_evidence": 7.0,
+      "median_duration_seconds": 0.0,
+      "top_category": "InitialAccess",
+      "top_category_share": 1.0,
+      "grade_counts": {
+        "TruePositive": 174,
+        "BenignPositive": 403,
+        "FalsePositive": 215
+      },
+      "example": {
+        "category": "InitialAccess",
+        "alerts": "1",
+        "evidence": "7",
+        "matching_incidents": 319
+      }
+    },
+    {
+      "method": "DBSCAN",
+      "cluster": 24,
+      "incidents": 707,
+      "organisations": 63,
+      "median_alerts": 1.0,
+      "median_evidence": 5.0,
+      "median_duration_seconds": 0.0,
+      "top_category": "CommandAndControl",
+      "top_category_share": 1.0,
+      "grade_counts": {
+        "TruePositive": 102,
+        "BenignPositive": 540,
+        "FalsePositive": 65
+      },
+      "example": {
+        "category": "CommandAndControl",
+        "alerts": "1",
+        "evidence": "5",
+        "matching_incidents": 662
+      }
+    },
+    {
+      "method": "DBSCAN",
+      "cluster": -1,
+      "incidents": 391,
+      "organisations": 219,
+      "median_alerts": 3.0,
+      "median_evidence": 18.0,
+      "median_duration_seconds": 17946.0,
+      "top_category": "InitialAccess",
+      "top_category_share": 0.3248081841432225,
+      "grade_counts": {
+        "TruePositive": 91,
+        "BenignPositive": 222,
+        "FalsePositive": 78
+      },
+      "example": {
+        "category": "InitialAccess",
+        "alerts": "4+",
+        "evidence": "10+",
+        "matching_incidents": 53
+      }
+    }
+  ]
+}

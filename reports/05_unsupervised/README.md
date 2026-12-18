@@ -42,6 +42,14 @@ Largest groups per method. The notebook shows every profile. Grade counts are at
 | DBSCAN cluster 3 | 792 | 285 | 1 | InitialAccess (100%) | 22.0% |
 | DBSCAN cluster 24 | 707 | 63 | 1 | CommandAndControl (100%) | 14.4% |
 
+### How much does the sample change the clusters?
+
+In five refits that replaced half the training sample, K-Means and Ward CAH had adjusted Rand indices of at least 0.998 when compared with the reference on the shared incidents. Both methods found a large group with a common one-alert InitialAccess profile and a smaller group whose most common profile had two alerts, CommandAndControl and at least ten evidence rows. Both groups contain attacks and other incidents.
+
+DBSCAN had higher resolution. Two of its largest groups shared the InitialAccess category and a median of one alert, yet their attack shares were 3.9% and 29.2%. DBSCAN kept 74 to 78 clusters across the repeats versus 81 in the reference. The shared-incident ARI ranged from 0.972 to 0.985, while the exact set of noise incidents was more sensitive. These are patterns within the development training samples. The separate novelty evaluation below measures how the distance score relates to attacks.
+
+See the [stability check and aggregate examples](stability.md), including methods and replay instructions.
+
 ## Novelty flags at the fitted threshold
 
 For each validation fold, preprocessing, PCA and DBSCAN are fitted on a sample of benign and false-positive training incidents. The full allowed history supplies detector counts. Fitting excludes the entire validation fold and every warm queue candidate key.

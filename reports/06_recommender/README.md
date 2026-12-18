@@ -15,7 +15,7 @@ Development selected **content ranking** for warm queues and for queues without 
 | TruncatedSVD CF | 14.28% | 24.56% | 12.28% | 68.09% | 3.059 | 1,187 |
 | Hybrid | 44.77% | 64.66% | 32.33% | 68.09% | 2.500 | 970 |
 
-Each method filled all 3,880 review slots. Queue coverage was 100% and 2.31% of candidates entered the first ten. In the withheld-history replay, the three collaborative methods and the hybrid all reproduced the content order with zero native collaborative coverage. Rarity, SVM and DBSCAN reproduced their warm orders. There were zero naturally no-history development queues.
+Each method filled all 3,880 review slots. Queue coverage was 100% and 2.31% of candidates entered the first ten. Every development queue had release history. To simulate cold start, we withheld the query profiles and scored the same queues again. The three collaborative methods and the hybrid then used content for every candidate, so they reproduced its order with zero native collaborative coverage. Rarity, SVM and DBSCAN also reproduced their warm orders.
 
 Of the 388 organisations with release history, 379 had a query profile with at least one supported detector in its fold's fitted matrix. Content beat detector rarity on expert agreement in all five folds.
 
@@ -25,7 +25,25 @@ Of the 388 organisations with release history, 379 had a query profile with at l
 | Attack SVM | +30.77 | [+27.94, +33.69] | -0.487 | [-0.763, -0.198] |
 | DBSCAN novelty | +9.12 | [+6.31, +12.09] | -0.191 | [-0.392, +0.010] |
 
-The hybrid scored 0.26 percentage points below content on the primary outcome. It surfaced 57 more confirmed attacks across the warm queues. User-based CF surfaced 109 more attacks than the attack SVM, a paired gain of 0.281 per ten with a 95% interval of [+0.021, +0.528]. It matched 12.47% of expert top-ten choices. These tradeoffs depend on which outcome defines the queue order.
+The hybrid scored 0.26 percentage points below content on expert agreement and surfaced 57 more confirmed attacks. User-based collaborative filtering found 1,211 attacks versus 913 for content, while its expert agreement was 12.47% versus 45.03%. It also surfaced 109 more attacks than the attack SVM, a paired gain of 0.281 per ten (95% interval +0.021 to +0.528). A queue optimised for attack yield could choose a different order. We chose expert agreement before evaluating the reserved queues and treated attack yield as a secondary outcome. The collaborative yield comparison applies to these development queues with history.
+
+### Evidence breadth on its own
+
+We ran a post-selection comparison on the same 388 development queues. Breadth alone orders by the mean of the alert-count and entity-type-count percentiles. Both use the original fold's fit history as the reference and the same tie rule as content.
+
+| Order | Expert top-ten agreement | Confirmed attacks at ten reviews per queue |
+| --- | ---: | ---: |
+| Detector rarity | 30.64% | 847 |
+| Breadth alone | 23.53% | 1,037 |
+| Frozen content recipe | 45.03% | 913 |
+
+The blend surpassed either component alone on expert agreement in every fold. Its gain over breadth was 21.49 percentage points (paired 95% interval +18.66 to +24.38). Breadth alone found 0.320 more attacks per ten than the blend (paired 95% interval +0.062 to +0.559). Breadth supplies a useful signal alongside rarity for the chosen objective, even though ordering by breadth alone yields a different trade-off. These comparisons are descriptive of the development snapshots and did not update the frozen ranker.
+
+Run the [sensitivity script](../../scripts/ranking_sensitivity.py) from the repository root after preparation. It checks the original rarity and content metrics across all folds, then writes the [aggregate results and paired intervals](sensitivity.json).
+
+```sh
+python -m scripts.ranking_sensitivity
+```
 
 ## Reserved organisations
 
@@ -64,7 +82,7 @@ Collaborative filtering uses organisation-detector pairs with at least five grad
 ### Metrics
 
 - **Expert top-ten agreement** divides the overlap of the predicted and expert top tens by ten.
-- **Precision@K and Recall@K** count hits against all 20 published expert choices. Precision divides by K and recall divides by 20. The published list leaves the priority of all other incidents unknown. A candidate outside that list gives no hit.
+- **Precision@K and Recall@K** count hits against all 20 published expert choices. Precision divides by K and recall divides by 20. An incident ranked 14th by the experts counts toward Precision@10 and Recall@10 if our order places it in the first ten. It contributes zero to expert top-ten agreement. The priority of incidents outside the published list is unknown.
 - **Confirmed attacks per ten** counts analyst-graded true positives in the first ten. It measures the yield of that review budget.
 - **Coverage** reports the share of queues with ten review slots, the share of eligible candidates selected at ten and the share with a native score. For a collaborative method, native coverage requires an estimate for at least one detector in the candidate. For the hybrid it requires at least one collaborative estimate. The fallback lets each method score every candidate.
 
