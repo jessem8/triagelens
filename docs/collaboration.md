@@ -22,7 +22,7 @@ GitHub is the authoritative source for TriageLens. Do not depend on a personal c
 
 Author commits as `Jessem Abbedi` with the GitHub noreply address `123088713+jessem8@users.noreply.github.com`. Do not use a personal email address in commit metadata.
 
-`docs/commit-map.tsv` maps commit ids from before the email sanitisation to the rewritten ids. Historical reports keep the original ids as scientific provenance.
+[The commit map](commit-map.tsv) links 105 original commit IDs to 103 distinct commits in the public history. Two early Part 1 changes each appeared twice. For `211b4fd` and `6aeffd0`, the map points to the public commits with identical patches, `6043c3d` and `e38b7e8` respectively. Historical reports keep their original IDs.
 
 ## Out of scope until their issues are started
 
