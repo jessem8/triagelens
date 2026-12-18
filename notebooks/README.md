@@ -59,6 +59,18 @@ os.environ["TRIAGELENS_RUN_PART5"] = "0"
 
 The Part 4 holdout replay uses a Git clone and existing private predictions. Regenerate the Part 4b holdout section from committed aggregates with `python -m scripts.part4b_holdout readme`. [Part 4 replay instructions](../reports/04_supervised/final_holdout.md#limits-and-replay) | [Part 4b report](../reports/04b_supervised/README.md)
 
+## Reproduce the follow-up analyses
+
+Run these from the repository root after Part 3. Each uses development organisations only.
+
+| Question | Command | Saved evidence |
+| --- | --- | --- |
+| Does the linear model improve on the detector's own rate? | `python -m scripts.detector_rate_baseline` | [Five folds and the exception in fold 3](../reports/04b_supervised/rate_baseline.md) |
+| Are the same incidents grouped together after resampling? | `python -m scripts.cluster_stability` | [Cluster stability](../reports/05_unsupervised/stability.md) |
+| How much does evidence breadth contribute to the queue order? | `python -m scripts.ranking_sensitivity` | [Breadth compared with rarity and the blend](../reports/06_recommender/README.md#evidence-breadth-on-its-own) |
+
+The [forest analysis and export](../reports/04b_supervised/diagnostics.md) need Python **3.13.14** and a Git clone with history to check the original training recipe. You can read the saved findings without the private files. For a local model, run `python -m scripts.part4b_bundle export` once and `python -m scripts.part4b_bundle verify` to check the saved predictions. Only load bundles you created or obtained from a trusted source.
+
 ## Use existing development exports
 
 To run Parts 3.1 and 5 with development records alone, point `TRIAGELENS_DATA_ROOT` at the directory containing these audited Part 3 exports.
@@ -77,3 +89,8 @@ Set the path before notebook setup. For example, on a mounted Colab Drive:
 import os
 os.environ["TRIAGELENS_DATA_ROOT"] = "/content/drive/MyDrive/triagelens-development"
 ```
+
+
+## Code and sources
+
+The [project brief](../triagelens.md) links to the dataset and papers. The [Part 1 guide](../docs/README.md) credits the fonts and icons. We used OpenAI Codex to help write and review Python code, check notebook outputs and edit the documentation. The scripts and saved results show how to reproduce the comparisons.
