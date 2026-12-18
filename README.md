@@ -23,7 +23,7 @@ We used 821,950 incidents from 4,575 organisations for development, with five fo
 
 ## Course notebooks and results
 
-This Advanced Machine Learning project (4CC2) follows CRISP-DM. Start with the [illustrated problem walkthrough](docs/README.md#open-the-site-offline) or read the saved results directly on GitHub.
+This Advanced Machine Learning project (4CC2) follows CRISP-DM. Start with the [illustrated problem walkthrough](docs/README.md#open-the-site-offline) or read the saved results directly on GitHub. The live site is [triagelens-part1.pages.dev](https://triagelens-part1.pages.dev/).
 
 | Part | Main work | Look closer |
 | --- | --- | --- |
