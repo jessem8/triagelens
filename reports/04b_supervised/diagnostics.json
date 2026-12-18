@@ -1,0 +1,390 @@
+{
+  "scope": "Five organisation-separated development folds. No reserved data.",
+  "development_sha256": "01b16c01a995268467344bd0b0937e8bae27355ed544bbfba7a11a21417d5a0c",
+  "prediction_fingerprint": "bd76afe613c852a943573674f2d450e9734edabec1fbf7ae2788fdf303ecb452",
+  "prediction_sha256_by_fold": {
+    "0": "1e09f0d7e3ed255b562d7ebaa4639b9f5a884f99c8cbbf6a31a391efb56b0876",
+    "1": "fac8bf766d960c1bcdc03aa8350212dfd4a47ba6fa34917eed5d710fad58c70e",
+    "2": "c4a0ffeb285ca024fdf7b05b74a8f749063a669dec26d57cb9b8ff2d0dce8672",
+    "3": "1213bc2770849975b5359babe2bd2e223833c2920cb07f0bf07e584dd1a3ae83",
+    "4": "50847e9a53a54d3888fca77c6836b0d55ee6ea2bdc6b8db05d17a84ef3011080"
+  },
+  "source_sha256": "6799e43e3acdc8e96023beb239ac6621399530619a4e88e07688b0bc6563d340",
+  "class_order": [
+    "BenignPositive",
+    "FalsePositive",
+    "TruePositive"
+  ],
+  "models": {
+    "detector_lookup": {
+      "pooled": {
+        "macro_f1": 0.5304366679035732,
+        "incidents": 821950,
+        "true_attacks": 171033,
+        "predicted_attacks": 89508,
+        "correct_attacks": 37644,
+        "attack_recall": 0.22009787584852047,
+        "attack_precision": 0.4205657594851857,
+        "confusion": [
+          [
+            353199,
+            27164,
+            37229
+          ],
+          [
+            101028,
+            117662,
+            14635
+          ],
+          [
+            105488,
+            27901,
+            37644
+          ]
+        ]
+      },
+      "fold_macro_f1": [
+        0.4640626330141055,
+        0.47179248210766644,
+        0.47009822418192043,
+        0.6181119539575174,
+        0.500695956029327
+      ]
+    },
+    "p4_linear_svm_balanced": {
+      "pooled": {
+        "macro_f1": 0.5571017620394833,
+        "incidents": 821950,
+        "true_attacks": 171033,
+        "predicted_attacks": 131955,
+        "correct_attacks": 57128,
+        "attack_recall": 0.33401741184449785,
+        "attack_precision": 0.4329354704255238,
+        "confusion": [
+          [
+            336816,
+            28283,
+            52493
+          ],
+          [
+            94641,
+            116350,
+            22334
+          ],
+          [
+            86678,
+            27227,
+            57128
+          ]
+        ]
+      },
+      "fold_macro_f1": [
+        0.46317208801879617,
+        0.46994646843818316,
+        0.6470323794196534,
+        0.6096479236137139,
+        0.49459297017016396
+      ]
+    },
+    "linear_svm_rates": {
+      "pooled": {
+        "macro_f1": 0.5532989706170092,
+        "incidents": 821950,
+        "true_attacks": 171033,
+        "predicted_attacks": 203742,
+        "correct_attacks": 70742,
+        "attack_recall": 0.4136160857846147,
+        "attack_precision": 0.3472136329279186,
+        "confusion": [
+          [
+            299539,
+            35702,
+            82351
+          ],
+          [
+            61495,
+            121181,
+            50649
+          ],
+          [
+            70136,
+            30155,
+            70742
+          ]
+        ]
+      },
+      "fold_macro_f1": [
+        0.45338011433868486,
+        0.5020171623917814,
+        0.6162440267781361,
+        0.6030804382519214,
+        0.4906447236149083
+      ]
+    },
+    "forest": {
+      "pooled": {
+        "macro_f1": 0.5777930730707479,
+        "incidents": 821950,
+        "true_attacks": 171033,
+        "predicted_attacks": 268075,
+        "correct_attacks": 99025,
+        "attack_recall": 0.5789818339150924,
+        "attack_precision": 0.36939289377972584,
+        "confusion": [
+          [
+            292263,
+            12173,
+            113156
+          ],
+          [
+            70394,
+            107037,
+            55894
+          ],
+          [
+            59299,
+            12709,
+            99025
+          ]
+        ]
+      },
+      "fold_macro_f1": [
+        0.4372654549276087,
+        0.5242704816972393,
+        0.7085696650321552,
+        0.6198107801534115,
+        0.5418320959735646
+      ]
+    },
+    "forest_without_attack_techniques": {
+      "pooled": {
+        "macro_f1": 0.5695524586941999,
+        "incidents": 821950,
+        "true_attacks": 171033,
+        "predicted_attacks": 269002,
+        "correct_attacks": 94103,
+        "attack_recall": 0.5502037618471289,
+        "attack_precision": 0.34982267789830557,
+        "confusion": [
+          [
+            293600,
+            12779,
+            111213
+          ],
+          [
+            62809,
+            106830,
+            63686
+          ],
+          [
+            58880,
+            18050,
+            94103
+          ]
+        ]
+      },
+      "fold_macro_f1": [
+        0.4765264920063599,
+        0.4979253902473441,
+        0.6768478974409193,
+        0.6096447910966117,
+        0.5408010864560909
+      ]
+    }
+  },
+  "familiarity": {
+    "seen_in_fit": {
+      "forest": {
+        "macro_f1": 0.5725838824803825,
+        "incidents": 613708,
+        "true_attacks": 144996,
+        "predicted_attacks": 255565,
+        "correct_attacks": 93830,
+        "attack_recall": 0.6471212998979282,
+        "attack_precision": 0.36714730107800364,
+        "confusion": [
+          [
+            149801,
+            11520,
+            107591
+          ],
+          [
+            38938,
+            106718,
+            54144
+          ],
+          [
+            38510,
+            12656,
+            93830
+          ]
+        ]
+      },
+      "linear_svm_rates": {
+        "macro_f1": 0.561379486067212,
+        "incidents": 613708,
+        "true_attacks": 144996,
+        "predicted_attacks": 182494,
+        "correct_attacks": 66752,
+        "attack_recall": 0.46037132058815416,
+        "attack_precision": 0.36577640908742204,
+        "confusion": [
+          [
+            167153,
+            34176,
+            67583
+          ],
+          [
+            30916,
+            120725,
+            48159
+          ],
+          [
+            48232,
+            30012,
+            66752
+          ]
+        ]
+      }
+    },
+    "absent_from_fit": {
+      "forest": {
+        "macro_f1": 0.3725843670090931,
+        "incidents": 208242,
+        "true_attacks": 26037,
+        "predicted_attacks": 12510,
+        "correct_attacks": 5195,
+        "attack_recall": 0.1995237546568345,
+        "attack_precision": 0.4152677857713829,
+        "confusion": [
+          [
+            142462,
+            653,
+            5565
+          ],
+          [
+            31456,
+            319,
+            1750
+          ],
+          [
+            20789,
+            53,
+            5195
+          ]
+        ]
+      },
+      "linear_svm_rates": {
+        "macro_f1": 0.3293827787117019,
+        "incidents": 208242,
+        "true_attacks": 26037,
+        "predicted_attacks": 21248,
+        "correct_attacks": 3990,
+        "attack_recall": 0.1532434612282521,
+        "attack_precision": 0.18778237951807228,
+        "confusion": [
+          [
+            132386,
+            1526,
+            14768
+          ],
+          [
+            30579,
+            456,
+            2490
+          ],
+          [
+            21904,
+            143,
+            3990
+          ]
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "error": "missed_attack",
+      "detector_seen": false,
+      "slice_count": 20842,
+      "true_grade": "TruePositive",
+      "predicted_grade": "BenignPositive",
+      "count_bands": {
+        "alert_count": "1",
+        "evidence_count": "2-5",
+        "entity_type_count": "2-5"
+      }
+    },
+    {
+      "error": "false_attack_alert",
+      "detector_seen": true,
+      "slice_count": 161735,
+      "true_grade": "BenignPositive",
+      "predicted_grade": "TruePositive",
+      "count_bands": {
+        "alert_count": "1",
+        "evidence_count": "2-5",
+        "entity_type_count": "2-5"
+      }
+    }
+  ],
+  "permutation": {
+    "fold": 0,
+    "rows": 8000,
+    "baseline_macro_f1": 0.4246847519007246,
+    "repeats": 5,
+    "seed": 42,
+    "groups": {
+      "incident_counts_and_duration": {
+        "mean_f1_drop": 0.05723246862979061,
+        "repeat_f1_drop": [
+          0.057337337378636444,
+          0.05828222258465898,
+          0.057559041889899853,
+          0.058102430656565285,
+          0.05488131063919249
+        ]
+      },
+      "dominant_detector": {
+        "mean_f1_drop": 0.0010922629242028693,
+        "repeat_f1_drop": [
+          0.0020761890693247187,
+          -0.0004364174076311178,
+          0.002018527948115245,
+          0.002265783652930231,
+          -0.0004627686417247312
+        ]
+      },
+      "category": {
+        "mean_f1_drop": -0.018848406909909854,
+        "repeat_f1_drop": [
+          -0.0183406350986271,
+          -0.01813818741092088,
+          -0.01775120875080788,
+          -0.01970115310628895,
+          -0.02031085018290446
+        ]
+      },
+      "all_detector_memberships": {
+        "mean_f1_drop": 0.03470481950959418,
+        "repeat_f1_drop": [
+          0.03500167792378994,
+          0.033816767606817455,
+          0.03231038062134867,
+          0.03916216601969141,
+          0.0332331053763234
+        ]
+      },
+      "attack_techniques": {
+        "mean_f1_drop": -0.019143472563722952,
+        "repeat_f1_drop": [
+          -0.016921931779087462,
+          -0.020512345816119493,
+          -0.01726875148761381,
+          -0.021864948751348035,
+          -0.01914938498444596
+        ]
+      }
+    }
+  }
+}
