@@ -13,7 +13,7 @@ Open the links below on GitHub to read the saved work. To execute a notebook, st
 
 ## Open in Colab
 
-1. Sign in to GitHub with an account that can read the private repository. On `main`, choose **Code > Download ZIP**. Keep the name `triagelens-main.zip`. [Private TriageLens repository](https://github.com/jessem8/triagelens)
+1. Open the [TriageLens repository](https://github.com/jessem8/triagelens). On `main`, choose **Code > Download ZIP**. Keep the name `triagelens-main.zip`.
 2. Extract the notebook you want from that ZIP on your device. In Colab, choose **File > Upload notebook** and select its `.ipynb` file. Choose a CPU runtime.
 3. In Colab's **Files** panel, upload the original ZIP to `/content`. Choose **Runtime > Run all**. If package setup asks for a restart, choose **Runtime > Restart session** and run all cells again.
 
