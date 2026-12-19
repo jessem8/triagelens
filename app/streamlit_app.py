@@ -203,12 +203,20 @@ def queue_page():
             "Expert ranks stay hidden until retrospective comparison is turned on."
         )
 
+    display = display.reset_index(drop=True)
     event = st.dataframe(
         display,
         hide_index=True,
         width="stretch",
         key=f"queue-{org_id}-{method}",
+        on_select="rerun",
+        selection_mode="single-row",
     )
+    selected_rows = list(event.selection.rows)
+    if selected_rows:
+        row_index = int(selected_rows[0])
+        if 0 <= row_index < len(display):
+            st.session_state["selected_incident"] = (int(org_id), int(display.iloc[row_index]["Incident"]))
     visible_ids = [int(value) for value in display["Incident"].tolist()]
     picked = st.selectbox(
         "Incident to investigate",
