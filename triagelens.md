@@ -67,13 +67,13 @@ The professor has confirmed that students may bring their own idea and dataset.
 | Need | Choice | Fallback |
 |---|---|---|
 | Training | Local CPU for the Part 4 development runs | Colab CPU if local cost requires it |
-| Optional LLM experiment | Tinker: one capped LoRA fine-tune of Qwen3-8B on serialised incidents, compared with the same model zero-shot and the best scikit-learn model. GUIDE has no free text, so it stays out of the demo. | GPT-OSS-20B |
+| Optional LLM experiment | [Qwen3.5-4B grading study](reports/tinker/README.md) on development snapshots, comparing zero-shot, LoRA and a refitted Part 4b forest. It stays outside the live demo. | No dependency on Tinker for deployment |
 | Hosting | Streamlit Community Cloud, pipelines on a free Hugging Face model repository (no Space: the free account only allows ZeroGPU Gradio Spaces) | Render free web service |
 | Interface | Streamlit with three tabs: queue, incident, evaluation | a demo notebook calling the same pipeline |
 
 **Budget**
 - **Colab:** cross-validation sweeps for KNN and SVM, CAH and DBSCAN on samples, matrix factorisation. CPU only.
-- **Tinker:** a 2,000-incident pilot, then one main fine-tune only if the pilot beats zero-shot, stopping at 60% of the balance. Price read on 15 November 2026: $0.44 per million training tokens. Balance and tokens per incident: unverified.
+- **Tinker** completed a 2,000-incident pilot and a larger comparison after the pilot beat zero-shot. See [token counts and costs](reports/tinker/README.md#cost-and-model-choice).
 - All outputs are saved as files before the credits expire.
 
 ## 7. The 8 parts

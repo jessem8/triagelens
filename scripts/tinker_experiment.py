@@ -165,12 +165,19 @@ async def run(prepared, allowance):
     trainer = await service.create_lora_training_client(base_model=MODEL, rank=8, seed=SEED)
     order = list(range(len(prompts)))
     random.Random(SEED).shuffle(order)
+    # Submit consecutive steps in order so Tinker can overlap network latency.
+    pending = []
+    depth = 10 if stage == "main" else 1
     for start in range(0, len(order), BATCH):
         batch = [training_datum(prompts[i], targets[i]) for i in order[start:start+BATCH]]
         loss = trainer.forward_backward(batch, "cross_entropy")
         step = trainer.optim_step(types.AdamParams(learning_rate=summary["learning_rate"]))
-        await loss
-        await step
+        pending.append((loss, step))
+        if len(pending) == depth or start + BATCH >= len(order):
+            for backward, update in pending:
+                await backward
+                await update
+            pending.clear()
         if (start + BATCH) % 320 == 0:
             print("trained", start + BATCH, flush=True)
     tuned = await trainer.save_weights_and_get_sampling_client()
