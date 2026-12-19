@@ -77,19 +77,6 @@ def evidence_band() -> None:
     )
 
 
-def closure_notice() -> None:
-    st.markdown(
-        """
-<div class="tl-closure">
-  <span class="tl-closure-dot" aria-hidden="true"></span>
-  <div><b>Automatic closure stays disabled.</b> The fixed diagnostic cutoff proposed 1,256 closures,
-  of which 59 were confirmed attacks (4.70% observed risk). No tested cutoff met the 1% maximum confirmed-attack risk.</div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
-
-
 def queue_summary(total: int, shown: int, capacity: int, method: str, in_review_filtered: int) -> None:
     st.markdown(
         f'<div class="tl-summary"><strong>{shown:,} of {total:,} incidents</strong>'

@@ -8,9 +8,13 @@ The [ranker](reports/06_recommender/README.md#reserved-organisations) gives prio
 
 ## Private analyst app
 
-[Open the private app](https://triagelens-4cc2.streamlit.app/) | [Run locally](app/docs/reproducibility.md) or follow the [investigation guide](app/docs/user-guide.md). Interactive queues use development data. The final evaluation uses saved aggregate results.
+[Open the private app](https://triagelens-4cc2.streamlit.app/) or follow the [user guide](app/docs/user-guide.md). Interactive examples use development data. See the [model card](app/docs/model-card.md), [limitations](app/docs/limitations.md) and [attribution](app/docs/attribution.md).
 
-[Model card](app/docs/model-card.md) | [Inputs and outputs](app/docs/io-contract.md) | [Provenance](app/docs/provenance.md) | [Deployment](app/docs/deployment.md) | [Monitoring](app/docs/monitoring.md) | [Limitations](app/docs/limitations.md) | [Attribution](app/docs/attribution.md)
+### Technical references
+
+- [Run locally](app/docs/reproducibility.md) and [deploy privately](app/docs/deployment.md)
+- [Check the input and output contract](app/docs/io-contract.md) and [verify model provenance](app/docs/provenance.md)
+- [Monitor a release](app/docs/monitoring.md)
 
 ## Current results
 
