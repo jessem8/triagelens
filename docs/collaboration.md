@@ -24,6 +24,6 @@ Author commits as `Jessem Abbedi` with the GitHub noreply address `123088713+jes
 
 [The commit map](commit-map.tsv) links 105 original commit IDs to 103 distinct commits in the public history. Two early Part 1 changes each appeared twice. For `211b4fd` and `6aeffd0`, the map points to the public commits with identical patches, `6043c3d` and `e38b7e8` respectively. Historical reports keep their original IDs.
 
-## Out of scope until their issues are started
+## Current status
 
-The machine learning application, its hosting, the optional Tinker experiment, the final academic report and the defence are later workstreams.
+The private analyst app is deployed from the `part7-application` branch. The final academic report is [reports/final/TriageLens_Rapport_Final.pdf](../reports/final/TriageLens_Rapport_Final.pdf). The slides are prepared separately.

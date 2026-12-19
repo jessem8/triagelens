@@ -6,6 +6,18 @@ We tested that question on Microsoft GUIDE queues from 111 organisations the ran
 
 The [ranker](reports/06_recommender/README.md#reserved-organisations) gives priority to rare detectors and incidents with more alerts and a wider range of affected entity types. Every incident still goes to an analyst.
 
+## Deliverables
+
+| Deliverable | Where to find it |
+| --- | --- |
+| CRISP-DM report | [TriageLens_Rapport_Final.pdf](reports/final/TriageLens_Rapport_Final.pdf) |
+| Course notebooks | [Notebook guide](notebooks/README.md) and the six notebooks listed below |
+| Code, README and requirements | This repository, including [requirements.txt](requirements.txt) |
+| Trained models | Kept outside Git. The private handoff archive `TriageLens-modeles.zip` contains `data/part7/models`. See [model provenance](app/docs/provenance.md). |
+| Dataset | [Microsoft GUIDE v2](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction), licence CDLA-Permissive-2.0. Download steps are in the [notebook guide](notebooks/README.md#reproduce-a-run). |
+| Private analyst app | [Open the app](https://triagelens-4cc2.streamlit.app/). It is deployed from the `part7-application` branch. |
+| Slides | The presentation is prepared separately and is not in this repository. |
+
 ## Private analyst app
 
 [Open the private app](https://triagelens-4cc2.streamlit.app/) or follow the [user guide](app/docs/user-guide.md). Interactive examples use development data. See the [model card](app/docs/model-card.md), [limitations](app/docs/limitations.md) and [attribution](app/docs/attribution.md).

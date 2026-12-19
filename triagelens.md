@@ -6,7 +6,7 @@ Advanced Machine Learning course project (CRISP-DM), Cloud computing and cyberse
 
 A tier-1 security operations centre (SOC) analyst has time to read only part of the queue. TriageLens ranks incidents for review, predicts their grades (true positive, benign positive or false positive), and measures the risk of closing low-scoring incidents. Every incident currently goes to an analyst.
 
-**Planned demo:** a held-out organisation's ranked queue beside the expert top 20. Show the grade, model score, contributing inputs and ATT&CK annotations as incident context. The selected SVM outputs a decision margin. Scores use the supplied incident snapshot. First-alert performance is unverified.
+**Demo:** the private analyst app shows a ranked queue beside the expert priorities, with the grade, model score, contributing inputs and ATT&CK annotations as incident context. The selected SVM outputs a decision margin. Scores use the supplied incident snapshot. First-alert performance is unverified.
 
 ## 2. Why this project
 
@@ -78,7 +78,7 @@ The professor has confirmed that students may bring their own idea and dataset.
 
 ## 7. The 8 parts
 
-| # | Part | Deliverables | Hands off |
+| # | Part | Deliverables | Outputs |
 |---|---|---|---|
 | 1 | Problem and data | problem statement, success criteria, error costs, download script | `docs/`, `scripts/download_guide.py` |
 | 2 | Data understanding | EDA notebook: grade balance, organisation and detector concentration, timestamps, missing values, cleaning findings | cleaning findings table |

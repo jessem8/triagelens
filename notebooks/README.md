@@ -17,7 +17,7 @@ Open the links below on GitHub to read the saved work. To execute a notebook, st
 2. Extract the notebook you want from that ZIP on your device. In Colab, choose **File > Upload notebook** and select its `.ipynb` file. Choose a CPU runtime.
 3. In Colab's **Files** panel, upload the original ZIP to `/content`. Choose **Runtime > Run all**. If package setup asks for a restart, choose **Runtime > Restart session** and run all cells again.
 
-Use a fresh runtime when switching source ZIPs. The earlier standalone Part 5 ZIP pairs with the archived notebook.
+Use a fresh runtime when switching source ZIPs. Open the notebooks from the current `triagelens-main.zip`.
 
 The revised notebooks ran on Colab for the Part 2 saved audit, Part 3.1 development diagnostics, Part 4 aggregate report and Part 5 saved results. The full Part 3 data build was previously verified locally.
 
