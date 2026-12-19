@@ -1,0 +1,331 @@
+"""TriageLens analyst workspace. Stage 1 queue prototype."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from app.engine import (
+    GRADE_LABELS,
+    artifact_status,
+    grade_incidents,
+    load_grading,
+    load_queue,
+    load_ranker,
+    load_replay,
+    organisations,
+    rank_organisation,
+)
+
+st.set_page_config(page_title="TriageLens", page_icon=":material/shield:", layout="wide")
+
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
+    html, body, [class*="css"] { font-family: "Source Sans 3", sans-serif; }
+    :root { --tl-teal: #0f6e6b; --tl-ink: #1c2424; --tl-line: #d7e0df; }
+    .block-container { padding-top: 1.4rem; max-width: 1280px; }
+    h1 { font-size: 1.7rem !important; letter-spacing: -0.02em; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+@st.cache_resource
+def resources():
+    return load_ranker(), load_grading("grade"), load_grading("attack"), load_queue(), load_replay()
+
+
+@st.cache_data
+def ranked_org(org_id: int) -> pd.DataFrame:
+    ranker, grade, attack, queue, _ = resources()
+    ranked = rank_organisation(ranker, queue, org_id)
+    predictions, margins, score_type = grade_incidents(grade, ranked)
+    ranked["predicted_grade"] = [GRADE_LABELS.get(value, value) for value in predictions]
+    ranked["grade_margin"] = margins.max(axis=1)
+    ranked["grade_score_type"] = score_type
+    attack_pred, attack_scores, attack_type = grade_incidents(attack, ranked)
+    ranked["attack_prediction"] = attack_pred
+    ranked["attack_margin"] = attack_scores[:, 1]
+    ranked["attack_score_type"] = attack_type
+    return ranked
+
+
+def overview():
+    st.title("TriageLens")
+    st.write(
+        "An analyst has hundreds of security incidents and time to investigate only ten. "
+        "TriageLens orders the queue so those ten review slots go to the incidents experts were more likely to prioritise."
+    )
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Unseen organisations", "111")
+    c2.metric("Review positions", "1,110")
+    c3.metric("Expert matches, TriageLens", "522")
+    c4.metric("Expert matches, detector rarity", "354")
+    st.caption(
+        "Historical final aggregates, already published. Expert-ranking agreement is not confirmed attack detection. "
+        "At the same workload, TriageLens matched 47.03% of expert top-ten choices and detector rarity matched 31.89%, "
+        "a difference of 168 expert matches."
+    )
+    st.info(
+        "Automatic closure stays disabled. The fixed diagnostic cutoff proposed 1,256 closures, of which 59 were confirmed attacks "
+        "(4.70% observed risk). No tested cutoff met the 1% maximum confirmed-attack risk."
+    )
+    st.subheader("Demonstration data")
+    st.write(
+        "This prototype uses the 388 development organisations and 167,951 eligible queue incidents. "
+        "Authorised held-out replay rows are not loaded. The 111-organisation result above is shown only as a saved aggregate."
+    )
+
+
+def queue_page():
+    st.title("Incident queue")
+    ranker, _, _, queue, replay = resources()
+    grades, ranks = replay
+    orgs = organisations(queue)
+    left, mid, right = st.columns([2, 1, 1])
+    org_id = left.selectbox("Organisation", orgs, format_func=lambda value: f"Organisation {value}")
+    capacity = mid.radio("Review capacity", [5, 10, 20], index=1, horizontal=True)
+    method = right.radio("Ranking", ["TriageLens", "Detector rarity"], horizontal=True)
+    reveal = st.toggle("Reveal expert priorities", value=False)
+
+    ranked = ranked_org(int(org_id))
+    position_col = "content_position" if method == "TriageLens" else "rarity_position"
+    score_col = "content_score" if method == "TriageLens" else "rarity_score"
+    view = ranked.sort_values(position_col).copy()
+
+    search = st.text_input("Search incident id")
+    categories = sorted(view.dominant_category.dropna().astype(str).unique())
+    chosen_categories = st.multiselect("Dominant category", categories)
+    if search.strip():
+        needle = search.strip()
+        ids = view.IncidentId.astype(str)
+        view = view.loc[ids.eq(needle) if needle.isdigit() else ids.str.contains(needle, regex=False)]
+    if chosen_categories:
+        view = view.loc[view.dominant_category.astype(str).isin(chosen_categories)]
+
+    display = pd.DataFrame({
+        "Position": view[position_col].astype(int),
+        "Incident": view.IncidentId.astype(int),
+        "Priority score": view[score_col].round(4),
+        "Predicted grade": view.predicted_grade,
+        "Grade margin": view.grade_margin.round(3),
+        "Category": view.dominant_category,
+        "Detector": view.dominant_detector,
+        "Alerts": view.alert_count,
+        "In review set": view[position_col].le(capacity),
+    })
+    if reveal:
+        expert = ranks.loc[ranks.OrgId.eq(org_id), ["IncidentId", "QueueRank"]]
+        actual = grades.loc[grades.OrgId.eq(org_id), ["IncidentId", "IncidentGrade"]]
+        shown = view[["IncidentId"]].merge(expert, on="IncidentId", how="left").merge(actual, on="IncidentId", how="left")
+        display["Expert rank"] = shown.QueueRank.to_numpy()
+        display["Analyst grade"] = shown.IncidentGrade.map(GRADE_LABELS).to_numpy()
+        top = set(expert.loc[expert.QueueRank.le(10), "IncidentId"])
+        selected = set(ranked.loc[ranked[position_col].le(10), "IncidentId"])
+        st.caption(
+            f"Retrospective comparison on development data. Expert top-ten matches at this organisation: "
+            f"{len(top & selected)} of {len(top)}. Expert ranks and analyst grades are not model inputs."
+        )
+    else:
+        st.caption(
+            "Positions are computed on the complete organisation queue before search or category filters. "
+            "Expert ranks stay hidden until retrospective comparison is turned on."
+        )
+
+    event = st.dataframe(
+        display,
+        hide_index=True,
+        width="stretch",
+        key=f"queue-{org_id}-{method}",
+    )
+    visible_ids = [int(value) for value in display["Incident"].tolist()]
+    picked = st.selectbox(
+        "Incident to investigate",
+        visible_ids,
+        index=None,
+        placeholder="Choose an incident from the filtered queue",
+        format_func=lambda value: f"Incident {value}",
+    )
+    if picked is not None:
+        st.session_state["selected_incident"] = (int(org_id), int(picked))
+    stored = st.session_state.get("selected_incident")
+    if stored and stored[0] == int(org_id):
+        st.write(f"Selected incident {stored[1]} in organisation {stored[0]}.")
+        if st.button("Open investigation"):
+            st.session_state["page"] = "Investigation"
+            st.rerun()
+
+
+def investigation():
+    st.title("Incident investigation")
+    stored = st.session_state.get("selected_incident")
+    if not stored:
+        st.write("Select an incident in the queue first.")
+        return
+    org_id, incident_id = stored
+    ranked = ranked_org(int(org_id))
+    row = ranked.loc[ranked.IncidentId.eq(incident_id)]
+    if row.empty:
+        st.error("The selected incident is not in this organisation queue.")
+        return
+    row = row.iloc[0]
+    st.write(f"Organisation {org_id}, incident {incident_id}")
+    a, b, c, d = st.columns(4)
+    a.metric("TriageLens position", int(row.content_position))
+    b.metric("Rarity position", int(row.rarity_position))
+    c.metric("Predicted grade", row.predicted_grade)
+    d.metric("Grade decision margin", f"{row.grade_margin:.3f}")
+    st.caption("The grade score is an SVM decision margin, not a probability.")
+    st.subheader("Ranking explanation")
+    st.write(
+        "Content priority combines 75% of the detector-rarity percentile and 25% of evidence breadth. "
+        "Breadth averages the alert-count and entity-type-count percentiles against the frozen fit history."
+    )
+    st.write(
+        f"Rarity percentile {row.rarity_percentile:.3f}. "
+        f"Breadth percentile {row.breadth_percentile:.3f}. "
+        f"Content score {row.content_score:.4f}."
+    )
+    st.subheader("Attributes")
+    attrs = {
+        "Evidence rows": int(row.evidence_count),
+        "Alerts": int(row.alert_count),
+        "Detectors": int(row.detector_count),
+        "Entity types": int(row.entity_type_count),
+        "Impacted evidence": int(row.impacted_evidence_count),
+        "Duration (seconds)": None if pd.isna(row.duration_seconds) else float(row.duration_seconds),
+        "Dominant detector": row.dominant_detector,
+        "Dominant category": row.dominant_category,
+    }
+    st.dataframe(pd.DataFrame({"Attribute": list(attrs), "Value": ["" if v is None else str(v) for v in attrs.values()]}), hide_index=True)
+    st.caption(f"Attack-model decision margin {row.attack_margin:.3f}. This is a margin, not a probability.")
+
+
+def evaluation():
+    from app.evaluation import evaluation_tables
+
+    st.title("Model evaluation")
+    st.write(
+        "Saved aggregate results from the committed reports. These are historical measurements, not live scores from this session."
+    )
+    tables = evaluation_tables()
+    final = tables["final_ranking"]
+    methods = {row["method"]: row for row in final["methods"]}
+    content = methods["content"]
+    rarity = methods["rarity"]
+    positions = final["queues"] * 10
+    content_matches = round(content["expert_agreement"] * positions)
+    rarity_matches = round(rarity["expert_agreement"] * positions)
+
+    st.subheader("Queue ranking")
+    st.dataframe(pd.DataFrame([
+        {
+            "Method": "Content ranking",
+            "Expert agreement": f"{content['expert_agreement']:.2%}",
+            "Expert matches": content_matches,
+            "Attacks found in the top ten": content["attacks_found"],
+        },
+        {
+            "Method": "Detector rarity",
+            "Expert agreement": f"{rarity['expert_agreement']:.2%}",
+            "Expert matches": rarity_matches,
+            "Attacks found in the top ten": rarity["attacks_found"],
+        },
+    ]), hide_index=True, width="stretch")
+    st.caption(
+        f"Final comparison on {final['queues']} organisations excluded from fitting, "
+        f"{positions:,} review positions. Expert agreement is not confirmed attack detection."
+    )
+
+    forest = tables["forest"]["grade"]
+    st.subheader("Supervised grading")
+    st.caption(
+        "Reserved-organisation results. The live grading model is the original Part 4 linear SVM. "
+        "The follow-up forest is shown separately."
+    )
+    forest_rows = []
+    for key, name in (("p4_svm", "Original Part 4 linear SVM"), ("lookup", "Detector lookup"), ("forest", "Follow-up forest")):
+        item = forest[key]
+        forest_rows.append({
+            "Model": name,
+            "Pooled macro-F1": round(item["macro_f1"], 4),
+            "Incidents": item["rows"],
+        })
+    st.dataframe(pd.DataFrame(forest_rows), hide_index=True, width="stretch")
+
+    queue = tables["unsupervised"]["queue_comparison"]
+    st.subheader("Unsupervised novelty")
+    st.dataframe(pd.DataFrame([
+        {
+            "Order": "Detector rarity",
+            "Confirmed attacks in ten reviews": queue["detector_rarity"]["attacks"],
+            "Mean attacks per ten": round(queue["detector_rarity"]["attacks_per_ten"], 3),
+        },
+        {
+            "Order": "DBSCAN novelty",
+            "Confirmed attacks in ten reviews": queue["dbscan_novelty"]["attacks"],
+            "Mean attacks per ten": round(queue["dbscan_novelty"]["attacks_per_ten"], 3),
+        },
+    ]), hide_index=True, width="stretch")
+    st.caption(
+        f"Development comparison on {queue['queues']} queues and {queue['candidates']:,} candidates."
+    )
+
+    safety = tables["supervised"]["safety"]
+    st.subheader("Automatic closure")
+    st.write(
+        f"Disabled. At the fixed diagnostic cutoff of {safety['cutoff']}, "
+        f"{safety['closed']:,} closures were proposed, including {safety['true_positives_closed']} confirmed attacks "
+        f"({safety['risk']:.2%} observed risk). No tested cutoff met the 1% limit."
+    )
+
+    st.subheader("Artifacts")
+    st.dataframe(pd.DataFrame(artifact_status()), hide_index=True, width="stretch")
+
+
+def documentation():
+    st.title("Documentation")
+    docs = Path(__file__).resolve().parent / "docs"
+    pages = {
+        "Fiche modèle": "model-card.md",
+        "Guide d'utilisation": "user-guide.md",
+        "Plan de suivi": "monitoring.md",
+        "Contrat d'entrée et de sortie": "io-contract.md",
+        "Déploiement": "deployment.md",
+        "Provenance": "provenance.md",
+        "Reproductibilité": "reproducibility.md",
+        "Limites connues": "limitations.md",
+        "Attribution": "attribution.md",
+    }
+    choice = st.selectbox("Document", list(pages))
+    st.markdown((docs / pages[choice]).read_text())
+
+
+PAGES = {
+    "Overview": overview,
+    "Incident queue": queue_page,
+    "Investigation": investigation,
+    "Model evaluation": evaluation,
+    "Documentation": documentation,
+}
+
+requested = st.query_params.get("page")
+if requested in PAGES and st.session_state.get("query_page") != requested:
+    st.session_state["page"] = requested
+    st.session_state["query_page"] = requested
+current = st.session_state.get("page", "Overview")
+choice = st.sidebar.radio("Workspace", list(PAGES), index=list(PAGES).index(current), key=f"nav-{current}")
+if choice != current:
+    st.session_state["page"] = choice
+    st.rerun()
+PAGES[current]()

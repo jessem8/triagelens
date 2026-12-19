@@ -1,0 +1,5 @@
+# Runtime for the Streamlit application. The notebook environment stays in requirements.txt.
+-r ../requirements.txt
+streamlit==1.68.0
+plotly==7.2.0
+pyarrow==26.0.1
