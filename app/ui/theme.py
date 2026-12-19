@@ -205,7 +205,7 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 
 /* small laptop and tablet: a narrower sidebar gives the queue table room for every column */
 @media (min-width: 641px) and (max-width: 1200px) {
-  [data-testid="stSidebar"][data-collapsed="false"] { width: 164px !important; min-width: 164px !important; }
+  [data-testid="stSidebar"][data-collapsed="false"] { width: 202px !important; min-width: 202px !important; }
   /* A collapsed sidebar is translated off-canvas but still a flex item. Keep its layout width at zero so the queue can use that space. */
   [data-testid="stSidebar"][data-collapsed="true"] { width: 0 !important; min-width: 0 !important; }
   [data-testid="stSidebarContent"] { padding-left: 0.6rem; padding-right: 0.6rem; }
@@ -270,6 +270,11 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .st-key-compact_queue button { margin-bottom: 5px; }
 .tl-preview { margin-bottom: 10px; }
 .tl-summary { margin-bottom: 9px; }
+@media (min-width: 641px) and (max-width: 1150px) {
+  [data-testid="stHorizontalBlock"]:has(> div [class*="st-key-focus-"]) { flex-wrap: wrap !important; }
+  [data-testid="stHorizontalBlock"]:has(> div [class*="st-key-focus-"]) > div:first-child { flex: 1 0 100% !important; }
+  .st-key-workspace-nav button { padding-inline: 8px; }
+}
 </style>
 """
 
