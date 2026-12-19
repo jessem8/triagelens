@@ -213,20 +213,35 @@ def queue_page():
         selection_mode="single-row",
     )
     selected_rows = list(event.selection.rows)
+    clicked_id = None
     if selected_rows:
         row_index = int(selected_rows[0])
         if 0 <= row_index < len(display):
-            st.session_state["selected_incident"] = (int(org_id), int(display.iloc[row_index]["Incident"]))
+            clicked_id = int(display.iloc[row_index]["Incident"])
+    click_marker = None if clicked_id is None else (int(org_id), clicked_id)
+    row_changed = click_marker is not None and st.session_state.get("last_queue_click") != click_marker
+    if clicked_id is None:
+        st.session_state["last_queue_click"] = None
+    elif row_changed:
+        st.session_state["selected_incident"] = click_marker
+        st.session_state["last_queue_click"] = click_marker
+        st.session_state[f"incident-list-{org_id}"] = None
     visible_ids = [int(value) for value in display["Incident"].tolist()]
+    list_key = f"incident-list-{org_id}"
+    if st.session_state.get(list_key) not in (None, *visible_ids):
+        st.session_state[list_key] = None
     picked = st.selectbox(
         "Incident to investigate",
         visible_ids,
         index=None,
         placeholder="Choose an incident from the filtered queue",
         format_func=lambda value: f"Incident {value}",
+        key=list_key,
     )
-    if picked is not None:
+    previous_pick = st.session_state.get("last_list_pick")
+    if picked is not None and picked != previous_pick and not row_changed:
         st.session_state["selected_incident"] = (int(org_id), int(picked))
+    st.session_state["last_list_pick"] = picked
     stored = st.session_state.get("selected_incident")
     if stored and stored[0] == int(org_id):
         st.write(f"Selected incident {stored[1]} in organisation {stored[0]}.")
