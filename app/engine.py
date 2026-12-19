@@ -8,6 +8,7 @@ analyst grades out of every model input.
 from __future__ import annotations
 
 import hashlib
+import tempfile
 import urllib.request
 import json
 import os
@@ -23,8 +24,31 @@ from scripts.recommender import CONTENT_RARITY_WEIGHT, _memberships, _midrank, _
 from scripts.train_supervised import score_classifier
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT_DIR = Path(os.environ.get("TRIAGELENS_ARTIFACT_DIR", "/workspace/ml-app/artifacts"))
-DATA_DIR = Path(os.environ.get("TRIAGELENS_DATA_DIR", "/workspace/ml-app/data"))
+def _writable_dir(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write-check"
+        probe.write_text("")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def _storage_dir(env_name: str, preferred: Path) -> Path:
+    """Use the configured directory, or a temporary directory when the local default cannot be written."""
+    configured = os.environ.get(env_name, "").strip()
+    if configured:
+        return Path(configured)
+    if _writable_dir(preferred):
+        return preferred
+    fallback = Path(tempfile.gettempdir()) / "triagelens" / preferred.name
+    fallback.mkdir(parents=True, exist_ok=True)
+    return fallback
+
+
+ARTIFACT_DIR = _storage_dir("TRIAGELENS_ARTIFACT_DIR", Path("/workspace/ml-app/artifacts"))
+DATA_DIR = _storage_dir("TRIAGELENS_DATA_DIR", Path("/workspace/ml-app/data"))
 
 RANKER_SHA256 = "9c5cca9787a34716851acc6a9268ebac794a6befa9e1561b8cf7050f519a48cb"
 GRADE_FEATURES = [

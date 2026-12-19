@@ -18,3 +18,5 @@ Variables :
 - `HF_TOKEN` : jeton autorisé à lire ces dépôts privés. Il ne doit pas être commité.
 
 Le site vitrine existant n'est pas modifié par ce déploiement. La mise en production publique attend la revue de Codex. L'aperçu hébergé n'est pas encore publié.
+
+Si `TRIAGELENS_ARTIFACT_DIR` ou `TRIAGELENS_DATA_DIR` n'est pas défini et que le dossier local par défaut ne peut pas être écrit, l'application télécharge les fichiers dans un dossier temporaire du système. Les secrets Streamlit sont chargés au démarrage et recopiés dans l'environnement, donc `HF_TOKEN` peut être fourni comme secret de l'hébergeur.

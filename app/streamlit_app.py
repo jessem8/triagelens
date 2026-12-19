@@ -126,7 +126,7 @@ def queue_page():
     st.session_state["queue_org"] = int(org_id)
     capacity = mid.radio("Review capacity", [5, 10, 20], index=1, horizontal=True)
     method = right.radio("Ranking", ["TriageLens", "Detector rarity"], horizontal=True)
-    reveal = st.toggle("Reveal expert priorities", value=False)
+    reveal = st.toggle("Reveal expert priorities", value=False, key="reveal_expert")
 
     ranked = ranked_org(int(org_id))
     position_col = "content_position" if method == "TriageLens" else "rarity_position"
@@ -307,10 +307,36 @@ def investigation():
     st.dataframe(pd.DataFrame({"Attribute": list(attrs), "Value": ["" if v is None else str(v) for v in attrs.values()]}), hide_index=True)
     st.caption(f"Attack-model decision margin {row.attack_margin:.3f}. This is a margin, not a probability.")
     st.write("Analyst-review recommendation: keep this incident in analyst review. Automatic closure is disabled.")
+    if st.session_state.get("reveal_expert"):
+        _, _, _, _, replay = resources()
+        grades, ranks = replay
+        expert = ranks.loc[ranks.OrgId.eq(org_id) & ranks.IncidentId.eq(incident_id), "QueueRank"]
+        actual = grades.loc[grades.OrgId.eq(org_id) & grades.IncidentId.eq(incident_id), "IncidentGrade"]
+        st.subheader("Historical comparison")
+        if expert.empty:
+            st.write("Expert rank: not in the published top twenty, so the expert rank is unknown.")
+        else:
+            st.write(f"Expert rank: {int(expert.iloc[0])}.")
+        if actual.empty:
+            st.write("Analyst grade: not recorded for this incident.")
+        else:
+            st.write(f"Analyst grade: {GRADE_LABELS.get(actual.iloc[0], actual.iloc[0])}.")
+        st.caption(
+            "Retrospective development labels. They were not used to rank or grade this incident."
+        )
 
 
 def evaluation():
-    from app.evaluation import evaluation_tables
+    import plotly.express as px
+
+    from app.evaluation import (
+        breadth_rows,
+        cluster_rows,
+        configuration_rows,
+        confusion_frame,
+        evaluation_tables,
+        ranking_rows,
+    )
 
     st.title("Model evaluation")
     st.write(
@@ -324,44 +350,161 @@ def evaluation():
     positions = final["queues"] * 10
     content_matches = round(content["expert_agreement"] * positions)
     rarity_matches = round(rarity["expert_agreement"] * positions)
+    intervals = final["intervals"]
 
     st.subheader("Queue ranking")
     st.dataframe(pd.DataFrame([
         {
             "Method": "Content ranking",
             "Expert agreement": f"{content['expert_agreement']:.2%}",
+            "95% interval": (
+                f"{intervals['expert_agreement']['content']['low']:.2%} to "
+                f"{intervals['expert_agreement']['content']['high']:.2%}"
+            ),
             "Expert matches": content_matches,
+            "Precision@10": f"{content['precision_at_10']:.2%}",
+            "Recall@10": f"{content['recall_at_10']:.2%}",
             "Attacks found in the top ten": content["attacks_found"],
         },
         {
             "Method": "Detector rarity",
             "Expert agreement": f"{rarity['expert_agreement']:.2%}",
+            "95% interval": "Not published for rarity alone",
             "Expert matches": rarity_matches,
+            "Precision@10": f"{rarity['precision_at_10']:.2%}",
+            "Recall@10": f"{rarity['recall_at_10']:.2%}",
             "Attacks found in the top ten": rarity["attacks_found"],
         },
     ]), hide_index=True, width="stretch")
+    gain = intervals["expert_agreement"]["gain_over_rarity"]
+    attack_gain = intervals["attacks_per_ten"]["gain_over_rarity"]
     st.caption(
         f"Final comparison on {final['queues']} organisations excluded from fitting, "
-        f"{positions:,} review positions. Expert agreement is not confirmed attack detection."
+        f"{positions:,} review positions. Expert agreement is not confirmed attack detection. "
+        f"Content minus detector rarity is {gain['mean'] * 100:.2f} percentage points "
+        f"(95% interval {gain['low'] * 100:.2f} to {gain['high'] * 100:.2f}). "
+        f"The attack-yield difference is {attack_gain['mean']:.3f} attacks per ten "
+        f"(95% interval {attack_gain['low']:.3f} to {attack_gain['high']:.3f}), which includes zero."
     )
 
-    forest = tables["forest"]["grade"]
+    st.subheader("Development ranking methods")
+    warm = pd.DataFrame(ranking_rows(tables["ranking"], "warm"))
+    st.dataframe(warm, hide_index=True, width="stretch")
+    chart = px.bar(
+        warm,
+        x="Expert agreement",
+        y="Method",
+        orientation="h",
+        title="Development expert agreement at ten reviews",
+    )
+    chart.update_layout(yaxis={"categoryorder": "total ascending"}, margin={"l": 10, "r": 10, "t": 40, "b": 10})
+    st.plotly_chart(chart, width="stretch")
+    st.caption(
+        "388 development queues with release history. Content was selected for warm queues and for queues without history. "
+        "Collaborative methods cover fewer candidates natively. Attack counts are confirmed attacks, not expert matches."
+    )
+    with st.expander("Simulated cold start, with query history withheld"):
+        st.dataframe(pd.DataFrame(ranking_rows(tables["ranking"], "withheld_history")), hide_index=True, width="stretch")
+        st.caption(
+            "The three collaborative methods and the hybrid then used content for every candidate, "
+            "so they reproduced the content order and their native collaborative coverage is zero."
+        )
+    with st.expander("Evidence breadth on its own"):
+        st.dataframe(pd.DataFrame(breadth_rows(tables["sensitivity"])), hide_index=True, width="stretch")
+        st.caption("Post-selection development comparison. It did not update the frozen ranker.")
+
+    development = tables["development"]
     st.subheader("Supervised grading")
     st.caption(
+        "Development folds, 821,950 incidents from 4,575 organisations. "
+        "The selected grade recipe is linear SVM balanced. The selected attack recipe is linear SVM undersampled. "
+        "KNN and RBF SVM used capped fitting samples, so these scores compare bounded recipes."
+    )
+    grade_tab, attack_tab = st.tabs(["Three-class grade", "True positive versus other"])
+    with grade_tab:
+        st.dataframe(pd.DataFrame(configuration_rows(development, "grade")), hide_index=True, width="stretch")
+        selected = development["evaluation"]["targets"]["grade"]
+        chosen = selected["configurations"][selected["selected"]]
+        matrix = confusion_frame(chosen["pooled"]["confusion"], selected["classes"])
+        st.write("Pooled development confusion matrix for the selected grade model")
+        st.dataframe(matrix, width="stretch")
+        st.caption("Rows are the actual grade. Columns are the predicted grade. BP, FP and TP are benign positive, false positive and true positive.")
+    with attack_tab:
+        st.dataframe(pd.DataFrame(configuration_rows(development, "attack")), hide_index=True, width="stretch")
+
+    forest = tables["forest"]["grade"]
+    st.subheader("Reserved organisations")
+    st.caption(
         "Reserved-organisation results. The live grading model is a reconstruction of the Part 4 linear SVM, refit on development data. "
-        "The follow-up forest is shown separately."
+        "The follow-up forest is shown separately. The 0.60 macro-F1 target was missed."
     )
     forest_rows = []
     for key, name in (("p4_svm", "Original Part 4 linear SVM"), ("lookup", "Detector lookup"), ("forest", "Follow-up forest")):
         item = forest[key]
+        low, high = item["pooled_macro_f1_95"]
         forest_rows.append({
             "Model": name,
             "Pooled macro-F1": round(item["macro_f1"], 4),
+            "95% interval": f"{low:.4f} to {high:.4f}",
             "Incidents": item["rows"],
         })
     st.dataframe(pd.DataFrame(forest_rows), hide_index=True, width="stretch")
+    holdout = tables["supervised"]
+    holdout_matrix = confusion_frame(holdout["grade"]["grade"]["confusion"], ["BenignPositive", "FalsePositive", "TruePositive"])
+    st.write("Reserved-organisation confusion matrix for the Part 4 grade model")
+    st.dataframe(holdout_matrix, width="stretch")
+    slices = holdout["tp_recall_slices"]["grade"]
+    st.write("True-positive recall of the Part 4 grade model on reserved organisations")
+    st.dataframe(pd.DataFrame([
+        {
+            "Slice": "Known dominant detector",
+            "Incidents": slices["known_detector"]["incidents"],
+            "True positives": slices["known_detector"]["tp_support"],
+            "Detected": slices["known_detector"]["tp_detected"],
+            "TP recall": round(slices["known_detector"]["tp_recall"], 4),
+        },
+        {
+            "Slice": "Unseen dominant detector",
+            "Incidents": slices["unseen_detector"]["incidents"],
+            "True positives": slices["unseen_detector"]["tp_support"],
+            "Detected": slices["unseen_detector"]["tp_detected"],
+            "TP recall": round(slices["unseen_detector"]["tp_recall"], 4),
+        },
+        {
+            "Slice": "Single alert",
+            "Incidents": slices["single_alert"]["incidents"],
+            "True positives": slices["single_alert"]["tp_support"],
+            "Detected": slices["single_alert"]["tp_detected"],
+            "TP recall": round(slices["single_alert"]["tp_recall"], 4),
+        },
+        {
+            "Slice": "Multiple alerts",
+            "Incidents": slices["multi_alert"]["incidents"],
+            "True positives": slices["multi_alert"]["tp_support"],
+            "Detected": slices["multi_alert"]["tp_detected"],
+            "TP recall": round(slices["multi_alert"]["tp_recall"], 4),
+        },
+    ]), hide_index=True, width="stretch")
+
+    st.subheader("Ridge regression")
+    ridge_dev = development["ridge"]["pooled"]
+    ridge_hold = tables["forest"]["regression"]["holdout"]
+    st.dataframe(pd.DataFrame([
+        {"Split": "Development", "Model": "Ridge", "MAE": round(ridge_dev["ridge"]["mae"], 4), "RMSE": round(ridge_dev["ridge"]["rmse"], 4), "R²": round(ridge_dev["ridge"]["r2"], 4)},
+        {"Split": "Development", "Model": "Fit-mean baseline", "MAE": round(ridge_dev["fit_mean_baseline"]["mae"], 4), "RMSE": round(ridge_dev["fit_mean_baseline"]["rmse"], 4), "R²": round(ridge_dev["fit_mean_baseline"]["r2"], 4)},
+        {"Split": "Reserved organisations", "Model": "Ridge", "MAE": round(ridge_hold["ridge"]["mae"], 4), "RMSE": round(ridge_hold["ridge"]["rmse"], 4), "R²": round(ridge_hold["ridge"]["r2"], 4)},
+        {"Split": "Reserved organisations", "Model": "Fit-mean baseline", "MAE": round(ridge_hold["fit_mean"]["mae"], 4), "RMSE": round(ridge_hold["fit_mean"]["rmse"], 4), "R²": round(ridge_hold["fit_mean"]["r2"], 4)},
+        {"Split": "Reserved organisations", "Model": "Linear regression", "MAE": round(ridge_hold["linear"]["mae"], 4), "RMSE": round(ridge_hold["linear"]["rmse"], 4), "R²": round(ridge_hold["linear"]["r2"], 4)},
+        {"Split": "Reserved organisations", "Model": "Polynomial degree 2", "MAE": round(ridge_hold["polynomial_d2"]["mae"], 4), "RMSE": round(ridge_hold["polynomial_d2"]["rmse"], 4), "R²": round(ridge_hold["polynomial_d2"]["r2"], 4)},
+        {"Split": "Reserved organisations", "Model": "Linear detector rate", "MAE": round(ridge_hold["linear_detector_rate"]["mae"], 4), "RMSE": round(ridge_hold["linear_detector_rate"]["rmse"], 4), "R²": round(ridge_hold["linear_detector_rate"]["r2"], 4)},
+    ]), hide_index=True, width="stretch")
+    st.caption(
+        f"Development ridge used {development['ridge']['pooled_pairs']:,} organisation pairs. "
+        "Ridge predicts a rate. It is not the queue ranker."
+    )
 
     queue = tables["unsupervised"]["queue_comparison"]
+    clustering = tables["unsupervised"]["clustering"]
     st.subheader("Unsupervised novelty")
     st.dataframe(pd.DataFrame([
         {
@@ -378,6 +521,25 @@ def evaluation():
     st.caption(
         f"Development comparison on {queue['queues']} queues and {queue['candidates']:,} candidates."
     )
+    variance = sum(clustering["pca_variance"])
+    st.write(
+        f"Clustering used {clustering['sample_incidents']:,} development incidents from "
+        f"{clustering['sample_organisations']:,} organisations. "
+        f"PCA kept {clustering['pca_components']} components, "
+        f"{variance:.1%} of the sample variance. "
+        f"The silhouette choice was {clustering['selected_k']['K-Means']} K-Means clusters and "
+        f"{clustering['selected_k']['Ward CAH']} Ward clusters. "
+        f"DBSCAN used min_samples {clustering['dbscan']['selected']['min_samples']} and "
+        f"eps {clustering['dbscan']['selected']['eps']:.6f}, with "
+        f"{clustering['dbscan']['selected']['clusters']} clusters and "
+        f"{clustering['dbscan']['selected']['coverage']:.1%} of points assigned."
+    )
+    st.dataframe(pd.DataFrame(cluster_rows(tables["unsupervised"])), hide_index=True, width="stretch")
+    st.caption("Largest groups, plus DBSCAN noise. Attack share is the share of true positives in that group. Clusters describe patterns; they are not triage grades.")
+    figures = st.columns(3)
+    figures[0].image(str(Path(__file__).resolve().parents[1] / "reports/05_unsupervised/cluster_selection.png"), caption="K-Means elbow and silhouette")
+    figures[1].image(str(Path(__file__).resolve().parents[1] / "reports/05_unsupervised/ward_dendrogram.png"), caption="Ward dendrogram")
+    figures[2].image(str(Path(__file__).resolve().parents[1] / "reports/05_unsupervised/pca_clusters.png"), caption="Clusters on the first two principal components")
 
     safety = tables["supervised"]["safety"]
     st.subheader("Automatic closure")
