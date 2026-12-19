@@ -16,7 +16,7 @@ The [ranker](reports/06_recommender/README.md#reserved-organisations) gives prio
 | Trained models | [Trained models on Hugging Face](https://huggingface.co/jessem66/triagelens-artifacts) · [Pinned files and checksums](app/docs/provenance.md) |
 | Dataset | [Microsoft GUIDE v2](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction), licence CDLA-Permissive-2.0. Download steps are in the [notebook guide](notebooks/README.md#reproduce-a-run). |
 | Analyst app | [Open TriageLens](https://triagelens-4cc2.streamlit.app/) · [User guide](app/docs/user-guide.md) |
-| Slides | The presentation is prepared separately and is not in this repository. |
+| Slides | [TriageLens presentation (HTML, interactive 3D)](reports/final/TriageLens.html). Click **Download raw file**, then open the downloaded file in Chrome or Edge. Works offline. |
 
 ## Try the queue
 
