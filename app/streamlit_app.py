@@ -250,7 +250,7 @@ def evaluation():
     forest = tables["forest"]["grade"]
     st.subheader("Supervised grading")
     st.caption(
-        "Reserved-organisation results. The live grading model is the original Part 4 linear SVM. "
+        "Reserved-organisation results. The live grading model is a reconstruction of the Part 4 linear SVM, refit on development data. "
         "The follow-up forest is shown separately."
     )
     forest_rows = []
