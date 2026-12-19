@@ -66,6 +66,33 @@ def overview():
         "An analyst has hundreds of security incidents and time to investigate only ten. "
         "TriageLens orders the queue so those ten review slots go to the incidents experts were more likely to prioritise."
     )
+    _, _, _, queue, _ = resources()
+    orgs = organisations(queue)
+    org_id = st.selectbox("Organisation", orgs, format_func=lambda value: f"Organisation {value}", key="overview_org")
+    capacity = st.radio("Review capacity", [5, 10, 20], index=1, horizontal=True, key="overview_capacity")
+    ranked = ranked_org(int(org_id))
+    review = ranked.loc[ranked.content_position.le(capacity)]
+    a, b, c = st.columns(3)
+    a.metric("Incidents in this queue", f"{len(ranked):,}")
+    b.metric("Review slots", capacity)
+    c.metric("Predicted TP in the review set", int(review.predicted_grade.eq("TP").sum()))
+    grades = review.predicted_grade.value_counts().reindex(["TP", "BP", "FP"], fill_value=0)
+    st.write("Predicted grades inside the TriageLens review set")
+    st.dataframe(
+        pd.DataFrame({"Predicted grade": grades.index, "Incidents": grades.to_numpy()}),
+        hide_index=True,
+    )
+    detectors = (
+        ranked.dominant_detector.astype(str).value_counts().head(5).rename_axis("Dominant detector").reset_index(name="Incidents")
+    )
+    st.write("Most frequent dominant detectors in this queue")
+    st.dataframe(detectors, hide_index=True)
+    st.caption("These counts come from live scoring of this development organisation. Every incident still goes to analyst review.")
+    if st.button("Open incident queue"):
+        st.session_state["page"] = "Incident queue"
+        st.session_state["queue_org"] = int(org_id)
+        st.rerun()
+    st.subheader("Published ranking result")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Unseen organisations", "111")
     c2.metric("Review positions", "1,110")
@@ -93,7 +120,10 @@ def queue_page():
     grades, ranks = replay
     orgs = organisations(queue)
     left, mid, right = st.columns([2, 1, 1])
-    org_id = left.selectbox("Organisation", orgs, format_func=lambda value: f"Organisation {value}")
+    default_org = st.session_state.get("queue_org", orgs[0])
+    org_index = orgs.index(default_org) if default_org in orgs else 0
+    org_id = left.selectbox("Organisation", orgs, index=org_index, format_func=lambda value: f"Organisation {value}")
+    st.session_state["queue_org"] = int(org_id)
     capacity = mid.radio("Review capacity", [5, 10, 20], index=1, horizontal=True)
     method = right.radio("Ranking", ["TriageLens", "Detector rarity"], horizontal=True)
     reveal = st.toggle("Reveal expert priorities", value=False)
@@ -130,11 +160,42 @@ def queue_page():
         shown = view[["IncidentId"]].merge(expert, on="IncidentId", how="left").merge(actual, on="IncidentId", how="left")
         display["Expert rank"] = shown.QueueRank.to_numpy()
         display["Analyst grade"] = shown.IncidentGrade.map(GRADE_LABELS).to_numpy()
-        top = set(expert.loc[expert.QueueRank.le(10), "IncidentId"])
-        selected = set(ranked.loc[ranked[position_col].le(10), "IncidentId"])
+        expert_budget = set(expert.loc[expert.QueueRank.le(capacity), "IncidentId"])
+        content_budget = set(ranked.loc[ranked.content_position.le(capacity), "IncidentId"])
+        rarity_budget = set(ranked.loc[ranked.rarity_position.le(capacity), "IncidentId"])
+        st.subheader("Ranking comparison")
+        st.dataframe(pd.DataFrame([
+            {
+                "Method": "TriageLens",
+                "Expert matches in the review set": len(expert_budget & content_budget),
+                "Expert priorities missed": len(expert_budget - content_budget),
+            },
+            {
+                "Method": "Detector rarity",
+                "Expert matches in the review set": len(expert_budget & rarity_budget),
+                "Expert priorities missed": len(expert_budget - rarity_budget),
+            },
+        ]), hide_index=True, width="stretch")
+        entered = sorted(content_budget - rarity_budget)
+        left_out = sorted(rarity_budget - content_budget)
+        st.write(
+            f"At {capacity} reviews, {len(entered)} incidents enter the TriageLens review set and "
+            f"{len(left_out)} leave it, compared with detector rarity."
+        )
+        if entered:
+            st.write("Entering TriageLens review set: " + ", ".join(str(value) for value in entered))
+        if left_out:
+            st.write("Leaving TriageLens review set: " + ", ".join(str(value) for value in left_out))
+        moved = ranked[["IncidentId", "content_position", "rarity_position"]].copy()
+        moved["Position change"] = moved.rarity_position - moved.content_position
+        changed = moved.loc[moved["Position change"].ne(0)].sort_values("content_position")
         st.caption(
-            f"Retrospective comparison on development data. Expert top-ten matches at this organisation: "
-            f"{len(top & selected)} of {len(top)}. Expert ranks and analyst grades are not model inputs."
+            f"{len(changed)} of {len(ranked)} incidents change position between the two rankings. "
+            "A positive change means TriageLens ranks the incident higher than detector rarity."
+        )
+        st.caption(
+            "Retrospective comparison on development data. Expert ranks and analyst grades are not model inputs. "
+            "Expert agreement is not confirmed attack detection."
         )
     else:
         st.caption(
@@ -206,9 +267,14 @@ def investigation():
         "Duration (seconds)": None if pd.isna(row.duration_seconds) else float(row.duration_seconds),
         "Dominant detector": row.dominant_detector,
         "Dominant category": row.dominant_category,
+        "Detector ids": ", ".join(str(value) for value in list(row.detector_ids)) if row.detector_ids is not None else "",
+        "MITRE techniques": ", ".join(str(value) for value in list(row.mitre_techniques)) if row.mitre_techniques is not None else "",
+        "First event": "" if pd.isna(row.first_event_at) else str(row.first_event_at),
+        "Last event": "" if pd.isna(row.last_event_at) else str(row.last_event_at),
     }
     st.dataframe(pd.DataFrame({"Attribute": list(attrs), "Value": ["" if v is None else str(v) for v in attrs.values()]}), hide_index=True)
     st.caption(f"Attack-model decision margin {row.attack_margin:.3f}. This is a margin, not a probability.")
+    st.write("Analyst-review recommendation: keep this incident in analyst review. Automatic closure is disabled.")
 
 
 def evaluation():

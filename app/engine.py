@@ -8,6 +8,7 @@ analyst grades out of every model input.
 from __future__ import annotations
 
 import hashlib
+import urllib.request
 import json
 import os
 from pathlib import Path
@@ -51,9 +52,36 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _download(name: str, destination: Path) -> None:
+    """Fetch one approved file from a private Hugging Face repository when it is not local."""
+    if destination.parent.resolve() == DATA_DIR.resolve() or destination.parent == DATA_DIR:
+        repo = os.environ.get("TRIAGELENS_HF_DATA_REPO", "").strip()
+        repo_type = "dataset"
+    else:
+        repo = os.environ.get("TRIAGELENS_HF_MODEL_REPO", "").strip()
+        repo_type = "model"
+    if not repo:
+        return
+    prefix = "datasets/" if repo_type == "dataset" else ""
+    url = f"https://huggingface.co/{prefix}{repo}/resolve/main/{name}"
+    headers = {}
+    token = os.environ.get("HF_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=120) as response:
+        destination.write_bytes(response.read())
+
+
 def _require(path: Path) -> Path:
     if not path.is_file():
-        raise FileNotFoundError(f"Required artifact is missing: {path}")
+        try:
+            _download(path.name, path)
+        except Exception as error:
+            raise FileNotFoundError(f"Required artifact is missing: {path.name}") from error
+    if not path.is_file():
+        raise FileNotFoundError(f"Required artifact is missing: {path.name}")
     return path
 
 
@@ -70,8 +98,16 @@ def load_ranker() -> FrozenRanker:
     return ranker
 
 
+GRADING_SHA256 = {
+    "grade": "b6121919f0073d8c3136e313534ffb8e0b37e7a201d64845c52b3bc932150039",
+    "attack": "eae8c03d370f9d7597516a82ed563ffb1843b33bd2e59c1bb9e642cf2e315ee4",
+}
+
+
 def load_grading(target: str) -> dict:
     path = _require(ARTIFACT_DIR / f"grading_{target}.joblib")
+    if file_sha256(path) != GRADING_SHA256[target]:
+        raise ValueError(f"The reconstructed {target} grading checksum does not match the recorded file.")
     payload = joblib.load(path)
     if payload.get("target") != target:
         raise ValueError(f"The {target} bundle does not match its target.")
@@ -170,4 +206,4 @@ def artifact_status() -> list[dict]:
 
 
 def manifest() -> dict:
-    return json.loads((ARTIFACT_DIR / "ranker_manifest.json").read_text())
+    return json.loads(_require(ARTIFACT_DIR / "ranker_manifest.json").read_text())
