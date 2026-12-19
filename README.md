@@ -6,6 +6,12 @@ We tested that question on Microsoft GUIDE queues from 111 organisations the ran
 
 The [ranker](reports/06_recommender/README.md#reserved-organisations) gives priority to rare detectors and incidents with more alerts and a wider range of affected entity types. Every incident still goes to an analyst.
 
+## Private analyst app
+
+[Open the private app](https://triagelens-4cc2.streamlit.app/) | [Run locally](app/docs/reproducibility.md) or follow the [investigation guide](app/docs/user-guide.md). Interactive queues use development data. The final evaluation uses saved aggregate results.
+
+[Model card](app/docs/model-card.md) | [Inputs and outputs](app/docs/io-contract.md) | [Provenance](app/docs/provenance.md) | [Deployment](app/docs/deployment.md) | [Monitoring](app/docs/monitoring.md) | [Limitations](app/docs/limitations.md) | [Attribution](app/docs/attribution.md)
+
 ## Current results
 
 | Question | What we found |

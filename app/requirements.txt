@@ -1,0 +1,14 @@
+# Runtime for the Streamlit application. Pins are copied from the root requirements.txt
+# so a hosted install does not depend on a relative include.
+duckdb==2.0.0
+joblib==1.6.0
+numpy==2.5.4
+pandas==3.1.1
+pytz==2026.6
+scikit-learn==1.9.1
+scipy==1.18.1
+threadpoolctl==3.8.0
+streamlit==1.68.0
+plotly==7.2.0
+pyarrow==26.0.1
+huggingface_hub==2.8.0
