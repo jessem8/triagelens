@@ -155,7 +155,6 @@ def queue_page():
         "Incident": view.IncidentId.astype(int),
         "Priority score": view[score_col].astype(float),
         "Predicted grade": view.predicted_grade,
-        "SVM grade": view.svm_grade,
         "Grade margin": view.grade_margin.round(3),
         "Category": view.dominant_category,
         "Detector": view.dominant_detector,
