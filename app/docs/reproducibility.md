@@ -1,7 +1,12 @@
-# Reproductibilité
+# Reproduce the demo
 
-L'environnement épinglé est Python 3.13, scikit-learn 1.9.1, pandas 3.1.1, joblib 1.6.0 et DuckDB 2.0.0.
+From the repository root, use a clean Python 3.13 environment (reference version 3.13.14) and authenticate to the two private Hugging Face repositories. Keep credentials outside Git.
 
-Le ranker gelé se charge avec le code du dépôt correspondant à son manifeste. Les pipelines de notation reconstruits se réentraînent avec `scripts/supervised_evaluation.py`, sur l'export de développement uniquement.
+```sh
+python -m pip install -r app/requirements.txt
+hf auth login
+python app/check_queue.py
+python -m streamlit run app/streamlit_app.py
+```
 
-Les agrégats d'évaluation viennent des rapports versionnés. Ils ne sont pas recalculés dans l'application.
+The app downloads pinned files through the Hub cache. For offline use, warm the cache including expert replay or set TRIAGELENS_ARTIFACT_DIR and TRIAGELENS_DATA_DIR to verified directories with the expected filenames. Put the original grading files at the root of the local artifact directory. Use the project training environment and scripts.part4b_bundle verify for the original forest probe. Never rerun reserved scoring to reproduce the app.

@@ -124,7 +124,7 @@ def closure_notice() -> None:
 
 
 def queue_summary(org_id: int, total: int, shown: int, capacity: int, method: str, in_review_filtered: int) -> None:
-    filtered = "" if shown == total else f' · <b>{_num(shown)}</b> shown after filters'
+    filtered = "" if shown == total else f' · <b>{_num(shown)}</b> shown after filters &middot; {_num(in_review_filtered)} in review'
     st.markdown(
         f"""
 <div class="tl-qsum">

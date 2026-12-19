@@ -1,6 +1,6 @@
 """Model access for the TriageLens analyst application.
 
-Loads the frozen Part 6 content ranker, the reconstructed Part 4 grading
+Loads the frozen Part 6 content ranker, the original Part 4 grading
 pipelines, and the development-only Part 4b forest export. Scores complete
 organisation queues, and keeps expert ranks and analyst grades out of every
 model input.
@@ -9,8 +9,7 @@ model input.
 from __future__ import annotations
 
 import hashlib
-import tempfile
-import urllib.request
+from huggingface_hub import hf_hub_download
 import json
 import os
 from pathlib import Path
@@ -25,31 +24,11 @@ from scripts.recommender import CONTENT_RARITY_WEIGHT, _memberships, _midrank, _
 from scripts.train_supervised import score_classifier
 
 ROOT = Path(__file__).resolve().parents[1]
-def _writable_dir(path: Path) -> bool:
-    try:
-        path.mkdir(parents=True, exist_ok=True)
-        probe = path / ".write-check"
-        probe.write_text("")
-        probe.unlink()
-        return True
-    except OSError:
-        return False
 
-
-def _storage_dir(env_name: str, preferred: Path) -> Path:
-    """Use the configured directory, or a temporary directory when the local default cannot be written."""
-    configured = os.environ.get(env_name, "").strip()
-    if configured:
-        return Path(configured)
-    if _writable_dir(preferred):
-        return preferred
-    fallback = Path(tempfile.gettempdir()) / "triagelens" / preferred.name
-    fallback.mkdir(parents=True, exist_ok=True)
-    return fallback
-
-
-ARTIFACT_DIR = _storage_dir("TRIAGELENS_ARTIFACT_DIR", Path("/workspace/ml-app/artifacts"))
-DATA_DIR = _storage_dir("TRIAGELENS_DATA_DIR", Path("/workspace/ml-app/data"))
+MODEL_REVISION = "4ba47aa6e1e5c84f1324019492431c24983ee272"
+DATA_REVISION = "1498c657f3c9acb4276d8c9b0809521fcf18443f"
+ARTIFACT_DIR = Path(os.getenv("TRIAGELENS_ARTIFACT_DIR", ROOT / "data/part7/models"))
+DATA_DIR = Path(os.getenv("TRIAGELENS_DATA_DIR", ROOT / "data/part7/queue"))
 
 RANKER_SHA256 = "9c5cca9787a34716851acc6a9268ebac794a6befa9e1561b8cf7050f519a48cb"
 GRADE_FEATURES = [
@@ -77,43 +56,29 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _download(name: str, destination: Path) -> None:
-    """Fetch one approved file from a private Hugging Face repository when it is not local."""
-    if destination.parent.resolve() == DATA_DIR.resolve() or destination.parent == DATA_DIR:
-        repo = os.environ.get("TRIAGELENS_HF_DATA_REPO", "").strip()
-        repo_type = "dataset"
-    else:
-        repo = os.environ.get("TRIAGELENS_HF_MODEL_REPO", "").strip()
-        repo_type = "model"
-    if not repo:
-        return
-    prefix = "datasets/" if repo_type == "dataset" else ""
-    url = f"https://huggingface.co/{prefix}{repo}/resolve/main/{name}"
-    headers = {}
-    token = os.environ.get("HF_TOKEN", "").strip()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=120) as response:
-        destination.write_bytes(response.read())
-
-
 def _require(path: Path) -> Path:
-    if not path.is_file():
-        try:
-            _download(path.name, path)
-        except Exception as error:
-            raise FileNotFoundError(f"Required artifact is missing: {path.name}") from error
-    if not path.is_file():
-        raise FileNotFoundError(f"Required artifact is missing: {path.name}")
-    return path
+    if path.is_file():
+        return path
+    dataset = path.parent == DATA_DIR
+    filename = path.name
+    if filename.startswith("grading_"):
+        filename = "original/" + filename
+    try:
+        return Path(hf_hub_download(
+            repo_id="jessem66/triagelens-demo" if dataset else "jessem66/triagelens-artifacts",
+            repo_type="dataset" if dataset else "model",
+            revision=DATA_REVISION if dataset else MODEL_REVISION,
+            filename=filename,
+            token=os.environ.get("HF_TOKEN") or True,
+        ))
+    except Exception:
+        raise FileNotFoundError(f"Private file unavailable: {path.name}") from None
 
 
 def load_ranker() -> FrozenRanker:
     path = _require(ARTIFACT_DIR / "ranker.joblib")
     digest = file_sha256(path)
-    if digest != RANKER_SHA256:
+    if digest != RANKER_SHA256 or manifest()["bundle_sha256"] != digest:
         raise ValueError("The frozen ranker checksum does not match the recorded bundle.")
     ranker = joblib.load(path)
     if not isinstance(ranker, FrozenRanker):
@@ -124,8 +89,8 @@ def load_ranker() -> FrozenRanker:
 
 
 GRADING_SHA256 = {
-    "grade": "b6121919f0073d8c3136e313534ffb8e0b37e7a201d64845c52b3bc932150039",
-    "attack": "eae8c03d370f9d7597516a82ed563ffb1843b33bd2e59c1bb9e642cf2e315ee4",
+    "grade": "1551791982c33b05587e3d4f484f1dfdbcad32be26bde16d7a89660f47389ac3",
+    "attack": "c33c38d41ffa978935d11e2c2e0889534c01721b6064b991b0d765f0362f403b",
 }
 
 
@@ -150,11 +115,16 @@ def load_forest() -> dict:
     path = _require(ARTIFACT_DIR / "forest.joblib")
     if file_sha256(path) != FOREST_SHA256:
         raise ValueError("The Part 4b forest checksum does not match the recorded export.")
-    manifest_path = ARTIFACT_DIR / "forest_manifest.json"
-    if manifest_path.is_file():
-        recorded = json.loads(manifest_path.read_text())
-        if recorded.get("bundle_sha256") != FOREST_SHA256:
-            raise ValueError("The forest manifest checksum does not match the recorded export.")
+    from scripts.part4b_bundle import environment
+
+    recorded = manifest("forest_manifest.json")
+    expected = recorded["environment"].copy()
+    actual = environment()
+    # Community Cloud selects the patch version within Python 3.13.
+    if actual.pop("python").split(".")[:2] != expected.pop("python").split(".")[:2] or actual != expected:
+        raise ValueError("Incompatible inference environment.")
+    if recorded["bundle_sha256"] != FOREST_SHA256 or recorded["inputs"] != list(FOREST_INPUTS):
+        raise ValueError("Unexpected forest manifest.")
     bundle = joblib.load(path)
     if not isinstance(bundle, dict) or "pipeline" not in bundle or "rates" not in bundle:
         raise TypeError("The forest artifact is not a Part 4b bundle.")
@@ -169,10 +139,6 @@ def score_forest(bundle: dict, frame: pd.DataFrame):
     if "IncidentGrade" in frame.columns or "QueueRank" in frame.columns:
         raise ValueError("Pass incident features with the grade and expert rank removed.")
     prepared = frame.copy()
-    if "missing_timestamp_count" not in prepared.columns:
-        # Every incident in the audited development export has missing_timestamp_count 0.
-        # The demonstration queue is a subset of that export and does not carry the column.
-        prepared["missing_timestamp_count"] = 0
     missing = [name for name in FOREST_INPUTS if name not in prepared.columns]
     if missing:
         raise ValueError("Missing forest inputs: " + ", ".join(missing))
@@ -186,7 +152,7 @@ def score_forest(bundle: dict, frame: pd.DataFrame):
 def load_grading(target: str) -> dict:
     path = _require(ARTIFACT_DIR / f"grading_{target}.joblib")
     if file_sha256(path) != GRADING_SHA256[target]:
-        raise ValueError(f"The reconstructed {target} grading checksum does not match the recorded file.")
+        raise ValueError(f"The original {target} grading checksum does not match the recorded file.")
     payload = joblib.load(path)
     if payload.get("target") != target:
         raise ValueError(f"The {target} bundle does not match its target.")
@@ -212,12 +178,19 @@ def load_queue() -> pd.DataFrame:
     leaked = {"IncidentGrade", "QueueRank"}.intersection(queue.columns)
     if leaked:
         raise ValueError("Demonstration queue contains evaluation labels.")
+    keys = ["OrgId", "IncidentId"]
+    if len(queue) != 167951 or queue.OrgId.nunique() != 388 or queue.duplicated(keys).any():
+        raise ValueError("Unexpected queue population.")
+    # Only this hash-verified development export omits the known constant.
+    queue["missing_timestamp_count"] = 0
     return queue
 
 
 def load_replay() -> tuple[pd.DataFrame, pd.DataFrame]:
     grades = pd.read_parquet(_checked_data("demo_grades.parquet"))
     ranks = pd.read_parquet(_checked_data("expert_ranks.parquet"))
+    if len(ranks) != 7760 or any(frame.duplicated(["OrgId", "IncidentId"]).any() for frame in (grades, ranks)):
+        raise ValueError("Unexpected replay keys.")
     return grades, ranks
 
 
@@ -273,30 +246,12 @@ def grade_incidents(bundle: dict, frame: pd.DataFrame) -> tuple[np.ndarray, np.n
     return predictions, scores, score_type
 
 
-def artifact_status() -> list[dict]:
-    rows = []
-    ranker = ARTIFACT_DIR / "ranker.joblib"
-    rows.append({
-        "artifact": "Frozen Part 6 content ranker",
-        "present": ranker.is_file(),
-        "sha256": file_sha256(ranker) if ranker.is_file() else None,
-        "expected": RANKER_SHA256,
-        "origin": "Earlier remote development rerun; checksum matches the frozen manifest.",
-    })
-    for target, original in (
-        ("grade", "1551791982c33b05587e3d4f484f1dfdbcad32be26bde16d7a89660f47389ac3"),
-        ("attack", "c33c38d41ffa978935d11e2c2e0889534c01721b6064b991b0d765f0362f403b"),
-    ):
-        path = ARTIFACT_DIR / f"grading_{target}.joblib"
-        rows.append({
-            "artifact": f"Part 4 {target} grading pipeline",
-            "present": path.is_file(),
-            "sha256": file_sha256(path) if path.is_file() else None,
-            "expected": original,
-            "origin": "Reconstructed on this computer from the development export and the recorded selected configuration. Not the original frozen file.",
-        })
-    return rows
-
-
-def manifest() -> dict:
-    return json.loads(_require(ARTIFACT_DIR / "ranker_manifest.json").read_text())
+def manifest(name="ranker_manifest.json") -> dict:
+    expected = {
+        "ranker_manifest.json": "e7e281684ceb6edce7cfc886b912bdb8f9ac00cd946bff1618772edb00fabdd7",
+        "forest_manifest.json": "761cff1c385335704eb8a682b497256d393d6bfb13427a1ccfe902a914833a5d",
+    }
+    path = _require(ARTIFACT_DIR / name)
+    if file_sha256(path) != expected[name]:
+        raise ValueError("Manifest checksum mismatch.")
+    return json.loads(path.read_text(encoding="utf-8"))

@@ -1,10 +1,8 @@
-# Guide d'utilisation
+# Investigate an incident
 
-1. Ouvrir **Incident queue**.
-2. Choisir une organisation.
-3. Choisir la capacité de revue : 5, 10 ou 20.
-4. Comparer **TriageLens** et **Detector rarity**. Les positions sont calculées sur toute la file éligible de l'organisation, avant la recherche ou le filtre de catégorie.
-5. Activer **Reveal expert priorities** seulement pour la comparaison rétrospective. Les rangs experts et les grades des analystes ne sont pas des entrées du modèle.
-6. Choisir un incident par son identifiant, puis ouvrir l'investigation.
-
-Un rang expert absent signifie que l'incident n'est pas dans les vingt rangs publiés. Il ne signifie pas que l'incident est sans intérêt.
+1. In Overview, select organisation 0 and ten reviews. Open the queue.
+2. Switch between TriageLens and detector rarity. Positions refer to the full queue even when filters hide rows.
+3. Search for 119 to see two TP predictions. Search for 483 to see the forest predict TP while the SVM predicts FP. Use Models disagree to explore more examples.
+4. Select a row or use the incident selector. On a phone, tap a compact entry. Compare the ranking explanation, model outputs and observed evidence.
+5. Reveal expert priorities to inspect the saved top twenty and analyst grades. Compare incidents entering or leaving the review set. Missing expert ranks mean the exact position outside the top twenty is unknown.
+6. In Model evaluation, choose a topic to explore saved aggregate results. These figures describe separate experiments.

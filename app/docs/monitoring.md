@@ -1,9 +1,5 @@
-# Plan de suivi
+# Monitoring
 
-- Vérifier l'empreinte du ranker gelé avant chaque chargement. Refuser le fichier si elle diffère de `9c5cca9787a34716851acc6a9268ebac794a6befa9e1561b8cf7050f519a48cb`.
-- Vérifier l'empreinte de la forêt avant chaque chargement. Refuser le fichier si elle diffère de `acc9f1473d55f1b5fa836a2534880117c6d0b6f7befaf484e6d26f3044e17356`.
-- Distinguer les pipelines SVM reconstruits, conservés pour la comparaison, de l'export de la forêt.
-- Distinguer les estimations de probabilité de classe de la forêt des marges de décision du SVM. Ne présenter ni l'une ni l'autre comme une confiance calibrée.
-- Surveiller les échecs de chargement, les files vides et les identifiants d'incident dupliqués.
-- Ne pas journaliser les grades, les rangs experts, ni des exports de prédictions individuelles.
-- La fermeture automatique reste désactivée. Un changement de cette règle demande une nouvelle évaluation, pas un réglage dans l'application.
+On each release, record the code and artifact revisions, environment, cold start, peak memory, queue latency and verification outcomes. Stop scoring on a failed integrity check. Investigate startup failures using sanitised error types.
+
+Review changes in missing values, unknown detectors, class proportions, disagreement rates and queue sizes. When delayed labels are available, compare macro-F1 and top-ten expert agreement by organisation against their saved baselines. Keep only aggregates. Never log individual predictions, replay labels or credentials. A change in closure policy requires a separate safety assessment.

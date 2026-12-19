@@ -230,6 +230,13 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .tl-prob .tl-bar span { display: block; height: 100%; background: var(--tl-accent); }
 .tl-margin { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; color: var(--tl-text); font-variant-numeric: tabular-nums; margin: 8px 0 2px; }
 @media (max-width: 720px) { .tl-compare-grid { grid-template-columns: 1fr; } .tl-compare-head { flex-direction: column; align-items: flex-start; } }
+.st-key-compact_queue { display: none; }
+@media (max-width: 700px) {
+  .st-key-wide_queue { display: none !important; }
+  .st-key-compact_queue { display: block; }
+  .st-key-compact_queue button { justify-content: flex-start; min-height: 44px; font-variant-numeric: tabular-nums; }
+  .tl-qsum, .tl-grade { flex-wrap: wrap; gap: 6px; }
+}
 </style>
 """
 
