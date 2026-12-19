@@ -1,0 +1,108 @@
+{
+  "stage": "main",
+  "model": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "classes": [
+    "BenignPositive",
+    "FalsePositive",
+    "TruePositive"
+  ],
+  "training_rows": 16000,
+  "evaluation_rows": 1000,
+  "training_orgs": 1140,
+  "evaluation_orgs": 189,
+  "overlapping_orgs": 0,
+  "train_digest": "758db21139c5a2c551d59b5457ae32ec2dec0bf24b8733f849f8b1020b69e4f6",
+  "eval_digest": "418ddfc2ee67e56b0826cf2f7d9688fd3a561f6cf2afe10bc46a639b05b97a85",
+  "training_labels": {
+    "FalsePositive": 4699,
+    "BenignPositive": 7554,
+    "TruePositive": 3747
+  },
+  "validation_labels": {
+    "BenignPositive": 647,
+    "FalsePositive": 196,
+    "TruePositive": 157
+  },
+  "training_tokens": 1672229,
+  "evaluation_tokens_per_pass": 105056,
+  "estimated_token_cost_usd": 1.254444,
+  "forest": {
+    "macro_f1": 0.500728718589389,
+    "invalid": 0,
+    "confusion": [
+      [
+        447,
+        26,
+        174,
+        0
+      ],
+      [
+        59,
+        58,
+        79,
+        0
+      ],
+      [
+        49,
+        16,
+        92,
+        0
+      ]
+    ]
+  },
+  "seed": 42,
+  "rank": 8,
+  "epochs": 1,
+  "batch_size": 32,
+  "learning_rate": 0.0001,
+  "zero_shot": {
+    "macro_f1": 0.2678602395635829,
+    "invalid": 0,
+    "confusion": [
+      [
+        278,
+        179,
+        190,
+        0
+      ],
+      [
+        89,
+        12,
+        95,
+        0
+      ],
+      [
+        90,
+        7,
+        60,
+        0
+      ]
+    ]
+  },
+  "lora": {
+    "macro_f1": 0.4440450231912167,
+    "invalid": 0,
+    "confusion": [
+      [
+        550,
+        44,
+        53,
+        0
+      ],
+      [
+        120,
+        56,
+        20,
+        0
+      ],
+      [
+        118,
+        13,
+        26,
+        0
+      ]
+    ]
+  },
+  "beat_zero_shot": true
+}

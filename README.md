@@ -35,6 +35,8 @@ This Advanced Machine Learning project (4CC2) follows CRISP-DM. Start with the [
 | 5. What makes an incident unusual? | [Clustering and novelty](notebooks/05_unsupervised.ipynb) | [Cluster stability and examples](reports/05_unsupervised/stability.md) |
 | 6. Which incidents come first? | [Recommender notebook](notebooks/06_recommender.ipynb) | [Ranking methods and trade-offs](reports/06_recommender/README.md) |
 
+[Optional Tinker experiment](reports/tinker/README.md) · Does fine-tuning improve Qwen’s incident grades? The comparison uses development organisations only.
+
 ## Setup and rerun
 
 The [notebook guide](notebooks/README.md) covers Python 3.13, Colab, the pinned packages and which steps need local data. For a quick read, the saved tables and figures open directly in the repository.
