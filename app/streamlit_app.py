@@ -26,7 +26,7 @@ from app.engine import (
     rank_organisation,
 )
 
-st.set_page_config(page_title="TriageLens", page_icon=":material/shield:", layout="wide")
+st.set_page_config(page_title="TriageLens", page_icon=ROOT / "app/static/triagelens.svg", layout="wide")
 
 from app.ui import apply_theme, sidebar_brand
 from app.ui.theme import sidebar_closure_note
