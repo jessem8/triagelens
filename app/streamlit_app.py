@@ -127,10 +127,7 @@ def queue_page():
     loaded = resources()
     queue = loaded[3]
     orgs = organisations(queue)
-    panels.page_header(
-        "Incident queue",
-        "Ranked by review priority, highest first. Positions are computed on the complete organisation queue before search or category filters.",
-    )
+    panels.page_header("Incident queue")
     default_org = st.session_state.get("queue_org", orgs[0])
     org_index = orgs.index(default_org) if default_org in orgs else 0
     with st.container(key="tl-toolbar"):
@@ -155,14 +152,15 @@ def queue_page():
     score_col = "content_score" if method == "TriageLens" else "rarity_score"
     view = ranked.sort_values(position_col).copy()
 
-    c_search, c_cat = st.columns([1, 1.6])
+    c_focus, c_search, c_filter = st.columns([2.2, 1.5, 1], vertical_alignment="center")
+    c_cat = c_filter.popover("Categories", icon=":material/filter_list:", width="stretch")
     saved = st.session_state.get("filters", {})
     if saved.get("org") != org_id:
         saved = {}
-    search = c_search.text_input("Search incident id", value=saved.get("search", ""), placeholder="Incident id", key=f"search-{org_id}")
+    search = c_search.text_input("Search incident id", value=saved.get("search", ""), placeholder="Find incident by ID", icon=":material/search:", label_visibility="collapsed", key=f"search-{org_id}")
     categories = sorted(view.dominant_category.dropna().astype(str).unique())
     chosen_categories = c_cat.multiselect("Dominant category", categories, default=saved.get("categories", []), placeholder="All categories", key=f"categories-{org_id}")
-    focus = st.segmented_control("Show", ["All incidents", "Review set", "Models disagree"],
+    focus = c_focus.segmented_control("Show", ["All incidents", "Review set", "Models disagree"], label_visibility="collapsed",
                                  default=saved.get("focus", "All incidents"), selection_mode="single", key=f"focus-{org_id}")
     st.session_state.filters = dict(org=org_id, search=search, categories=chosen_categories, focus=focus)
     if search or chosen_categories or focus != "All incidents":
@@ -225,15 +223,10 @@ def queue_page():
             if st.button("Investigate comparison"):
                 st.session_state.update(selected_incident=(int(org_id), choice), page="Investigation")
                 st.rerun()
-    else:
-        st.caption(
-            "Positions are computed on the complete organisation queue before search or category filters. "
-            "Expert ranks stay hidden until retrospective comparison is turned on."
-        )
 
     display = display.reset_index(drop=True)
     visible_budget = int(display["In review set"].sum())
-    panels.queue_summary(int(org_id), len(ranked), len(display), int(capacity), method, visible_budget)
+    panels.queue_summary(len(ranked), len(display), int(capacity), method, visible_budget)
     if display.empty:
         st.info("No matching incidents. Clear the search or broaden your filters.")
     table_key = f"queue-{org_id}-{method}"
@@ -286,7 +279,7 @@ def queue_page():
             page = st.selectbox("Queue page", range(1, pages + 1), format_func=lambda i: f"{i} of {pages}")
             for _, item in display.iloc[(page-1)*10:page*10].iterrows():
                 incident = int(item["Incident"])
-                label = f"#{item.Position}   \u00b7   {incident}   \u00b7   {item['Predicted grade']}"
+                label = f"#{item.Position}   \u00b7   Incident {incident}   \u00b7   {item['Predicted grade']}"
                 if item["In review set"]:
                     label += "   \u00b7   Review"
                 if st.button(label, key=f"compact-{org_id}-{incident}", width="stretch"):
@@ -333,22 +326,27 @@ def queue_page():
         if not match.empty:
             row = match.iloc[0]
     with panel_col:
-        panels.investigation_panel(row, int(org_id), method, int(capacity))
+        if row is None and not view.empty:
+            row = view.iloc[0]
         if row is not None:
-            st.caption("Automatic closure stays disabled. This incident stays in analyst review.")
-            if st.button("Open full investigation", width="stretch"):
-                st.session_state["page"] = "Investigation"
+            if int(row.IncidentId) not in visible_ids:
+                st.caption("Selected incident is outside your filters.")
+            panels.preview(row, position_col)
+            if st.button("Investigate incident", icon=":material/arrow_forward:", type="primary", width="stretch"):
+                st.session_state.update(selected_incident=(int(org_id), int(row.IncidentId)), page="Investigation")
                 st.rerun()
+        else:
+            st.caption("Select an incident to see its evidence.")
 
 
 def investigation():
-    panels.page_header("Incident investigation", "Model prediction, rank position and observed evidence for the selected incident.")
+
     if st.button("Back to queue", icon=":material/arrow_back:"):
         st.session_state["page"] = "Incident queue"
         st.rerun()
     stored = st.session_state.get("selected_incident")
     if not stored:
-        st.write("Select an incident in the queue first.")
+        panels.page_header("Investigation", "Select an incident in the queue to open its evidence.")
         return
     org_id, incident_id = stored
     ranked = ranked_org(int(org_id))
@@ -357,33 +355,17 @@ def investigation():
         st.error("The selected incident is not in this organisation queue.")
         return
     row = row.iloc[0]
-    st.header(f"Incident {incident_id} \u00b7 Organisation {org_id}")
-    a, b, c, d = st.columns(4)
-    a.metric("TriageLens position", int(row.content_position))
-    b.metric("Rarity position", int(row.rarity_position))
-    c.metric("Predicted grade", row.predicted_grade)
-    predicted_probability = {
-        "BP": row.forest_proba_bp,
-        "FP": row.forest_proba_fp,
-        "TP": row.forest_proba_tp,
-    }[row.predicted_grade]
-    d.metric("Forest class probability estimate", f"{predicted_probability:.3f}")
-    st.caption(
-        "The predicted grade is the Part 4b random forest. Its class probability estimate is not calibrated confidence. "
-        "The linear SVM stays available as a comparison model."
-    )
+    panels.page_header(f"Incident {incident_id}", f"Organisation {org_id} / {row.dominant_category}")
     panels.classifier_comparison(row)
-    st.subheader("Ranking explanation")
-    st.write(
-        "Content priority combines 75% of the detector-rarity percentile and 25% of evidence breadth. "
-        "Breadth averages the alert-count and entity-type-count percentiles against the frozen fit history."
-    )
-    st.write(
-        f"Rarity percentile {row.rarity_percentile:.3f}. "
-        f"Breadth percentile {row.breadth_percentile:.3f}. "
-        f"Content score {row.content_score:.4f}."
-    )
-    st.subheader("Attributes")
+    st.subheader("Why this rank?")
+    a, b, c = st.columns(3)
+    a.metric("TriageLens", f"#{int(row.content_position)}")
+    b.metric("Detector rarity", f"#{int(row.rarity_position)}")
+    c.metric("Priority score", f"{row.content_score:.4f}")
+    st.progress(float(row.rarity_percentile), text=f"Detector rarity \u00b7 {row.rarity_percentile:.1%} percentile score \u00b7 75% weight")
+    st.progress(float(row.breadth_percentile), text=f"Evidence breadth \u00b7 {row.breadth_percentile:.1%} percentile score \u00b7 25% weight")
+    st.caption("Breadth averages alert and entity-type percentiles against development history.")
+    st.subheader("Observed evidence")
     attrs = {
         "Evidence rows": int(row.evidence_count),
         "Alerts": int(row.alert_count),
@@ -542,8 +524,8 @@ def evaluation():
         forest = tables["forest"]["grade"]
         st.subheader("Reserved organisations")
         st.caption(
-            "Reserved-organisation results. The live grading model is a reconstruction of the Part 4 linear SVM, refit on development data. "
-            "The follow-up forest is shown separately. The 0.60 macro-F1 target was missed."
+            "The app uses the Part 4b forest for grading and the original linear SVM for comparison. "
+            "Both models missed the 0.60 macro-F1 target on reserved organisations."
         )
         forest_rows = []
         for key, name in (("p4_svm", "Original Part 4 linear SVM"), ("lookup", "Detector lookup"), ("forest", "Follow-up forest")):
@@ -693,12 +675,15 @@ requested = st.query_params.get("page")
 if requested in PAGES and st.session_state.get("query_page") != requested:
     st.session_state["page"] = requested
     st.session_state["query_page"] = requested
-current = st.session_state.get("page", "Overview")
+current = st.session_state.get("page", "Incident queue")
 sidebar_brand()
-choice = st.sidebar.radio("Workspace", list(PAGES), index=list(PAGES).index(current), key=f"nav-{current}")
-if choice != current:
-    st.session_state["page"] = choice
-    st.rerun()
+icons = ["space_dashboard", "format_list_numbered", "manage_search", "analytics", "menu_book"]
+with st.sidebar.container(key="workspace-nav", gap="small"):
+    for page, icon in zip(PAGES, icons):
+        if st.button(page, icon=f":material/{icon}:", width="stretch",
+                     type="primary" if page == current else "tertiary", key=f"nav-{page}"):
+            st.session_state["page"] = page
+            st.rerun()
 sidebar_closure_note()
 if current in ("Overview", "Incident queue", "Investigation"):
     try:

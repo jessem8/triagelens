@@ -7,7 +7,6 @@ engine does not already provide, and they never invent placeholder rows.
 from __future__ import annotations
 
 import html
-from datetime import datetime
 
 import pandas as pd
 import streamlit as st
@@ -17,13 +16,6 @@ GRADE_NAMES = {"TP": "True positive", "BP": "Benign positive", "FP": "False posi
 
 def _e(value) -> str:
     return html.escape("" if value is None else str(value))
-
-
-def _num(value) -> str:
-    try:
-        return f"{int(value):,}"
-    except (TypeError, ValueError):
-        return "–"
 
 
 def _duration(seconds) -> str:
@@ -37,31 +29,6 @@ def _duration(seconds) -> str:
     if seconds < 172800:
         return f"{seconds / 3600:,.1f} h"
     return f"{seconds / 86400:,.1f} d"
-
-
-def _stamp(value) -> str:
-    if value is None or pd.isna(value):
-        return "Not recorded"
-    try:
-        return pd.Timestamp(value).strftime("%d %b %Y, %H:%M")
-    except (ValueError, TypeError):
-        return _e(value)
-
-
-def _split(value) -> list[str]:
-    if value is None or (isinstance(value, float) and pd.isna(value)):
-        return []
-    if hasattr(value, "tolist"):
-        value = value.tolist()
-    if isinstance(value, (list, tuple)):
-        return [str(v) for v in value]
-    text = str(value).strip()
-    if not text or text.lower() in {"nan", "none"}:
-        return []
-    for sep in (";", ",", "|"):
-        if sep in text:
-            return [part.strip() for part in text.split(sep) if part.strip()]
-    return [text]
 
 
 def page_header(title: str, lead: str | None = None, meta: str | None = None) -> None:
@@ -123,133 +90,36 @@ def closure_notice() -> None:
     )
 
 
-def queue_summary(org_id: int, total: int, shown: int, capacity: int, method: str, in_review_filtered: int) -> None:
-    filtered = "" if shown == total else f' · <b>{_num(shown)}</b> shown after filters &middot; {_num(in_review_filtered)} in review'
+def queue_summary(total: int, shown: int, capacity: int, method: str, in_review_filtered: int) -> None:
     st.markdown(
-        f"""
-<div class="tl-qsum">
-  <div><span class="tl-k">Organisation {_e(org_id)}</span><span class="tl-q"><b>{_num(total)}</b> eligible incidents{filtered}</span></div>
-  <div class="tl-qsum-r"><span class="tl-k">Review set</span><span class="tl-q">Top <b>{int(capacity)}</b> by {_e(method)}</span></div>
-</div>
-""",
-        unsafe_allow_html=True,
+        f'<div class="tl-summary"><strong>{shown:,} of {total:,} incidents</strong>'
+        f'<span>{in_review_filtered} of {capacity} review slots visible</span>'
+        f'<span>Ranked by {_e(method)}</span></div>', unsafe_allow_html=True,
     )
 
 
-def investigation_panel(row: pd.Series | None, org_id: int, method: str, capacity: int) -> None:
-    if row is None:
-        st.markdown(
-            """
-<div class="tl-panel tl-panel-empty">
-  <div class="tl-panel-title">Investigation</div>
-  <p>Select a row in the queue to inspect one incident: its model prediction, the observed evidence, and where each ranking method placed it.</p>
-  <ul class="tl-legend">
-    <li><i class="d-model"></i>Prediction from the trained model</li>
-    <li><i class="d-obs"></i>Observed in the incident snapshot</li>
-    <li><i class="d-hist"></i>Historical expert outcome, never a model input</li>
-  </ul>
-</div>
-""",
-            unsafe_allow_html=True,
-        )
-        return
-
+def preview(row, position_col):
+    """Show the same incident as the selection, or preview the highest visible rank."""
     grade = str(row.predicted_grade)
-    grade_name = GRADE_NAMES.get(grade, grade)
-    forest_ready = "forest_grade" in row.index and pd.notna(row.get("forest_grade"))
-    if forest_ready:
-        probability = {
-            "BP": row.get("forest_proba_bp"),
-            "FP": row.get("forest_proba_fp"),
-            "TP": row.get("forest_proba_tp"),
-        }.get(grade)
-        try:
-            probability_text = f"{float(probability):.3f}"
-        except (TypeError, ValueError):
-            probability_text = "–"
-        svm_grade = _label(row.get("svm_grade")) if "svm_grade" in row.index and pd.notna(row.get("svm_grade")) else "–"
-        margin = row.get("svm_grade_margin") if "svm_grade_margin" in row.index and pd.notna(row.get("svm_grade_margin")) else row.grade_margin
-        model_block = f"""
-<div class="tl-grade"><span class="tl-grade-code">{_e(grade)}</span><span>{_e(grade_name)}</span></div>
-<p class="tl-note">Random forest, primary classifier.</p>
-<dl class="tl-kv">
-<dt>Forest class probability estimate</dt><dd>{_e(probability_text)}</dd>
-<dt>SVM comparison grade</dt><dd>{_e(svm_grade)}</dd>
-<dt>SVM decision margin</dt><dd>{float(margin):.3f}</dd>
-<dt>Attack-model margin</dt><dd>{row.attack_margin:.3f}</dd>
-</dl>
-<p class="tl-note">The forest estimate is not calibrated confidence. The SVM margin is not a probability.</p>
-"""
-    else:
-        model_block = f"""
-<div class="tl-grade"><span class="tl-grade-code">{_e(grade)}</span><span>{_e(grade_name)}</span></div>
-<dl class="tl-kv">
-<dt>SVM decision margin</dt><dd>{row.grade_margin:.3f}</dd>
-<dt>Attack-model margin</dt><dd>{row.attack_margin:.3f}</dd>
-</dl>
-<p class="tl-note">Both are SVM decision margins, not probabilities.</p>
-"""
-    content_pos = int(row.content_position)
-    rarity_pos = int(row.rarity_position)
-    in_review = (content_pos if method == "TriageLens" else rarity_pos) <= capacity
-    review_chip = (
-        f'<span class="tl-chip tl-chip-on">In top {int(capacity)}</span>'
-        if in_review
-        else f'<span class="tl-chip">Outside top {int(capacity)}</span>'
-    )
-    detectors = _split(row.get("detector_ids"))
-    mitre = _split(row.get("mitre_techniques"))
-    det_html = "".join(f"<span class='tl-tag'>{_e(d)}</span>" for d in detectors[:12]) or "<span class='tl-muted'>None listed</span>"
-    mitre_html = "".join(f"<span class='tl-tag'>{_e(m)}</span>" for m in mitre[:12]) or "<span class='tl-muted'>None listed</span>"
-    extra_det = f" <span class='tl-muted'>+{len(detectors) - 12} more</span>" if len(detectors) > 12 else ""
-    extra_mitre = f" <span class='tl-muted'>+{len(mitre) - 12} more</span>" if len(mitre) > 12 else ""
+    comparison = "Models agree" if row.classifiers_agree else "Models disagree"
+    marker = "tl-agree" if row.classifiers_agree else "tl-disagree"
+    probability = row[f"forest_proba_{grade.lower()}"]
+    st.markdown(f"""
+<div class="tl-preview">
+  <div class="tl-preview-head"><span>Incident {int(row.IncidentId)}</span><b>#{int(row[position_col])}</b></div>
+  <div class="tl-muted">{_e(row.dominant_category)} &middot; Detector {_e(row.dominant_detector)}</div>
+  <div class="tl-prediction">{_e(GRADE_NAMES[grade])}</div>
+  <span class="{marker}">{comparison}</span>
+  <dl class="tl-kv">
+    <dt>Forest estimate ({_e(grade)})</dt><dd>{probability:.1%}</dd>
+    <dt>SVM grade</dt><dd>{_e(row.svm_grade)}</dd>
+    <dt>SVM margin</dt><dd>{row.svm_grade_margin:.3f}</dd>
+  </dl>
+  <div class="tl-counts"><span><b>{int(row.alert_count):,}</b>Alerts</span>
+  <span><b>{int(row.evidence_count):,}</b>Evidence</span>
+  <span><b>{int(row.entity_type_count)}</b>Entity types</span></div>
+</div>""", unsafe_allow_html=True)
 
-    st.markdown(
-        f"""
-<div class="tl-panel">
-  <div class="tl-panel-head">
-    <div><div class="tl-panel-title">Incident {_e(int(row.IncidentId))}</div>
-    <div class="tl-muted">Organisation {_e(org_id)}</div></div>
-    {review_chip}
-  </div>
-
-  <div class="tl-sec"><span class="tl-sec-h"><i class="d-model"></i>Model prediction</span>
-    {model_block}
-  </div>
-
-  <div class="tl-sec"><span class="tl-sec-h"><i class="d-model"></i>Rank position</span>
-    <div class="tl-ranks">
-      <div><span class="tl-k">TriageLens</span><span class="tl-rank">{content_pos}</span></div>
-      <div><span class="tl-k">Detector rarity</span><span class="tl-rank">{rarity_pos}</span></div>
-    </div>
-    <dl class="tl-kv">
-      <dt>Content score</dt><dd>{row.content_score:.4f}</dd>
-      <dt>Rarity percentile</dt><dd>{row.rarity_percentile:.3f}</dd>
-      <dt>Breadth percentile</dt><dd>{row.breadth_percentile:.3f}</dd>
-    </dl>
-    <p class="tl-note">Content priority combines 75% detector-rarity percentile and 25% evidence breadth.</p>
-  </div>
-
-  <div class="tl-sec"><span class="tl-sec-h"><i class="d-obs"></i>Observed evidence</span>
-    <dl class="tl-kv">
-      <dt>Evidence rows</dt><dd>{_num(row.evidence_count)}</dd>
-      <dt>Alerts</dt><dd>{_num(row.alert_count)}</dd>
-      <dt>Detectors</dt><dd>{_num(row.detector_count)}</dd>
-      <dt>Entity types</dt><dd>{_num(row.entity_type_count)}</dd>
-      <dt>Impacted evidence</dt><dd>{_num(row.impacted_evidence_count)}</dd>
-      <dt>Duration</dt><dd>{_duration(row.duration_seconds)}</dd>
-      <dt>Dominant category</dt><dd>{_e(row.dominant_category)}</dd>
-      <dt>Dominant detector</dt><dd>{_e(row.dominant_detector)}</dd>
-      <dt>First event</dt><dd>{_stamp(row.get("first_event_at"))}</dd>
-      <dt>Last event</dt><dd>{_stamp(row.get("last_event_at"))}</dd>
-    </dl>
-    <div class="tl-tags-h">Detectors</div><div class="tl-tags">{det_html}{extra_det}</div>
-    <div class="tl-tags-h">MITRE techniques</div><div class="tl-tags">{mitre_html}{extra_mitre}</div>
-  </div>
-</div>
-""",
-        unsafe_allow_html=True,
-    )
 
 def _label(value) -> str:
     text = "" if value is None else str(value)

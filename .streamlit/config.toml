@@ -10,6 +10,7 @@ gatherUsageStats = false
 toolbarMode = "minimal"
 
 [theme]
+base = "light"
 font = "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"
 headingFont = "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"
 codeFont = "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"

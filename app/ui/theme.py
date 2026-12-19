@@ -41,7 +41,7 @@ _CSS = """
 [data-testid="stAppDeployButton"] { display: none; }
 
 /* page frame: compact toolbar spacing, full analytical width */
-[data-testid="stMainBlockContainer"], .block-container { padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1440px; }
+[data-testid="stMainBlockContainer"], .block-container { padding-top: 5.25rem; padding-bottom: 3rem; max-width: 1440px; }
 [data-testid="stHeader"] { background: color-mix(in srgb, var(--tl-bg) 78%, transparent); backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); }
 
 /* type: restrained headings, no wasted workspace */
@@ -103,7 +103,7 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 
 :focus-visible { outline: 2px solid var(--tl-accent) !important; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-@media (max-width: 640px) { [data-testid="stMainBlockContainer"], .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 1.2rem; } h1 { font-size: 1.375rem !important; } }
+@media (max-width: 640px) { [data-testid="stMainBlockContainer"], .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 5.25rem; } h1 { font-size: 1.375rem !important; } }
 
 /* page header */
 .tl-page-head { margin: 0 0 1rem; }
@@ -184,7 +184,7 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 }
 /* phones: keep the page title clear of the translucent header */
 @media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"], .block-container { padding-top: 4.2rem !important; }
+  [data-testid="stMainBlockContainer"], .block-container { padding-top: 5.25rem !important; }
 }
 
 /* segmented controls never spill out of their column */
@@ -234,9 +234,42 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 @media (max-width: 700px) {
   .st-key-wide_queue { display: none !important; }
   .st-key-compact_queue { display: block; }
-  .st-key-compact_queue button { justify-content: flex-start; min-height: 44px; font-variant-numeric: tabular-nums; }
+  .st-key-compact_queue button { justify-content: flex-start !important; min-height: 44px; font-variant-numeric: tabular-nums; }
   .tl-qsum, .tl-grade { flex-wrap: wrap; gap: 6px; }
 }
+[data-testid="stMain"] { scroll-padding-top: 5.25rem; }
+[data-testid="stMainBlockContainer"] { padding-top: max(80px, 5.25rem) !important; margin-inline: auto; }
+.tl-page-head { margin: 0; }
+.tl-page-head h1 { font-size: 2rem !important; line-height: 1.25 !important; letter-spacing: -.035em; }
+.st-key-workspace-nav button { justify-content: flex-start !important; padding: .65rem .9rem; gap: .65rem; }
+.st-key-workspace-nav button[kind="primary"] { background: var(--tl-sel); color: var(--tl-accent-text); border-color: transparent; }
+.tl-brand strong { font-size: 1.25rem; }
+.tl-brand .tl-mark { width: 38px; height: 38px; }
+.tl-summary, .tl-preview-head, .tl-counts { display:flex; align-items:center; gap: 1rem; flex-wrap:wrap; }
+.tl-summary { color:var(--tl-muted); font-size:.94rem; border-top:1px solid var(--tl-hair); padding-top:14px; }
+.tl-summary strong { color:var(--tl-text); font-size:1.05rem; }
+.tl-summary span:last-child { margin-left:auto; }
+.tl-preview { background:linear-gradient(155deg,var(--tl-sel),transparent 46%),var(--tl-panel); padding:20px; border-radius:14px; border:1px solid var(--tl-hair); }
+.tl-preview-head { justify-content:space-between; font-size:1.28rem; font-weight:600; }
+.tl-preview-head b { color:var(--tl-accent-text); }
+.tl-prediction { margin:24px 0 6px; font-size:1.7rem; font-weight:600; letter-spacing:-.02em; }
+.tl-preview .tl-kv { margin:18px 0; font-size:1rem; row-gap:8px; }
+.tl-counts { justify-content:space-between; border-top:1px solid var(--tl-hair-strong); padding-top:12px; font-size:.85rem; color:var(--tl-muted); }
+.tl-counts b { display:block; font-size:1.24rem; color:var(--tl-text); }
+@media (max-width: 1060px) {
+  [data-testid="stHorizontalBlock"]:has(> div .st-key-wide_queue) { flex-wrap:wrap; }
+  [data-testid="stHorizontalBlock"]:has(> div .st-key-wide_queue) > div { min-width:100% !important; }
+}
+@media (max-width: 700px) {
+  .tl-summary { gap:4px 12px; }
+  .tl-summary span:last-child { display:none; }
+  [data-testid="stMain"] [data-testid="stRadioGroup"][aria-orientation="horizontal"] { flex-wrap:wrap; }
+}
+.st-key-workspace-nav button > div, .st-key-compact_queue button > div { justify-content: flex-start !important; width:100%; }
+.st-key-workspace-nav button p, .st-key-compact_queue button p { text-align:left; }
+.st-key-compact_queue button { margin-bottom: 5px; }
+.tl-preview { margin-bottom: 10px; }
+.tl-summary { margin-bottom: 9px; }
 </style>
 """
 
@@ -262,7 +295,7 @@ def sidebar_brand() -> None:
 
 def sidebar_closure_note() -> None:
     st.sidebar.markdown(
-        '<div class="tl-side-note"><b>Automatic closure is off</b>'
-        "No tested cutoff met the 1% confirmed-attack target. Human review stays required.</div>",
+        '<div class="tl-side-note"><b>Analyst review required</b>'
+        "Auto-close is disabled. The observed risk exceeded 1%.</div>",
         unsafe_allow_html=True,
     )
