@@ -1,4 +1,4 @@
-"""TriageLens analyst workspace. Private development demonstration."""
+"""TriageLens analyst workspace using development examples and saved evaluation results."""
 
 from __future__ import annotations
 
@@ -35,12 +35,12 @@ from app.ui import panels
 apply_theme()
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner="Loading the queue and verifying the models…")
 def resources():
     return load_ranker(), load_grading("grade"), load_grading("attack"), load_queue(), load_forest()
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner="Loading historical grades and expert ranks…")
 def replay_data():
     return load_replay()
 
@@ -53,7 +53,7 @@ def get_history():
         return None
 
 
-@st.cache_data(max_entries=8)
+@st.cache_data(max_entries=8, show_spinner="Ranking incidents and comparing predictions…")
 def ranked_org(org_id: int, revision=MODEL_REVISION, dataset=DATA_REVISION) -> pd.DataFrame:
     ranker, grade, attack, queue, forest = resources()
     ranked = rank_organisation(ranker, queue, org_id)
@@ -140,16 +140,37 @@ def overview():
     )
 
 
+def set_queue_filters(org_id, search=""):
+    """Apply the requested filters before Streamlit renders the controls."""
+    state = st.session_state
+    state[f"search-{org_id}"] = search
+    state[f"categories-{org_id}"] = []
+    state[f"focus-{org_id}"] = "All incidents"
+    state.pop("filters", None)
+
+
+def show_example(incident_id):
+    st.session_state["queue-examples"] = False
+    st.session_state["queue-organisation"] = 0
+    set_queue_filters(0, str(incident_id))
+
+
 def queue_page():
     loaded = resources()
     queue = loaded[3]
     orgs = organisations(queue)
-    panels.page_header("Incident queue")
+    with st.container(horizontal=True, vertical_alignment="center", key="queue-heading"):
+        panels.page_header("Incident queue")
+        with st.popover("Examples", icon=":material/school:", key="queue-examples", on_change="rerun"):
+            st.caption("Open an incident in organisation 0. This replaces the current filters.")
+            for incident_id, label in [(119, "Models agree"), (483, "Models disagree")]:
+                st.button(f"Incident {incident_id} · {label}", width="stretch",
+                          on_click=show_example, args=(incident_id,))
     default_org = st.session_state.get("queue_org", orgs[0])
-    org_index = orgs.index(default_org) if default_org in orgs else 0
+    st.session_state.setdefault("queue-organisation", default_org if default_org in orgs else orgs[0])
     with st.container(key="tl-toolbar"):
         c_org, c_cap, c_rank, c_reveal = st.columns([2.0, 1.5, 2.3, 1.6], vertical_alignment="bottom")
-        org_id = c_org.selectbox("Organisation", orgs, index=org_index, format_func=lambda value: f"Organisation {value}")
+        org_id = c_org.selectbox("Organisation", orgs, key="queue-organisation", format_func=lambda value: f"Organisation {value}")
         capacity_options = [5, 10, 20]
         saved_capacity = st.session_state.get("queue_capacity", 10)
         capacity_index = capacity_options.index(saved_capacity) if saved_capacity in capacity_options else 1
@@ -158,7 +179,8 @@ def queue_page():
         ranked = ranked_org(int(org_id))
         record_queue(ranked, int(org_id), capacity, method)
         st.session_state.history_on = reveal = c_reveal.toggle(
-            "Reveal expert priorities", value=st.session_state.get("history_on", False), key=f"reveal-{org_id}"
+            "Reveal expert priorities", value=st.session_state.get("history_on", False),
+            key=f"reveal-{org_id}", wrap=True,
         )
 
     position_col = "content_position" if method == "TriageLens" else "rarity_position"
@@ -170,26 +192,29 @@ def queue_page():
     saved = st.session_state.get("filters", {})
     if saved.get("org") != org_id:
         saved = {}
-    search = c_search.text_input("Search incident id", value=saved.get("search", ""), placeholder="Find incident by ID", icon=":material/search:", label_visibility="collapsed", key=f"search-{org_id}")
+    st.session_state.setdefault(f"search-{org_id}", saved.get("search", ""))
+    st.session_state.setdefault(f"categories-{org_id}", saved.get("categories", []))
+    st.session_state.setdefault(f"focus-{org_id}", saved.get("focus", "All incidents"))
+    search = c_search.text_input("Search incident ID", placeholder="Find incident by ID", icon=":material/search:", label_visibility="collapsed", key=f"search-{org_id}")
     categories = sorted(view.dominant_category.dropna().astype(str).unique())
-    chosen_categories = c_cat.multiselect("Dominant category", categories, default=saved.get("categories", []), placeholder="All categories", key=f"categories-{org_id}")
-    focus = c_focus.segmented_control("Show", ["All incidents", "Review set", "Models disagree"], label_visibility="collapsed",
-                                 default=saved.get("focus", "All incidents"), selection_mode="single", key=f"focus-{org_id}")
+    chosen_categories = c_cat.multiselect("Dominant category", categories, placeholder="All categories", key=f"categories-{org_id}")
+    focus = c_focus.segmented_control(
+        "Show", ["All incidents", "Review set", "Models disagree"], label_visibility="collapsed",
+        required=True, selection_mode="single", key=f"focus-{org_id}",
+    )
     st.session_state.filters = dict(org=org_id, search=search, categories=chosen_categories, focus=focus)
     if search or chosen_categories or focus != "All incidents":
-        if st.button("Clear filters"):
-            st.session_state.pop("filters", None)
-            for key in ("search", "categories", "focus"):
-                st.session_state.pop(f"{key}-{org_id}", None)
-            st.rerun()
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.button("Clear filters", icon=":material/filter_alt_off:", on_click=set_queue_filters, args=(org_id,))
+            if chosen_categories:
+                st.caption("Categories · " + ", ".join(chosen_categories))
     if focus == "Models disagree":
         view = view.loc[~view.classifiers_agree]
     elif focus == "Review set":
         view = view.loc[view[position_col].le(capacity)]
-    if search.strip():
-        needle = search.strip()
-        ids = view.IncidentId.astype(str)
-        view = view.loc[ids.eq(needle) if needle.isdigit() else ids.str.contains(needle, regex=False)]
+    needle = search.strip()
+    if needle:
+        view = view.loc[view.IncidentId.astype(str).eq(needle)]
     if chosen_categories:
         view = view.loc[view.dominant_category.astype(str).isin(chosen_categories)]
 
@@ -240,8 +265,6 @@ def queue_page():
     display = display.reset_index(drop=True)
     visible_budget = int(display["In review set"].sum())
     panels.queue_summary(len(ranked), len(display), int(capacity), method, visible_budget)
-    if display.empty:
-        st.info("No matching incidents. Clear the search or broaden your filters.")
     table_key = f"queue-{org_id}-{method}"
     display_signature = (int(org_id), method, tuple(int(value) for value in display["Incident"].tolist()))
     previous_signature = st.session_state.get("queue_display_signature")
@@ -252,6 +275,12 @@ def queue_page():
         st.session_state[table_key] = {"selection": {"rows": [], "columns": [], "cells": []}}
         st.session_state["last_queue_click"] = None
     st.session_state["queue_display_signature"] = display_signature
+    if display.empty:
+        if needle and not (needle.isascii() and needle.isdigit()):
+            st.info("Enter the numeric incident ID, for example 119.")
+        else:
+            st.info("No matching incidents. Clear the filters or try another incident ID.")
+        return
     if st.session_state.pop("clear_queue_row", False):
         # A list choice replaced the row click, so release the highlighted row.
         # Otherwise clicking that same row again would not count as a new click.
@@ -262,7 +291,7 @@ def queue_page():
             display,
             hide_index=True,
             width="stretch",
-            height=560,
+            height=min(560, 40 + 34 * len(display)),
             key=table_key,
             on_select="rerun",
             selection_mode="single-row",
@@ -333,31 +362,34 @@ def queue_page():
             st.rerun()
     st.session_state["last_list_pick"] = picked
     stored = st.session_state.get("selected_incident")
-    row = None
-    if stored and stored[0] == int(org_id):
-        match = ranked.loc[ranked.IncidentId.eq(stored[1])]
-        if not match.empty:
-            row = match.iloc[0]
+    row = view.iloc[0]
+    if stored and stored[0] == int(org_id) and stored[1] in visible_ids:
+        row = view.loc[view.IncidentId.eq(stored[1])].iloc[0]
+    st.session_state["selected_incident"] = (int(org_id), int(row.IncidentId))
     with panel_col:
-        if row is None and not view.empty:
-            row = view.iloc[0]
-        if row is not None:
-            if int(row.IncidentId) not in visible_ids:
-                st.caption("Selected incident is outside your filters.")
-            panels.preview(row, position_col)
-            if st.button("Investigate incident", icon=":material/arrow_forward:", type="primary", width="stretch"):
-                st.session_state.update(selected_incident=(int(org_id), int(row.IncidentId)), page="Investigation")
-                st.rerun()
-        else:
-            st.caption("Select an incident to see its evidence.")
+        panels.preview(row, position_col)
+        if st.button("Investigate incident", icon=":material/arrow_forward:", type="primary", width="stretch"):
+            st.session_state["page"] = "Investigation"
+            st.rerun()
 
 
 def investigation():
 
-    if st.button("Back to queue", icon=":material/arrow_back:"):
-        st.session_state["page"] = "Incident queue"
-        st.rerun()
     stored = st.session_state.get("selected_incident")
+    with st.container(horizontal=True, vertical_alignment="center"):
+        if st.button("Back to queue", icon=":material/arrow_back:"):
+            st.session_state["page"] = "Incident queue"
+            st.rerun()
+        org, _, ids = st.session_state.get("queue_display_signature", (None, None, ()))
+        if stored and org == stored[0] and len(ids) > 1 and stored[1] in ids:
+            offset = ids.index(stored[1])
+            if st.button("Previous", icon=":material/chevron_left:", disabled=offset == 0):
+                st.session_state["selected_incident"] = (org, ids[offset - 1])
+                st.rerun()
+            if st.button("Next", icon=":material/chevron_right:", disabled=offset == len(ids) - 1):
+                st.session_state["selected_incident"] = (org, ids[offset + 1])
+                st.rerun()
+            st.caption(f"{offset + 1:,} of {len(ids):,} in the filtered queue")
     if not stored:
         panels.page_header("Investigation", "Select an incident in the queue to open its evidence.")
         return
@@ -394,8 +426,8 @@ def investigation():
         "Last event": "" if pd.isna(row.last_event_at) else str(row.last_event_at),
     }
     st.dataframe(pd.DataFrame({"Attribute": list(attrs), "Value": ["" if v is None else str(v) for v in attrs.values()]}), hide_index=True)
-    st.caption(f"Attack-model decision margin {row.attack_margin:.3f}. This is a margin, not a probability.")
-    st.write("Analyst-review recommendation: keep this incident in analyst review. Automatic closure is disabled.")
+    st.caption(f"Attack-model decision margin {row.attack_margin:.3f}. Margins are uncalibrated.")
+    st.write("An analyst must review this incident. Automatic closure is disabled.")
     replay = get_history() if st.session_state.get("history_on") else None
     if replay is not None:
         grades, ranks = replay
@@ -696,7 +728,7 @@ if current in ("Overview", "Incident queue", "Investigation"):
     try:
         resources()
     except (OSError, ValueError, TypeError, ImportError) as error:
-        st.error("Scoring is unavailable. Check private repository access, model versions and checksums.")
+        st.error("Scoring is unavailable. Check demo data access, model versions and checksums.")
         st.caption(f"Startup check: {type(error).__name__}. Evaluation and documentation remain available.")
         st.stop()
 PAGES[current]()

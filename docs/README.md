@@ -107,7 +107,7 @@ Run `python scripts/generate_part1_figures.py` from the repository root to regen
 
 ## GitHub Pages
 
-The pages work offline with the private source ZIP. If Pages hosting is configured, it can serve `/docs` on `main`. `.nojekyll` is included, and all paths are relative.
+The pages work offline with the source ZIP. If Pages hosting is configured, it can serve `/docs` on `main`. `.nojekyll` is included, and all paths are relative.
 
 ## Fonts
 

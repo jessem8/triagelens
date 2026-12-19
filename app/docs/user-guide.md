@@ -6,7 +6,11 @@
 
 ### Try a comparison
 
-In organisation 0, search for **119**. Both models predict TP. Then search for **483**. The forest predicts TP and the SVM predicts a false positive. Open **Investigate incident** to compare the scores and inspect the evidence.
+Open **Examples** in the queue and choose **Incident 119**. Both models predict TP. Then choose **Incident 483**. The forest predicts TP and the SVM predicts a false positive. Open **Investigate incident** to compare the scores and inspect the evidence.
+
+Choose **Clear filters** to return to the full queue. Select **Review set** for the highest-ranked incidents, then open an investigation. **Previous** and **Next** follow the filtered ranking. **Back to queue** keeps your selection.
+
+Use **Pause background motion** in the sidebar for a still background. The app also respects the reduced motion setting on your device.
 
 ### Check the historical outcome
 

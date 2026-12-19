@@ -13,18 +13,20 @@ The [ranker](reports/06_recommender/README.md#reserved-organisations) gives prio
 | CRISP-DM report | [TriageLens_Rapport_Final.pdf](reports/final/TriageLens_Rapport_Final.pdf) |
 | Course notebooks | [Notebook guide](notebooks/README.md) and the six notebooks listed below |
 | Code, README and requirements | This repository, including [requirements.txt](requirements.txt) |
-| Trained models | Kept outside Git. The private handoff archive `TriageLens-modeles.zip` contains `data/part7/models`. See [model provenance](app/docs/provenance.md). |
+| Trained models | [Trained models on Hugging Face](https://huggingface.co/jessem66/triagelens-artifacts) · [Pinned files and checksums](app/docs/provenance.md) |
 | Dataset | [Microsoft GUIDE v2](https://www.kaggle.com/datasets/Microsoft/microsoft-security-incident-prediction), licence CDLA-Permissive-2.0. Download steps are in the [notebook guide](notebooks/README.md#reproduce-a-run). |
-| Private analyst app | [Open the app](https://triagelens-4cc2.streamlit.app/). It is deployed from the `part7-application` branch. |
+| Analyst app | [Open TriageLens](https://triagelens-4cc2.streamlit.app/) · [User guide](app/docs/user-guide.md) |
 | Slides | The presentation is prepared separately and is not in this repository. |
 
-## Private analyst app
+## Try the queue
 
-[Open the private app](https://triagelens-4cc2.streamlit.app/) or follow the [user guide](app/docs/user-guide.md). Interactive examples use development data. See the [model card](app/docs/model-card.md), [limitations](app/docs/limitations.md) and [attribution](app/docs/attribution.md).
+[Open the app](https://triagelens-4cc2.streamlit.app/) and choose **Examples** in the incident queue. The forest and the SVM agree on incident **119** and disagree on **483**. Select **Investigate incident** to compare their predictions. Clear the filters and turn on **Reveal expert priorities** to see which historical choices each ranking recovers.
+
+The interactive queue uses development data. **Model evaluation** shows saved results for unseen organisations. The demo data files stay private. See the [model card](app/docs/model-card.md), [limitations](app/docs/limitations.md) and [attribution](app/docs/attribution.md).
 
 ### Technical references
 
-- [Run locally](app/docs/reproducibility.md) and [deploy privately](app/docs/deployment.md)
+- [Run locally](app/docs/reproducibility.md) and [deploy the app](app/docs/deployment.md)
 - [Check the input and output contract](app/docs/io-contract.md) and [verify model provenance](app/docs/provenance.md)
 - [Monitor a release](app/docs/monitoring.md)
 

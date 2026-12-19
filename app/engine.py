@@ -69,10 +69,10 @@ def _require(path: Path) -> Path:
             repo_type="dataset" if dataset else "model",
             revision=DATA_REVISION if dataset else MODEL_REVISION,
             filename=filename,
-            token=os.environ.get("HF_TOKEN") or True,
+            token=(os.environ.get("HF_TOKEN") or True) if dataset else False,
         ))
     except Exception:
-        raise FileNotFoundError(f"Private file unavailable: {path.name}") from None
+        raise FileNotFoundError(f"Required file unavailable: {path.name}") from None
 
 
 def load_ranker() -> FrozenRanker:

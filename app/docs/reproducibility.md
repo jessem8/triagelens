@@ -1,6 +1,8 @@
 # Reproduce the demo
 
-From the repository root, use a clean Python 3.13 environment (reference version 3.13.14) and authenticate to the two [private Hugging Face repositories](provenance.md). Keep credentials outside Git.
+[Try the hosted app](https://triagelens-4cc2.streamlit.app/) without an account. The [model files](provenance.md) and [saved results](../../reports/) are public. Running the interactive queue locally also requires access to the private development data exports.
+
+From the repository root, use a clean Python 3.13 environment (reference version 3.13.14). If you have access to the demo dataset, sign in with a read-only token. Keep credentials outside Git.
 
 ```sh
 python -m pip install -r app/requirements.txt

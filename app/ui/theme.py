@@ -42,9 +42,58 @@ _CSS = """
 
 [data-testid="stAppDeployButton"] { display: none; }
 
+/* Two soft cloud layers drift behind the workspace, clear of the controls. */
+.stApp {
+  isolation: isolate;
+  --tl-mist: light-dark(#1eb8aa, #10b8ae);
+  --tl-haze: light-dark(#65a7d9, #438ec3);
+}
+.stApp::before, .stApp::after {
+  content: "";
+  position: fixed;
+  inset: -23%;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 44% 46% at 78% 19%, var(--tl-mist), transparent),
+    radial-gradient(ellipse 39% 50% at 19% 79%, var(--tl-haze), transparent);
+  mask: url("app/static/fog.svg") center / 100% 100%;
+  opacity: .38;
+  animation: tl-drift 13s -4s ease-in-out infinite alternate;
+}
+.stApp::after {
+  background:
+    radial-gradient(ellipse 38% 48% at 37% 20%, var(--tl-mist), transparent),
+    radial-gradient(ellipse 42% 54% at 85% 72%, var(--tl-haze), transparent);
+  opacity: .30;
+  animation: tl-current 17s -10s ease-in-out infinite alternate;
+}
+@keyframes tl-drift {
+  from { transform: translate3d(-13%, -4%, 0) scale(1.05); }
+  55% { transform: translate3d(1%, 6%, 0) scale(1.17); }
+  to { transform: translate3d(13%, -5%, 0) scale(1.02); }
+}
+@keyframes tl-current {
+  from { transform: translate3d(12%, 6%, 0) scale(-1.06, 1.06); }
+  to { transform: translate3d(-12%, -5%, 0) scale(-1.18, 1.18); }
+}
+@media (max-width: 700px) {
+  .stApp::before { animation-duration: 18s; }
+  .stApp::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .stApp::before, .stApp::after { animation: none; }
+  .stApp::after { display: none; }
+}
+.stApp:has(.st-key-pause-fog input:checked)::before,
+.stApp:has(.st-key-pause-fog input:checked)::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce), print {
+  .st-key-pause-fog { display: none; }
+}
+
 /* page frame: compact toolbar spacing, full analytical width */
 [data-testid="stMainBlockContainer"], .block-container { padding-top: 5.25rem; padding-bottom: 3rem; max-width: 1440px; }
-[data-testid="stHeader"] { background: color-mix(in srgb, var(--tl-bg) 78%, transparent); backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); }
+[data-testid="stHeader"] { background: linear-gradient(var(--tl-bg), transparent); }
 
 /* type: restrained headings, no wasted workspace */
 h1 { font-size: 1.625rem !important; font-weight: 600 !important; letter-spacing: -0.015em; padding: 0 0 .25rem 0 !important; }
@@ -92,7 +141,7 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 [data-testid="stMetricValue"] { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
 
 /* tables */
-[data-testid="stDataFrame"] { border-radius: var(--tl-r-panel); overflow: hidden; border: .5px solid var(--tl-hair); }
+[data-testid="stDataFrame"] { background: var(--tl-bg); border-radius: var(--tl-r-panel); overflow: hidden; border: .5px solid var(--tl-hair); }
 [data-testid="stDataFrame"] > div { border-radius: var(--tl-r-panel); }
 
 /* notices */
@@ -172,15 +221,6 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
   [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .tl-panel) { flex-wrap: wrap; }
   [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .tl-panel) > [data-testid="stColumn"] { flex: 1 1 100% !important; width: 100% !important; min-width: 100% !important; }
 }
-/* tablet: the expert-priority toggle drops to its own line instead of colliding with the ranking switch */
-@media (max-width: 1100px) {
-  [data-testid="stMain"] [class*="st-key-tl-toolbar"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
-  [data-testid="stMain"] [class*="st-key-tl-toolbar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex: 1 1 40% !important; min-width: 40% !important; }
-}
-/* phones: keep the page title clear of the translucent header */
-@media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"], .block-container { padding-top: 5.25rem !important; }
-}
 
 /* segmented controls never spill out of their column */
 [data-testid="stMain"] [data-testid="stRadioGroup"][aria-orientation="horizontal"] { max-width: 100%; }
@@ -191,11 +231,25 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
   [data-testid="stMain"] [class*="st-key-tl-toolbar"] [data-testid="stHorizontalBlock"] > div { flex: 1 1 46% !important; width: 46% !important; min-width: 46% !important; }
 }
 
-/* phones: every toolbar control gets its own line, so the ranking switch never runs into the expert-priority toggle */
+/* Keep the first review choices visible without a full screen of controls. */
 @media (max-width: 640px) {
-  [data-testid="stMain"] [class*="st-key-tl-toolbar"] [data-testid="stHorizontalBlock"] { flex-direction: column !important; flex-wrap: nowrap !important; row-gap: 10px; }
-  [data-testid="stMain"] [class*="st-key-tl-toolbar"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
-  [data-testid="stMain"] [class*="st-key-tl-toolbar"] [data-testid="stHorizontalBlock"] > div { flex: 1 1 auto !important; width: 100% !important; min-width: 100% !important; }
+  .st-key-tl-toolbar [data-testid="stHorizontalBlock"],
+  [data-testid="stHorizontalBlock"]:has(> div [class*="st-key-focus-"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8.8rem;
+    gap: .65rem;
+  }
+  .st-key-tl-toolbar [data-testid="stColumn"],
+  [data-testid="stHorizontalBlock"]:has(> div [class*="st-key-focus-"]) > [data-testid="stColumn"] {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  [data-testid="stHorizontalBlock"]:has(> div [class*="st-key-focus-"]) > div:first-child { grid-column: 1 / -1; }
+  .st-key-queue-heading h1 { font-size: 1.55rem !important; }
+}
+@media (max-width: 377px) {
+  .st-key-tl-toolbar [data-testid="stHorizontalBlock"],
+  [data-testid="stHorizontalBlock"]:has(> div [class*="st-key-focus-"]) { grid-template-columns: 1fr; }
 }
 
 /* small laptop and tablet: a narrower sidebar gives the queue table room for every column */
@@ -244,11 +298,11 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .tl-summary { color:var(--tl-muted); font-size:.94rem; border-top:1px solid var(--tl-hair); padding-top:14px; }
 .tl-summary strong { color:var(--tl-text); font-size:1.05rem; }
 .tl-summary span:last-child { margin-left:auto; }
-.tl-preview { background:linear-gradient(155deg,var(--tl-sel),transparent 46%),var(--tl-panel); padding:20px; border-radius:14px; border:1px solid var(--tl-hair); }
+.tl-preview { background:linear-gradient(155deg,var(--tl-sel),transparent 46%),var(--tl-panel); padding:16px 18px; border-radius:14px; border:1px solid var(--tl-hair); }
 .tl-preview-head { justify-content:space-between; font-size:1.28rem; font-weight:600; }
 .tl-preview-head b { color:var(--tl-accent-text); }
-.tl-prediction { margin:24px 0 6px; font-size:1.7rem; font-weight:600; letter-spacing:-.02em; }
-.tl-preview .tl-kv { margin:18px 0; font-size:1rem; row-gap:8px; }
+.tl-prediction { margin:14px 0 4px; font-size:1.6rem; font-weight:600; letter-spacing:-.02em; }
+.tl-preview .tl-kv { margin:13px 0; font-size:1rem; row-gap:6px; }
 .tl-counts { justify-content:space-between; border-top:1px solid var(--tl-hair-strong); padding-top:12px; font-size:.85rem; color:var(--tl-muted); }
 .tl-counts b { display:block; font-size:1.24rem; color:var(--tl-text); }
 @media (max-width: 1060px) {
@@ -277,7 +331,14 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .tl-snapshot dt { font-weight: 400; color: var(--tl-muted); }
 .tl-snapshot dd { text-align: right; margin:0; font-weight:600; }
 .tl-snapshot progress { display:block; width:100%; height:6px; accent-color:var(--tl-accent); }
-.tl-human { color:var(--tl-accent-text); font-weight:600; font-size:.88rem; margin:.9rem .45rem; }
+.tl-human { color:var(--tl-accent-text); font-weight:600; font-size:.88rem; margin:.4rem .45rem; }
+.st-key-pause-fog { padding-inline:.45rem; }
+@media (min-width: 701px) and (max-height: 820px) {
+  [data-testid="stMainBlockContainer"] { padding-top: 4.25rem !important; }
+  .st-key-workspace-nav button { padding-block:.4rem; }
+  .tl-snapshot { margin-top:.5rem; padding-top:.75rem; }
+  .tl-snapshot dl { margin:.7rem 0; gap:.34rem .5rem; }
+}
 .st-key-reader { max-width: 76ch; }
 .st-key-reader [role="tablist"] { flex-wrap: wrap; height:auto; gap:.35rem 1.3rem; }
 .st-key-reader [role="tabpanel"] { padding-top: 1rem; line-height:1.6; }
@@ -319,3 +380,4 @@ def sidebar_snapshot(snapshot):
 </section>
 """, unsafe_allow_html=True)
     st.sidebar.markdown('<div class="tl-human">Human review enabled</div>', unsafe_allow_html=True)
+    st.sidebar.toggle("Pause background motion", key="pause-fog", wrap=True)
