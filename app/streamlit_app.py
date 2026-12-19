@@ -204,11 +204,16 @@ def queue_page():
         )
 
     display = display.reset_index(drop=True)
+    table_key = f"queue-{org_id}-{method}"
+    if st.session_state.pop("clear_queue_row", False):
+        # A list choice replaced the row click, so release the highlighted row.
+        # Otherwise clicking that same row again would not count as a new click.
+        st.session_state[table_key] = {"selection": {"rows": [], "columns": [], "cells": []}}
     event = st.dataframe(
         display,
         hide_index=True,
         width="stretch",
-        key=f"queue-{org_id}-{method}",
+        key=table_key,
         on_select="rerun",
         selection_mode="single-row",
     )
@@ -241,6 +246,10 @@ def queue_page():
     previous_pick = st.session_state.get("last_list_pick")
     if picked is not None and picked != previous_pick and not row_changed:
         st.session_state["selected_incident"] = (int(org_id), int(picked))
+        if selected_rows:
+            st.session_state["last_list_pick"] = picked
+            st.session_state["clear_queue_row"] = True
+            st.rerun()
     st.session_state["last_list_pick"] = picked
     stored = st.session_state.get("selected_incident")
     if stored and stored[0] == int(org_id):
