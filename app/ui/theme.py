@@ -11,6 +11,8 @@ Call `sidebar_brand()` once at the top of the sidebar.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import streamlit as st
 
 _CSS = """
@@ -55,8 +57,7 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 [data-testid="stSidebar"] { background: color-mix(in srgb, var(--tl-side) 82%, transparent) !important; backdrop-filter: saturate(160%) blur(24px); -webkit-backdrop-filter: saturate(160%) blur(24px); border-right: .5px solid var(--tl-hair); }
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: .5rem; }
 .tl-brand { display: flex; align-items: center; gap: 10px; padding: 6px 4px 14px; }
-.tl-brand .tl-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--tl-accent); color: #fff; display: grid; place-items: center; flex: none; }
-.tl-brand .tl-mark svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tl-brand .tl-mark { display: flex; flex: none; }
 .tl-brand strong { display: block; font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; line-height: 1.15; }
 .tl-brand span { display: block; font-size: .78rem; color: var(--tl-muted); line-height: 1.15; }
 .tl-side-note { margin-top: 14px; padding: 10px 12px; border-radius: var(--tl-r-ctl); font-size: .8125rem; line-height: 1.35;
@@ -244,7 +245,7 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .st-key-workspace-nav button { justify-content: flex-start !important; padding: .65rem .9rem; gap: .65rem; }
 .st-key-workspace-nav button[kind="primary"] { background: var(--tl-sel); color: var(--tl-accent-text); border-color: transparent; }
 .tl-brand strong { font-size: 1.25rem; }
-.tl-brand .tl-mark { width: 38px; height: 38px; }
+.tl-brand .tl-mark svg { width: 40px; height: 40px; }
 .tl-summary, .tl-preview-head, .tl-counts { display:flex; align-items:center; gap: 1rem; flex-wrap:wrap; }
 .tl-summary { color:var(--tl-muted); font-size:.94rem; border-top:1px solid var(--tl-hair); padding-top:14px; }
 .tl-summary strong { color:var(--tl-text); font-size:1.05rem; }
@@ -278,10 +279,7 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 </style>
 """
 
-_MARK = (
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/>'
-    '<path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/></svg>'
-)
+_MARK = (Path(__file__).parents[1] / "static/triagelens.svg").read_text(encoding="utf-8").strip()
 
 
 def apply_theme() -> None:
@@ -292,7 +290,7 @@ def apply_theme() -> None:
 def sidebar_brand() -> None:
     """Brand lockup and the standing closure-safety note for the sidebar."""
     st.sidebar.markdown(
-        f'<div class="tl-brand"><div class="tl-mark">{_MARK}</div>'
+        f'<div class="tl-brand"><div class="tl-mark" aria-hidden="true">{_MARK}</div>'
         '<div><strong>TriageLens</strong><span>Incident review</span></div></div>',
         unsafe_allow_html=True,
     )
