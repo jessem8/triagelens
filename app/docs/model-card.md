@@ -1,9 +1,17 @@
-# Model card
+## How the queue is ranked
 
-TriageLens helps analysts decide what to review first. Priority combines detector rarity (75%) with evidence breadth (25%). Both are percentiles against the frozen development history. Breadth averages alert and entity-type percentiles.
+TriageLens weights detector rarity at **75%** and evidence breadth at **25%**. Breadth combines alert count and the number of entity types. Each measure is compared with the development history.
 
-The Part 4b random forest predicts true positive (TP), benign positive (BP) or false positive (FP). Its class estimates are uncalibrated. The original linear SVM provides a second grade and a decision margin. A separate binary SVM supplies the attack margin. Neither SVM sets priority.
+### How to read a prediction
 
-Across 188,378 incidents from 1,144 reserved organisations, grade macro-F1 was 0.4734 for the forest, 0.4324 for detector lookup and 0.4261 for the grade SVM. Both classifiers missed 0.60. The forest also uses technique features, so this comparison reflects both features and algorithms.
+The random forest predicts a true positive (TP), benign positive (BP) or false positive (FP). Its class estimates are uncalibrated. The linear SVM gives a comparison grade and a decision margin. A separate SVM estimates the attack margin. Neither classifier determines queue position.
 
-At the fixed diagnostic cutoff, 59 of 1,256 proposed closures were attacks (4.70%). The safety limit was 1%. Keep every incident in analyst review.
+### Results on unseen organisations
+
+| Grading method | Macro-F1 |
+| --- | ---: |
+| Random forest | 0.4734 |
+| Detector lookup | 0.4324 |
+| Linear SVM | 0.4261 |
+
+These results cover 188,378 incidents across 1,144 organisations. Both classifiers fell short of the 0.60 target. The forest also uses technique features, so the comparison reflects differences in both inputs and algorithms.

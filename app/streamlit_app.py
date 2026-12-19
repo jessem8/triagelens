@@ -29,7 +29,7 @@ from app.engine import (
 st.set_page_config(page_title="TriageLens", page_icon=ROOT / "app/static/triagelens.svg", layout="wide")
 
 from app.ui import apply_theme, sidebar_brand
-from app.ui.theme import sidebar_closure_note
+from app.ui.theme import sidebar_snapshot
 from app.ui import panels
 
 apply_theme()
@@ -77,15 +77,35 @@ def ranked_org(org_id: int, revision=MODEL_REVISION, dataset=DATA_REVISION) -> p
     return ranked
 
 
+def record_queue(ranked, org_id, capacity, method):
+    state = st.session_state
+    if state.get("active_org") != org_id:
+        state.update(active_org=org_id, selected_incident=None, history_on=False,
+                     last_list_pick=None, last_queue_click=None)
+    state.update(queue_org=org_id, queue_capacity=capacity, ranking_method=method)
+    position = "content_position" if method == "TriageLens" else "rarity_position"
+    review = ranked.loc[ranked[position].le(capacity)]
+    state.snapshot = {
+        "org": org_id, "method": method, "total": len(ranked), "capacity": capacity,
+        "disagreements": int((~ranked.classifiers_agree).sum()),
+        "predicted_tp": int(review.predicted_grade.eq("TP").sum()),
+        "reviewed": len(review),
+    }
+    return review
+
+
 def overview():
     panels.page_header("Review workload", "Choose an organisation and set how many incidents you can review.")
     queue = resources()[3]
     orgs = organisations(queue)
-    org_id = st.selectbox("Organisation", orgs, format_func=lambda value: f"Organisation {value}", key="overview_org")
-    capacity = st.radio("Review capacity", [5, 10, 20], index=1, horizontal=True, key="overview_capacity")
+    org_id = st.selectbox("Organisation", orgs, index=orgs.index(st.session_state.get("queue_org", orgs[0])), format_func=lambda value: f"Organisation {value}", key="overview_org")
+    options = [5, 10, 20]
+    capacity = st.radio("Review capacity", options, index=options.index(st.session_state.get("queue_capacity", 10)),
+                        horizontal=True, key="overview_capacity")
     ranked = ranked_org(int(org_id))
-    review = ranked.loc[ranked.content_position.le(capacity)]
-    st.subheader(f"First {capacity} reviews \u00b7 Organisation {org_id}")
+    method = st.session_state.get("ranking_method", "TriageLens")
+    review = record_queue(ranked, int(org_id), capacity, method)
+    st.subheader(f"{method} top {capacity} \u00b7 Organisation {org_id}")
     a, b, c = st.columns(3)
     a.metric("Incidents in this queue", f"{len(ranked):,}")
     b.metric("Review slots", capacity)
@@ -93,8 +113,6 @@ def overview():
     grades = review.predicted_grade.value_counts().reindex(["TP", "BP", "FP"], fill_value=0)
     if st.button("Open incident queue", type="primary"):
         st.session_state["page"] = "Incident queue"
-        st.session_state["queue_org"] = int(org_id)
-        st.session_state["queue_capacity"] = int(capacity)
         st.rerun()
     left, right = st.columns(2, gap="large")
     with left:
@@ -115,7 +133,6 @@ def overview():
         "At the same workload, TriageLens matched 47.03% of expert top-ten choices and detector rarity matched 31.89%, "
         "a difference of 168 expert matches."
     )
-    panels.closure_notice()
     st.subheader("Demonstration data")
     st.write(
         "Interactive scoring uses the 388 development organisations and 167,951 eligible queue incidents. "
@@ -137,17 +154,13 @@ def queue_page():
         saved_capacity = st.session_state.get("queue_capacity", 10)
         capacity_index = capacity_options.index(saved_capacity) if saved_capacity in capacity_options else 1
         capacity = c_cap.radio("Review capacity", capacity_options, index=capacity_index, horizontal=True)
-        st.session_state["queue_capacity"] = int(capacity)
         method = c_rank.radio("Ranking", ["TriageLens", "Detector rarity"], index=int(st.session_state.get("ranking_method") == "Detector rarity"), horizontal=True)
-        if st.session_state.get("active_org") != int(org_id):
-            st.session_state.update(active_org=int(org_id), selected_incident=None, history_on=False,
-                                    last_list_pick=None, last_queue_click=None)
-        reveal = c_reveal.toggle("Reveal expert priorities", value=st.session_state.get("history_on", False),
-                                 key=f"reveal-{org_id}")
-        st.session_state.update(history_on=reveal, ranking_method=method)
-    st.session_state["queue_org"] = int(org_id)
+        ranked = ranked_org(int(org_id))
+        record_queue(ranked, int(org_id), capacity, method)
+        st.session_state.history_on = reveal = c_reveal.toggle(
+            "Reveal expert priorities", value=st.session_state.get("history_on", False), key=f"reveal-{org_id}"
+        )
 
-    ranked = ranked_org(int(org_id))
     position_col = "content_position" if method == "TriageLens" else "rarity_position"
     score_col = "content_score" if method == "TriageLens" else "rarity_score"
     view = ranked.sort_values(position_col).copy()
@@ -641,26 +654,21 @@ def evaluation():
         )
 
     st.link_button("Open the project reports", "https://github.com/jessem8/triagelens/tree/main/reports")
-    st.subheader("Artifacts")
-    st.caption(f"Private model revision {MODEL_REVISION[:10]} \u00b7 Demo revision {DATA_REVISION[:10]}")
 
 
 def documentation():
-    panels.page_header("Documentation", "Model card, user guide, monitoring, contracts, deployment, provenance and limitations.")
+    panels.page_header("Documentation")
     docs = Path(__file__).resolve().parent / "docs"
     pages = {
-        "Model card": "model-card.md",
         "User guide": "user-guide.md",
-        "Monitoring": "monitoring.md",
-        "Inputs and outputs": "io-contract.md",
-        "Deployment": "deployment.md",
-        "Provenance": "provenance.md",
-        "Reproducibility": "reproducibility.md",
+        "Model card": "model-card.md",
         "Limitations": "limitations.md",
         "Attribution": "attribution.md",
     }
-    choice = st.selectbox("Document", list(pages))
-    st.markdown((docs / pages[choice]).read_text(encoding="utf-8"))
+    with st.container(key="reader"):
+        for tab, filename in zip(st.tabs(list(pages)), pages.values()):
+            with tab:
+                st.markdown((docs / filename).read_text(encoding="utf-8"))
 
 
 PAGES = {
@@ -684,7 +692,6 @@ with st.sidebar.container(key="workspace-nav", gap="small"):
                      type="primary" if page == current else "tertiary", key=f"nav-{page}"):
             st.session_state["page"] = page
             st.rerun()
-sidebar_closure_note()
 if current in ("Overview", "Incident queue", "Investigation"):
     try:
         resources()
@@ -693,3 +700,4 @@ if current in ("Overview", "Incident queue", "Investigation"):
         st.caption(f"Startup check: {type(error).__name__}. Evaluation and documentation remain available.")
         st.stop()
 PAGES[current]()
+sidebar_snapshot(st.session_state.get("snapshot"))

@@ -60,9 +60,6 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .tl-brand .tl-mark { display: flex; flex: none; }
 .tl-brand strong { display: block; font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; line-height: 1.15; }
 .tl-brand span { display: block; font-size: .78rem; color: var(--tl-muted); line-height: 1.15; }
-.tl-side-note { margin-top: 14px; padding: 10px 12px; border-radius: var(--tl-r-ctl); font-size: .8125rem; line-height: 1.35;
-  background: color-mix(in srgb, #ff832b 14%, transparent); color: light-dark(#8a3800, #ffb784); }
-.tl-side-note b { display: block; font-weight: 600; }
 
 /* sidebar nav: a source-style list instead of radio dots */
 [data-testid="stSidebar"] [role="radiogroup"] { gap: 2px; }
@@ -126,9 +123,6 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .tl-bar > span { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--tl-text) 38%, transparent); }
 .tl-ev-accent .tl-bar > span { background: var(--tl-accent); }
 
-.tl-closure { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: var(--tl-r-ctl); background: color-mix(in srgb, #ff832b 12%, transparent); color: var(--tl-text); font-size: .9rem; line-height: 1.4; margin: .75rem 0 .25rem; }
-.tl-closure b { font-weight: 600; color: light-dark(#8a3800, #ffb784); }
-.tl-closure-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff832b; margin-top: .45em; flex: none; }
 
 /* queue summary line */
 .tl-qsum { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 6px 2px 2px; }
@@ -276,6 +270,18 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
   [data-testid="stHorizontalBlock"]:has(> div [class*="st-key-focus-"]) > div:first-child { flex: 1 0 100% !important; }
   .st-key-workspace-nav button { padding-inline: 8px; }
 }
+.tl-snapshot { border-top: 1px solid var(--tl-hair-strong); margin: 1.15rem 0 0; padding: 1.2rem .45rem 0; }
+.tl-snapshot h3 { font-size: 1.1rem !important; padding: 0 !important; line-height: 1.4; }
+.tl-snapshot small { display:block; font-size: .88rem; color: var(--tl-muted); margin-bottom: 1rem; }
+.tl-snapshot dl { display:grid; grid-template-columns: minmax(0,1fr) auto; gap:.55rem .6rem; font-size:.92rem; margin: 1rem 0; }
+.tl-snapshot dt { font-weight: 400; color: var(--tl-muted); }
+.tl-snapshot dd { text-align: right; margin:0; font-weight:600; }
+.tl-snapshot progress { display:block; width:100%; height:6px; accent-color:var(--tl-accent); }
+.tl-human { color:var(--tl-accent-text); font-weight:600; font-size:.88rem; margin:.9rem .45rem; }
+.st-key-reader { max-width: 76ch; }
+.st-key-reader [role="tablist"] { flex-wrap: wrap; height:auto; gap:.35rem 1.3rem; }
+.st-key-reader [role="tabpanel"] { padding-top: 1rem; line-height:1.6; }
+.st-key-reader h2 { font-size:1.35rem !important; }
 </style>
 """
 
@@ -296,9 +302,20 @@ def sidebar_brand() -> None:
     )
 
 
-def sidebar_closure_note() -> None:
-    st.sidebar.markdown(
-        '<div class="tl-side-note"><b>Analyst review required</b>'
-        "Auto-close is disabled. The observed risk exceeded 1%.</div>",
-        unsafe_allow_html=True,
-    )
+def sidebar_snapshot(snapshot):
+    """Show the active queue independently of the display filters."""
+    if snapshot:
+        st.sidebar.markdown(f"""
+<section class="tl-snapshot" aria-label="Queue snapshot">
+  <h3>Queue snapshot</h3>
+  <small>Organisation {snapshot['org']} &middot; {snapshot['method']}</small>
+  <dl>
+    <dt>Eligible incidents</dt><dd>{snapshot['total']:,}</dd>
+    <dt>Review capacity</dt><dd>{snapshot['capacity']}</dd>
+    <dt>Model disagreements</dt><dd>{snapshot['disagreements']:,}</dd>
+  </dl>
+  <small>Predicted TP in review &nbsp; <b>{snapshot['predicted_tp']} of {snapshot['reviewed']}</b></small>
+  <progress aria-label="Predicted true positives in review" value="{snapshot['predicted_tp']}" max="{snapshot['reviewed']}"></progress>
+</section>
+""", unsafe_allow_html=True)
+    st.sidebar.markdown('<div class="tl-human">Human review enabled</div>', unsafe_allow_html=True)

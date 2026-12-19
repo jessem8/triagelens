@@ -1,5 +1,11 @@
-# Limitations
+## What the demo can show
 
-The interactive queues contain 167,951 development incidents from 388 organisations and can overlap model training. They cannot establish generalisation. Results from 111 unseen ranking queues appear only as saved aggregates. Expert priority and confirmed attack detection answer different questions.
+The interactive queues contain 167,951 development incidents from 388 organisations. Some examples overlap training data. Use **Model evaluation** for the separate ranking results from 111 unseen organisations.
 
-These are incident snapshots. Performance at the first alert is unknown. A model disagreement calls for analyst review. Automatic closure remains disabled. Tinker is a separate academic experiment.
+### Priority and risk
+
+Expert agreement measures which incidents analysts prioritised. A high rank does not establish that an attack occurred. The models use incident snapshots, so performance at the first alert remains unknown.
+
+### Human review
+
+Every incident stays with an analyst. See **Model evaluation** under **Closure safety** for the evidence behind this decision.

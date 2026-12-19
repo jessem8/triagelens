@@ -1,5 +1,7 @@
-# Attribution
+## Data and software
 
-Microsoft GUIDE supplies the incident snapshots and expert ranks under CDLA-Permissive-2.0. Raw rows stay outside Git. The project uses Streamlit, Plotly and scikit-learn. Source Sans 3 is distributed under the SIL Open Font License in docs/assets/fonts/OFL.txt.
+Microsoft GUIDE provides the incident snapshots and expert rankings under CDLA-Permissive-2.0.
 
-ORION TRIAGE was a visual reference only. Its data and scoring rules are not used here.
+TriageLens uses scikit-learn for modelling, Streamlit for the analyst workspace and Plotly for interactive charts.
+
+Source Sans 3 is distributed under the SIL Open Font License.
