@@ -114,8 +114,22 @@ def load_grading(target: str) -> dict:
     return payload
 
 
+DATA_SHA256 = {
+    "demo_queue.parquet": "a01e971de3586a1aec0375a06173ac8973183981918760e49bae729c87e8171c",
+    "demo_grades.parquet": "1f8bd1e9b381bc2da24cb8d9ce481be46fdc8baf8cc80ffde65144bb3788c5eb",
+    "expert_ranks.parquet": "463cf6924d954241b641c078452660c73a1f5e417ba4b7671d4e2dea748dcfad",
+}
+
+
+def _checked_data(name: str) -> Path:
+    path = _require(DATA_DIR / name)
+    if file_sha256(path) != DATA_SHA256[name]:
+        raise ValueError(f"The demonstration file {name} does not match its recorded checksum.")
+    return path
+
+
 def load_queue() -> pd.DataFrame:
-    queue = pd.read_parquet(_require(DATA_DIR / "demo_queue.parquet"))
+    queue = pd.read_parquet(_checked_data("demo_queue.parquet"))
     leaked = {"IncidentGrade", "QueueRank"}.intersection(queue.columns)
     if leaked:
         raise ValueError("Demonstration queue contains evaluation labels.")
@@ -123,8 +137,8 @@ def load_queue() -> pd.DataFrame:
 
 
 def load_replay() -> tuple[pd.DataFrame, pd.DataFrame]:
-    grades = pd.read_parquet(_require(DATA_DIR / "demo_grades.parquet"))
-    ranks = pd.read_parquet(_require(DATA_DIR / "expert_ranks.parquet"))
+    grades = pd.read_parquet(_checked_data("demo_grades.parquet"))
+    ranks = pd.read_parquet(_checked_data("expert_ranks.parquet"))
     return grades, ranks
 
 
