@@ -1,8 +1,58 @@
+# TriageLens analyst workspace theme. Owner: design (app/ui).
 [server]
 headless = true
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
 
 [client]
 toolbarMode = "minimal"
+
+[theme]
+font = "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"
+headingFont = "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"
+codeFont = "'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"
+baseFontSize = 15
+baseRadius = "8px"
+buttonRadius = "8px"
+
+[[theme.fontFaces]]
+family = "Source Sans 3"
+url = "app/static/SourceSans3-Regular.ttf"
+weight = "400 500"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Source Sans 3"
+url = "app/static/SourceSans3-Semibold.ttf"
+weight = "600 700"
+style = "normal"
+
+[theme.light]
+primaryColor = "#007d79"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5f6"
+textColor = "#161616"
+borderColor = "#e3e4e6"
+dataframeHeaderBackgroundColor = "#f4f5f6"
+linkColor = "#005d5d"
+
+[theme.light.sidebar]
+backgroundColor = "#f1f2f3"
+secondaryBackgroundColor = "#e6e8e9"
+borderColor = "#e0e1e3"
+
+[theme.dark]
+primaryColor = "#08bdba"
+backgroundColor = "#1b1c1e"
+secondaryBackgroundColor = "#242527"
+textColor = "#f4f4f4"
+borderColor = "#343538"
+dataframeHeaderBackgroundColor = "#242527"
+linkColor = "#3ddbd9"
+
+[theme.dark.sidebar]
+backgroundColor = "#151617"
+secondaryBackgroundColor = "#26272a"
+borderColor = "#2a2b2e"

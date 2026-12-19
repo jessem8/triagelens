@@ -1,8 +1,9 @@
 """Model access for the TriageLens analyst application.
 
-Loads the frozen Part 6 content ranker and reconstructed Part 4 grading
-pipelines, scores complete organisation queues, and keeps expert ranks and
-analyst grades out of every model input.
+Loads the frozen Part 6 content ranker, the reconstructed Part 4 grading
+pipelines, and the development-only Part 4b forest export. Scores complete
+organisation queues, and keeps expert ranks and analyst grades out of every
+model input.
 """
 
 from __future__ import annotations
@@ -126,6 +127,60 @@ GRADING_SHA256 = {
     "grade": "b6121919f0073d8c3136e313534ffb8e0b37e7a201d64845c52b3bc932150039",
     "attack": "eae8c03d370f9d7597516a82ed563ffb1843b33bd2e59c1bb9e642cf2e315ee4",
 }
+
+
+FOREST_SHA256 = "acc9f1473d55f1b5fa836a2534880117c6d0b6f7befaf484e6d26f3044e17356"
+FOREST_INPUTS = (
+    "evidence_count",
+    "alert_count",
+    "detector_count",
+    "entity_type_count",
+    "impacted_evidence_count",
+    "duration_seconds",
+    "missing_timestamp_count",
+    "dominant_category",
+    "dominant_detector",
+    "detector_ids",
+    "mitre_techniques",
+)
+
+
+def load_forest() -> dict:
+    """Load the development-only Part 4b forest export after checking its checksum."""
+    path = _require(ARTIFACT_DIR / "forest.joblib")
+    if file_sha256(path) != FOREST_SHA256:
+        raise ValueError("The Part 4b forest checksum does not match the recorded export.")
+    manifest_path = ARTIFACT_DIR / "forest_manifest.json"
+    if manifest_path.is_file():
+        recorded = json.loads(manifest_path.read_text())
+        if recorded.get("bundle_sha256") != FOREST_SHA256:
+            raise ValueError("The forest manifest checksum does not match the recorded export.")
+    bundle = joblib.load(path)
+    if not isinstance(bundle, dict) or "pipeline" not in bundle or "rates" not in bundle:
+        raise TypeError("The forest artifact is not a Part 4b bundle.")
+    classes = tuple(str(value) for value in bundle["pipeline"].classes_)
+    if classes != ("BenignPositive", "FalsePositive", "TruePositive"):
+        raise ValueError("The forest class order differs from the frozen recipe.")
+    return bundle
+
+
+def score_forest(bundle: dict, frame: pd.DataFrame):
+    """Predict grades and class probability estimates. Grades are not model inputs."""
+    if "IncidentGrade" in frame.columns or "QueueRank" in frame.columns:
+        raise ValueError("Pass incident features with the grade and expert rank removed.")
+    prepared = frame.copy()
+    if "missing_timestamp_count" not in prepared.columns:
+        # Every incident in the audited development export has missing_timestamp_count 0.
+        # The demonstration queue is a subset of that export and does not carry the column.
+        prepared["missing_timestamp_count"] = 0
+    missing = [name for name in FOREST_INPUTS if name not in prepared.columns]
+    if missing:
+        raise ValueError("Missing forest inputs: " + ", ".join(missing))
+    raw = prepared.loc[:, list(FOREST_INPUTS)].reset_index(drop=True)
+    features = bundle["rates"].transform(raw)
+    predictions = bundle["pipeline"].predict(features)
+    probabilities = bundle["pipeline"].predict_proba(features)
+    return predictions, probabilities
 
 
 def load_grading(target: str) -> dict:
