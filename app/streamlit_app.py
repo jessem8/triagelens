@@ -205,6 +205,15 @@ def queue_page():
 
     display = display.reset_index(drop=True)
     table_key = f"queue-{org_id}-{method}"
+    display_signature = (int(org_id), method, tuple(int(value) for value in display["Incident"].tolist()))
+    previous_signature = st.session_state.get("queue_display_signature")
+    if previous_signature is not None and previous_signature != display_signature:
+        # The visible rows changed, so a remembered row index no longer names the
+        # incident that was clicked. Drop the positional highlight and keep the
+        # selected incident id.
+        st.session_state[table_key] = {"selection": {"rows": [], "columns": [], "cells": []}}
+        st.session_state["last_queue_click"] = None
+    st.session_state["queue_display_signature"] = display_signature
     if st.session_state.pop("clear_queue_row", False):
         # A list choice replaced the row click, so release the highlighted row.
         # Otherwise clicking that same row again would not count as a new click.
