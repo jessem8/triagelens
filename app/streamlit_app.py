@@ -31,6 +31,7 @@ st.set_page_config(page_title="TriageLens", page_icon=ROOT / "app/static/triagel
 from app.ui import apply_theme, sidebar_brand
 from app.ui.theme import sidebar_snapshot
 from app.ui import panels
+from app.ui.queue_table import incident_rows
 
 apply_theme()
 
@@ -81,7 +82,7 @@ def record_queue(ranked, org_id, capacity, method):
     state = st.session_state
     if state.get("active_org") != org_id:
         state.update(active_org=org_id, selected_incident=None, history_on=False,
-                     last_list_pick=None, last_queue_click=None)
+                     filters={})
     state.update(queue_org=org_id, queue_capacity=capacity, ranking_method=method)
     position = "content_position" if method == "TriageLens" else "rarity_position"
     review = ranked.loc[ranked[position].le(capacity)]
@@ -162,13 +163,14 @@ def queue_page():
     with st.container(horizontal=True, vertical_alignment="center", key="queue-heading"):
         panels.page_header("Incident queue")
         with st.popover("Examples", icon=":material/school:", key="queue-examples", on_change="rerun"):
-            st.caption("Open an incident in organisation 0. This replaces the current filters.")
+            st.caption("Compare the classifiers on two incidents from organisation 0. This replaces your filters.")
             for incident_id, label in [(119, "Models agree"), (483, "Models disagree")]:
                 st.button(f"Incident {incident_id} · {label}", width="stretch",
                           on_click=show_example, args=(incident_id,))
+            st.caption("For the ranking example in the report, select organisation 338, ten slots and Reveal expert priorities.")
     default_org = st.session_state.get("queue_org", orgs[0])
     st.session_state.setdefault("queue-organisation", default_org if default_org in orgs else orgs[0])
-    with st.container(key="tl-toolbar"):
+    with st.container(key="tl-toolbar", border=True):
         c_org, c_cap, c_rank, c_reveal = st.columns([2.0, 1.5, 2.3, 1.6], vertical_alignment="bottom")
         org_id = c_org.selectbox("Organisation", orgs, key="queue-organisation", format_func=lambda value: f"Organisation {value}")
         capacity_options = [5, 10, 20]
@@ -187,7 +189,7 @@ def queue_page():
     score_col = "content_score" if method == "TriageLens" else "rarity_score"
     view = ranked.sort_values(position_col).copy()
 
-    c_focus, c_search, c_filter = st.columns([2.2, 1.5, 1], vertical_alignment="center")
+    c_focus, c_search, c_filter = st.columns([2.0, 1.4, .9], vertical_alignment="center")
     c_cat = c_filter.popover("Categories", icon=":material/filter_list:", width="stretch")
     saved = st.session_state.get("filters", {})
     if saved.get("org") != org_id:
@@ -265,107 +267,36 @@ def queue_page():
     display = display.reset_index(drop=True)
     visible_budget = int(display["In review set"].sum())
     panels.queue_summary(len(ranked), len(display), int(capacity), method, visible_budget)
-    table_key = f"queue-{org_id}-{method}"
-    display_signature = (int(org_id), method, tuple(int(value) for value in display["Incident"].tolist()))
-    previous_signature = st.session_state.get("queue_display_signature")
-    if previous_signature is not None and previous_signature != display_signature:
-        # The visible rows changed, so a remembered row index no longer names the
-        # incident that was clicked. Drop the positional highlight and keep the
-        # selected incident id.
-        st.session_state[table_key] = {"selection": {"rows": [], "columns": [], "cells": []}}
-        st.session_state["last_queue_click"] = None
-    st.session_state["queue_display_signature"] = display_signature
-    if display.empty:
+    ids = tuple(int(value) for value in display["Incident"])
+    st.session_state["queue_display_signature"] = (int(org_id), method, ids)
+    if not ids:
+        st.session_state["selected_incident"] = None
         if needle and not (needle.isascii() and needle.isdigit()):
             st.info("Enter the numeric incident ID, for example 119.")
         else:
             st.info("No matching incidents. Clear the filters or try another incident ID.")
         return
-    if st.session_state.pop("clear_queue_row", False):
-        # A list choice replaced the row click, so release the highlighted row.
-        # Otherwise clicking that same row again would not count as a new click.
-        st.session_state[table_key] = {"selection": {"rows": [], "columns": [], "cells": []}}
-    table_col, panel_col = st.columns([2.6, 1], gap="medium")
-    with table_col.container(key="wide_queue"):
-        event = st.dataframe(
-            display,
-            hide_index=True,
-            width="stretch",
-            height=min(560, 40 + 34 * len(display)),
-            key=table_key,
-            on_select="rerun",
-            selection_mode="single-row",
-            row_height=34,
-            column_config={
-                "Position": st.column_config.NumberColumn("#", width=40, pinned=True, help="Position in the full organisation queue."),
-                "Incident": st.column_config.NumberColumn(format="%d", width=64),
-                "Priority score": (
-                    st.column_config.ProgressColumn(
-                        format="%.3f", min_value=0.0, max_value=1.0, width=100, help="Content priority score, from 0 to 1."
-                    )
-                    if method == "TriageLens"
-                    else st.column_config.NumberColumn(
-                        format="%.3f", width=100, help="Detector-rarity score. It is not on a 0 to 1 scale, so it is shown as a number."
-                    )
-                ),
-                "Predicted grade": st.column_config.TextColumn("Grade", width=52, help="Predicted grade: TP, BP or FP."),
-                "Category": st.column_config.TextColumn(width=88),
-                "Detector": st.column_config.TextColumn(width=62),
-                "Alerts": st.column_config.NumberColumn(format="%d", width=56),
-                "In review set": st.column_config.CheckboxColumn("Review", width=56, help="Inside the review capacity."),
-            },
-        )
-    with table_col.container(key="compact_queue"):
-        if len(display):
-            pages = (len(display) + 9) // 10
-            page = st.selectbox("Queue page", range(1, pages + 1), format_func=lambda i: f"{i} of {pages}")
-            for _, item in display.iloc[(page-1)*10:page*10].iterrows():
-                incident = int(item["Incident"])
-                label = f"#{item.Position}   \u00b7   Incident {incident}   \u00b7   {item['Predicted grade']}"
-                if item["In review set"]:
-                    label += "   \u00b7   Review"
-                if st.button(label, key=f"compact-{org_id}-{incident}", width="stretch"):
-                    st.session_state.update(selected_incident=(int(org_id), incident), page="Investigation")
-                    st.rerun()
-    selected_rows = list(event.selection.rows)
-    clicked_id = None
-    if selected_rows:
-        row_index = int(selected_rows[0])
-        if 0 <= row_index < len(display):
-            clicked_id = int(display.iloc[row_index]["Incident"])
-    click_marker = None if clicked_id is None else (int(org_id), clicked_id)
-    row_changed = click_marker is not None and st.session_state.get("last_queue_click") != click_marker
-    if clicked_id is None:
-        st.session_state["last_queue_click"] = None
-    elif row_changed:
-        st.session_state["selected_incident"] = click_marker
-        st.session_state["last_queue_click"] = click_marker
-        st.session_state[f"incident-list-{org_id}"] = None
-    visible_ids = [int(value) for value in display["Incident"].tolist()]
-    list_key = f"incident-list-{org_id}"
-    if st.session_state.get(list_key) not in (None, *visible_ids):
-        st.session_state[list_key] = None
-    picked = st.selectbox(
-        "Incident to investigate",
-        visible_ids,
-        index=None,
-        placeholder="Choose an incident from the filtered queue",
-        format_func=lambda value: f"Incident {value}",
-        key=list_key,
-    )
-    previous_pick = st.session_state.get("last_list_pick")
-    if picked is not None and picked != previous_pick and not row_changed:
-        st.session_state["selected_incident"] = (int(org_id), int(picked))
-        if selected_rows:
-            st.session_state["last_list_pick"] = picked
-            st.session_state["clear_queue_row"] = True
-            st.rerun()
-    st.session_state["last_list_pick"] = picked
+
     stored = st.session_state.get("selected_incident")
-    row = view.iloc[0]
-    if stored and stored[0] == int(org_id) and stored[1] in visible_ids:
-        row = view.loc[view.IncidentId.eq(stored[1])].iloc[0]
-    st.session_state["selected_incident"] = (int(org_id), int(row.IncidentId))
+    selected = stored[1] if stored and stored[0] == org_id and stored[1] in ids else ids[0]
+    st.session_state.selected_incident = (int(org_id), selected)
+    offset = ids.index(selected)
+    start = offset // 10 * 10
+    table_col, panel_col = st.columns([2.6, 1], gap="medium")
+    with table_col.container(key="ranked-queue"):
+        incident_rows(display.iloc[start:start + 10], selected, org_id, method)
+        if len(ids) > 10:
+            with st.container(horizontal=True, vertical_alignment="center", key="queue-pager"):
+                if st.button("Previous", icon=":material/chevron_left:", disabled=start == 0):
+                    st.session_state.selected_incident = (int(org_id), ids[start - 10])
+                    st.rerun()
+                st.caption(f"{start + 1:,}–{min(start + 10, len(ids)):,} of {len(ids):,}")
+                if st.button("Next", icon=":material/chevron_right:", icon_position="right", disabled=start + 10 >= len(ids)):
+                    st.session_state.selected_incident = (int(org_id), ids[start + 10])
+                    st.rerun()
+        with st.expander("All columns and export", icon=":material/table_view:"):
+            st.dataframe(display, hide_index=True, width="stretch", height="auto")
+    row = view.iloc[offset]
     with panel_col:
         panels.preview(row, position_col)
         if st.button("Investigate incident", icon=":material/arrow_forward:", type="primary", width="stretch"):
@@ -420,12 +351,12 @@ def investigation():
         "Duration": panels._duration(row.duration_seconds),
         "Dominant detector": row.dominant_detector,
         "Dominant category": row.dominant_category,
-        "Detector ids": ", ".join(str(value) for value in list(row.detector_ids)) if row.detector_ids is not None else "",
+        "Detector IDs": ", ".join(str(value) for value in list(row.detector_ids)) if row.detector_ids is not None else "",
         "MITRE techniques": ", ".join(str(value) for value in list(row.mitre_techniques)) if row.mitre_techniques is not None else "",
         "First event": "" if pd.isna(row.first_event_at) else str(row.first_event_at),
         "Last event": "" if pd.isna(row.last_event_at) else str(row.last_event_at),
     }
-    st.dataframe(pd.DataFrame({"Attribute": list(attrs), "Value": ["" if v is None else str(v) for v in attrs.values()]}), hide_index=True)
+    panels.evidence_details(attrs)
     st.caption(f"Attack-model decision margin {row.attack_margin:.3f}. Margins are uncalibrated.")
     st.write("An analyst must review this incident. Automatic closure is disabled.")
     replay = get_history() if st.session_state.get("history_on") else None

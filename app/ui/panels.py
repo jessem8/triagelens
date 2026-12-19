@@ -40,6 +40,16 @@ def page_header(title: str, lead: str | None = None, meta: str | None = None) ->
     )
 
 
+def evidence_details(attrs):
+    fields = []
+    for name, value in attrs.items():
+        text = _e(value) or "Not recorded"
+        if name in ("Detector IDs", "MITRE techniques") and value:
+            text = "".join(f'<span class="tl-code">{_e(code)}</span>' for code in value.split(", "))
+        fields.append(f"<dt>{_e(name)}</dt><dd>{text}</dd>")
+    st.markdown('<dl class="tl-details">' + "".join(fields) + "</dl>", unsafe_allow_html=True)
+
+
 def _bar(pct: float) -> str:
     return f'<span class="tl-bar"><span style="width:{max(0.0, min(100.0, pct)):.2f}%"></span></span>'
 

@@ -306,8 +306,8 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 .tl-counts { justify-content:space-between; border-top:1px solid var(--tl-hair-strong); padding-top:12px; font-size:.85rem; color:var(--tl-muted); }
 .tl-counts b { display:block; font-size:1.24rem; color:var(--tl-text); }
 @media (max-width: 1060px) {
-  [data-testid="stHorizontalBlock"]:has(> div .st-key-wide_queue) { flex-wrap:wrap; }
-  [data-testid="stHorizontalBlock"]:has(> div .st-key-wide_queue) > div { min-width:100% !important; }
+  [data-testid="stHorizontalBlock"]:has(> div .st-key-ranked-queue) { flex-wrap:wrap; }
+  [data-testid="stHorizontalBlock"]:has(> div .st-key-ranked-queue) > div { min-width:100% !important; }
 }
 @media (max-width: 700px) {
   .tl-summary { gap:4px 12px; }
@@ -346,12 +346,18 @@ html, body, .stApp { font-variant-numeric: tabular-nums; }
 </style>
 """
 
+_UI = Path(__file__).parent
+_MIST = st.components.v2.component(
+    "triagelens.mist", js=(_UI / "mist.js").read_text(encoding="utf-8"),
+)
 _MARK = (Path(__file__).parents[1] / "static/triagelens.svg").read_text(encoding="utf-8").strip()
 
 
 def apply_theme() -> None:
     """Inject the TriageLens workspace styles. Safe to call on every rerun."""
-    st.markdown(_CSS, unsafe_allow_html=True)
+    workspace = (_UI / "workspace.css").read_text(encoding="utf-8")
+    st.markdown(_CSS + "<style>" + workspace + "</style>", unsafe_allow_html=True)
+    _MIST(key="mist-anchor", height=1)
 
 
 def sidebar_brand() -> None:
