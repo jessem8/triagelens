@@ -1,6 +1,6 @@
 # Remote collaboration
 
-GitHub is the authoritative source for TriageLens. Do not depend on a personal computer, a private local folder, or shared agent memory.
+GitHub is the authoritative source for TriageLens. Do not depend on a personal computer or a private local folder.
 
 ## Where decisions live
 

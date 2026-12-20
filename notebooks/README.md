@@ -93,4 +93,4 @@ os.environ["TRIAGELENS_DATA_ROOT"] = "/content/drive/MyDrive/triagelens-developm
 
 ## Code and sources
 
-The [project brief](../triagelens.md) links to the dataset and papers. The [Part 1 guide](../docs/README.md) credits the fonts and icons. We used OpenAI Codex to help write and review Python code, check notebook outputs and edit the documentation. The scripts and saved results show how to reproduce the comparisons.
+The [project brief](../triagelens.md) links to the dataset and papers. The [Part 1 guide](../docs/README.md) credits the fonts and icons. The scripts and saved results show how to reproduce the comparisons.
